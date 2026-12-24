@@ -125,6 +125,19 @@ public class MainActivity extends AppCompatActivity {
                 Uri url = request.getUrl();
                 if (url != null
                         && "https".equalsIgnoreCase(url.getScheme())
+                        && "cdnjs.cloudflare.com".equalsIgnoreCase(url.getHost())
+                        && "/ajax/libs/three.js/r128/three.min.js".equals(url.getPath())) {
+                    try {
+                        InputStream is = getAssets().open("three.min.js");
+                        Map<String, String> headers = new HashMap<>();
+                        headers.put("Cache-Control", "max-age=31536000");
+                        headers.put("Access-Control-Allow-Origin", "*");
+                        return new WebResourceResponse("application/javascript", "UTF-8", 200, "OK", headers, is);
+                    } catch (IOException ignored) {
+                    }
+                }
+                if (url != null
+                        && "https".equalsIgnoreCase(url.getScheme())
                         && APP_HOST.equalsIgnoreCase(url.getHost())) {
                     String path = url.getPath();
                     if (path == null
