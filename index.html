@@ -1708,13 +1708,20 @@
       set(x, y, z, w) { this.x = x; this.y = y; this.z = z; this.w = w; return this; }
       copy(q) { this.x = q.x; this.y = q.y; this.z = q.z; this.w = q.w; return this; }
       setFromEuler(euler) {
-        const x = euler.x, y = euler.y, z = euler.z;
+        const x = euler.x, y = euler.y, z = euler.z, o = euler.order || "XYZ";
         const c1 = Math.cos(x / 2), c2 = Math.cos(y / 2), c3 = Math.cos(z / 2);
         const s1 = Math.sin(x / 2), s2 = Math.sin(y / 2), s3 = Math.sin(z / 2);
-        this.x = s1 * c2 * c3 + c1 * s2 * s3;
-        this.y = c1 * s2 * c3 - s1 * c2 * s3;
-        this.z = c1 * c2 * s3 + s1 * s2 * c3;
-        this.w = c1 * c2 * c3 - s1 * s2 * s3;
+        if (o === "YXZ") {
+          this.x = s1 * c2 * c3 + c1 * s2 * s3;
+          this.y = c1 * s2 * c3 - s1 * c2 * s3;
+          this.z = c1 * c2 * s3 - s1 * s2 * c3;
+          this.w = c1 * c2 * c3 + s1 * s2 * s3;
+        } else {
+          this.x = s1 * c2 * c3 + c1 * s2 * s3;
+          this.y = c1 * s2 * c3 - s1 * c2 * s3;
+          this.z = c1 * c2 * s3 + s1 * s2 * c3;
+          this.w = c1 * c2 * c3 - s1 * s2 * s3;
+        }
         return this;
       }
     }
@@ -2399,9 +2406,12 @@ window.__initSamoniosModules = function () {
     }
     animalSound(kind) {
       if (!this.ctx || this.muted) return;
-      if (kind === "lion" || kind === "tiger") {
-        this._tone(110, 44, 0.58, "sawtooth", 0.26);
-        this._noise(0.45, 360, "lowpass", 0.24, 0.7);
+      if (kind === "lion" || kind === "tiger" || kind === "panther") {
+        this._tone(kind === "panther" ? 132 : 110, 44, 0.58, "sawtooth", 0.26);
+        this._noise(0.45, kind === "panther" ? 520 : 360, "lowpass", 0.24, 0.7);
+      } else if (kind === "dire_wolf") {
+        this._tone(105, 52, 0.48, "sawtooth", 0.22);
+        this._tone(360, 620, 0.45, "sine", 0.16, 0.12);
       } else if (kind === "elephant") {
         this._tone(240, 580, 0.26, "sawtooth", 0.22);
         this._tone(580, 410, 0.36, "triangle", 0.2, 0.22);
@@ -2424,6 +2434,38 @@ window.__initSamoniosModules = function () {
         this._tone(380, 620, 0.35, "sine", 0.15);
       } else {
         this._tone(210, 140, 0.28, "triangle", 0.16);
+      }
+    }
+    predatorGrowl(kind) {
+      if (!this.ctx || this.muted) return;
+      if (kind === "panther") {
+        this._tone(145, 58, 0.52, "sawtooth", 0.26);
+        this._noise(0.42, 1150, "bandpass", 0.22, 1.4);
+      } else if (kind === "dire_wolf") {
+        this._tone(112, 48, 0.55, "sawtooth", 0.24);
+        this._tone(390, 640, 0.42, "sine", 0.16, 0.15);
+      } else if (kind === "snake") {
+        this._noise(0.6, 5200, "highpass", 0.2, 1.5);
+        this._tone(980, 620, 0.12, "triangle", 0.12);
+      } else {
+        this.animalSound(kind);
+      }
+    }
+    ghostHaunt() {
+      if (!this.ctx || this.muted) return;
+      this._tone(640, 880, 0.45, "sine", 0.16);
+      this._tone(880, 390, 0.85, "sine", 0.18, 0.38);
+      this._tone(662, 412, 0.95, "triangle", 0.11, 0.12);
+      this._tone(68, 42, 0.9, "sawtooth", 0.13);
+      this._noise(0.95, 680, "bandpass", 0.18, 2.6);
+    }
+    horrorAmbient(inForest, isNight, nearGhost) {
+      if (!this.ctx || this.muted || !isNight) return;
+      this._tone(58, 36, 1.2, "sine", nearGhost ? 0.16 : 0.11);
+      this._noise(0.75, 520, "bandpass", 0.12, 2.8);
+      if (nearGhost || (inForest && Math.random() < 0.65)) {
+        this._tone(520, 740, 0.35, "sine", 0.1, 0.2);
+        this._tone(740, 410, 0.55, "sine", 0.1, 0.52);
       }
     }
     pickup() { this._tone(520, 680, 0.08, "sine", 0.14); this._tone(680, 880, 0.1, "sine", 0.12, 0.06); }
@@ -2449,17 +2491,24 @@ window.__initSamoniosModules = function () {
       this.eng.g.gain.setTargetAtTime(0, t, 0.12);
       this.eng.lg.gain.setTargetAtTime(0, t, 0.12);
     }
-    tickAmbient(dt, nearFire, biome, isRain) {
+    tickAmbient(dt, nearFire, biome, isRain, isNight = false, nearGhost = false) {
       if (!this.ctx || this.muted) return;
       const t = this.ctx.currentTime;
       if (this.windGain) {
-        this.windGain.gain.setTargetAtTime(biome === "moors" || biome === "iceland" ? 0.13 : biome === "volcanic" ? 0.1 : 0.055, t, 0.5);
+        this.windGain.gain.setTargetAtTime(biome === "moors" || biome === "iceland" ? 0.13 : (biome === "forest" && isNight) ? 0.11 : biome === "volcanic" ? 0.1 : 0.055, t, 0.5);
         this.windFilter.frequency.setTargetAtTime(biome === "iceland" ? 640 : biome === "moors" ? 560 : biome === "volcanic" ? 420 : 300, t, 0.5);
       }
       if (this.rainGain) this.rainGain.gain.setTargetAtTime(isRain ? 0.065 : 0, t, 0.5);
       if (nearFire) {
         this.crackleTimer -= dt;
         if (this.crackleTimer <= 0) { this.crackleTimer = 0.22 + Math.random() * 0.55; this._noise(0.035, 2200 + Math.random() * 1800, "bandpass", 0.065, 3.0); }
+      }
+      if (isNight && (biome === "forest" || nearGhost)) {
+        this.horrorTimer = (this.horrorTimer || 0) - dt;
+        if (this.horrorTimer <= 0) {
+          this.horrorTimer = nearGhost ? (5 + Math.random() * 4) : (8 + Math.random() * 6);
+          this.horrorAmbient(biome === "forest", isNight, nearGhost);
+        }
       }
     }
   }
@@ -3039,20 +3088,38 @@ window.__initSamoniosModules = function () {
     const g = new T.Group(), legs = [];
     const specs = {
       boar: [0x5c4234, 1], stag: [0x9c6b42, 1], wolf: [0x5d646b, 1], dog: [0xc29254, 0.82],
+      panther: [0x17181f, 1.15], dire_wolf: [0x2c303a, 1.24],
       bear: [0x4a3322, 1.5], bison: [0x5a4630, 1.7], rabbit: [0xbba890, 0.45],
       polar_bear: [0xf2f7fc, 1.65], elephant: [0x7e858c, 1.85], giraffe: [0xdfaa46, 1.55],
       lion: [0xd49642, 1.25], tiger: [0xe67c24, 1.22], panda: [0xf4f6f8, 1.2],
       zebra: [0xf2f4f6, 1.15], peacock: [0x1c5cb8, 0.85],
       snake: [0x3d6e28, 1], crocodile: [0x325c2e, 1.3], monkey: [0x8b5228, 0.82], fox: [0xd85a1c, 0.82],
       eagle: [0x523620, 1.05], parrot: [0x22b846, 0.72], seagull: [0xf4f8fc, 0.8], hawk: [0x6e4a2e, 0.95],
+      ghost: [0xcaf4ff, 1.1],
       inf: [0x6b7a55, 1], fast: [0x8a5a4a, 0.92], heavy: [0x4a4a55, 1.35],
       raider: [0x55603a, 1], mutant: [0x4a6a3a, 1.9], warlord: [0x7a2a2a, 1.7],
       skeleton: [0xd5d0c4, 1], nightfolk: [0x232533, 1.08], ashen: [0x2c2220, 1.15]
     };
     const [col, sc] = specs[kind] || [0x777777, 1];
-    const quad = ["boar","stag","wolf","dog","bear","bison","rabbit","polar_bear","elephant","giraffe","lion","tiger","panda","zebra","fox","monkey","crocodile"].includes(kind);
+    const quad = ["boar","stag","wolf","dog","panther","dire_wolf","bear","bison","rabbit","polar_bear","elephant","giraffe","lion","tiger","panda","zebra","fox","monkey","crocodile"].includes(kind);
 
-    if (kind === "snake") {
+    if (kind === "ghost") {
+      const gMat = new T.MeshLambertMaterial({ color: 0xd8f8ff, emissive: 0x3eb8df, transparent: true, opacity: 0.74, depthWrite: false });
+      const shroud = new T.Mesh(new T.ConeGeometry(0.56, 1.55, 7), gMat); shroud.position.set(0, 0.95, 0); g.add(shroud);
+      const head = new T.Mesh(new T.SphereGeometry(0.29, 8, 6), gMat); head.position.set(0, 1.85, 0); g.add(head);
+      const eMat = getMat("gh_eye", 0xff2c55, { emissive: 0xff2244 });
+      [-0.1, 0.1].forEach(ex => { const ey = new T.Mesh(new T.BoxGeometry(0.075, 0.06, 0.07), eMat); ey.position.set(ex, 1.88, 0.25); g.add(ey); });
+      const arms = new T.Group(); arms.position.set(0, 1.48, 0.05);
+      [-0.38, 0.38].forEach(ax => {
+        const am = new T.Mesh(new T.BoxGeometry(0.14, 0.14, 0.75), gMat);
+        am.position.set(ax, 0, 0.32); arms.add(am);
+      });
+      g.add(arms); g.userData.arms = arms;
+      [-0.24, 0, 0.24].forEach((wx, i) => {
+        const w = new T.Mesh(new T.ConeGeometry(0.12, 0.55, 5), gMat);
+        w.position.set(wx, 0.12, i === 1 ? -0.18 : 0.12); w.rotation.x = Math.PI; g.add(w);
+      });
+    } else if (kind === "snake") {
       mkBx(0.24, 0.16, 0.65, 0x2e5820, 0, 0.1, -0.45, g);
       mkBx(0.22, 0.15, 0.65, 0x3d6e28, 0.12, 0.12, 0.05, g);
       mkBx(0.18, 0.42, 0.2, 0x3d6e28, 0, 0.34, 0.44, g);
@@ -3145,14 +3212,20 @@ window.__initSamoniosModules = function () {
       } else if (kind === "boar" || kind === "bison") {
         mkBx(0.07, 0.26, 0.07, 0xf2ebd9, -0.16, bodyY + 0.14, 1.0, g);
         mkBx(0.07, 0.26, 0.07, 0xf2ebd9, 0.16, bodyY + 0.14, 1.0, g);
-      } else if (kind === "wolf" || kind === "dog") {
+      } else if (kind === "wolf" || kind === "dog" || kind === "panther" || kind === "dire_wolf") {
         mkBx(0.1, 0.2, 0.1, col, -0.13, bodyY + 0.38, 0.7, g);
         mkBx(0.1, 0.2, 0.1, col, 0.13, bodyY + 0.38, 0.7, g);
+        if (kind === "panther" || kind === "dire_wolf") {
+          const eGlow = getMat("ey_pred_" + kind, kind === "panther" ? 0xffaa22 : 0xff2c2c, { emissive: kind === "panther" ? 0xff5500 : 0xff1818 });
+          [-0.1, 0.1].forEach(ex => { const ey = new T.Mesh(new T.BoxGeometry(0.07, 0.06, 0.07), eGlow); ey.position.set(ex, bodyY + 0.2, 1.0); g.add(ey); });
+          [-0.1, 0.1].forEach(fx => mkBx(0.05, 0.16, 0.05, 0xf6f0dc, fx, bodyY + 0.02, 1.01, g));
+          if (kind === "dire_wolf") mkBx(0.58, 0.56, 0.44, 0x1e2128, 0, bodyY + 0.18, 0.45, g);
+        }
         if (kind === "dog") {
           mkBx(0.28, 0.14, 0.18, 0xd93828, 0, bodyY + 0.12, 0.54, g);
           mkBx(0.07, 0.07, 0.07, 0x1a1a1c, 0, bodyY + 0.12, 1.02, g);
         }
-        const tail = mkBx(0.12, 0.12, 0.55, col, 0, bodyY + 0.16, -0.78, g);
+        const tail = mkBx(0.11, 0.11, kind === "panther" ? 0.92 : 0.58, col, 0, bodyY + 0.16, kind === "panther" ? -0.96 : -0.78, g);
         g.userData.tail = tail;
       }
     } else {
@@ -3637,7 +3710,7 @@ window.__initSamoniosModules = function () {
         dodgeTimer: 0, dodgeCooldown: 0, dodgeDir: { x: 0, z: 1 },
         attackTimer: 0, attackCooldown: 0, comboStep: 0,
         stepTimer: 0, invulnTimer: 0,
-        veh: null, bleed: 0, sick: 0, boost: 0, energy: 0
+        veh: null, sitting: null, sleeping: null, bleed: 0, sick: 0, boost: 0, energy: 0
       };
 
       this.inv = {
@@ -4906,10 +4979,11 @@ window.__initSamoniosModules = function () {
         this.savedOpenedCrates = null;
       }
 
-      // Wildlife (Boars, Stags, Rabbits, Bears, Bison, Cobra Snakes, Foxes, Crocs, Monkeys + Polar Bears in Iceland!)
+      // Wildlife (Boars, Stags, Rabbits, Bears, Bison, Cobra Snakes, Foxes, Crocs, Monkeys, Deep Forest Predators + Polar Bears in Iceland!)
       const aniLabels = {
         boar: "🐗 Boar", stag: "🦌 Stag", rabbit: "🐇 Rabbit", bear: "🐻 Bear", bison: "🦬 Bison",
-        polar_bear: "🐻‍❄ Polar Bear", snake: "🐍 King Cobra", fox: "🦊 Wild Fox", crocodile: "🐊 Crocodile", monkey: "🐒 Monkey"
+        polar_bear: "🐻‍❄ Polar Bear", snake: "🐍 King Cobra", fox: "🦊 Wild Fox", crocodile: "🐊 Crocodile", monkey: "🐒 Monkey",
+        panther: "🐆 Black Panther", dire_wolf: "🐺 Dire Wolf"
       };
       const wlTypes = ["boar", "stag", "snake", "stag", "rabbit", "fox", "bear", "bison", "monkey", "crocodile"];
       for (let i = 0; i < 36; i++) {
@@ -4931,6 +5005,25 @@ window.__initSamoniosModules = function () {
         const hp = kind === "bison" ? 110 : kind === "bear" || kind === "crocodile" ? 95 : kind === "boar" ? 42 : kind === "snake" ? 30 : kind === "rabbit" ? 14 : 34;
         this.animals.push({ kind, label: aniLabels[kind] || kind, x, y: mesh.position.y, z, homeX: x, homeZ: z, yaw: rng() * 6.28, hp, maxHp: hp, mesh, state: "wander", timer: rng() * 3, soundCd: 2 + rng() * 4, agro: false, respawn: 0 });
       }
+      // Deep Forest Dangerous Predators (aggressive ambush beasts prowling Deep Forest!)
+      if (this.world.forestZone) {
+        const fz = this.world.forestZone;
+        const dangerKinds = ["panther", "dire_wolf", "snake", "bear", "panther", "boar", "dire_wolf", "crocodile"];
+        for (let i = 0; i < 14; i++) {
+          const kind = dangerKinds[i % dangerKinds.length];
+          let x = fz.x, z = fz.z, ok = false;
+          for (let t = 0; t < 10; t++) {
+            const a = (i / 14) * 6.28 + rng() * 0.7, d = 10 + rng() * (fz.r * 0.78);
+            x = fz.x + Math.cos(a) * d; z = fz.z + Math.sin(a) * d;
+            if (this.world.getHeight(x, z) >= 1.1 && Math.hypot(x - fz.x, z - fz.z) > 8) { ok = true; break; }
+          }
+          if (!ok) continue;
+          const mesh = M.createActorMesh(kind);
+          mesh.position.set(x, this.world.getHeight(x, z), z); this.scene.add(mesh);
+          const hp = kind === "panther" ? 105 : kind === "dire_wolf" ? 95 : kind === "bear" ? 120 : kind === "crocodile" ? 95 : kind === "snake" ? 45 : 65;
+          this.animals.push({ kind, label: aniLabels[kind] || kind, forestPredator: true, autoAgro: true, x, y: mesh.position.y, z, homeX: x, homeZ: z, yaw: rng() * 6.28, hp, maxHp: hp, mesh, state: "wander", timer: rng() * 2, soundCd: 1 + rng() * 3, agro: false, respawn: 0 });
+        }
+      }
       if (this.world.iceZone) {
         const iz = this.world.iceZone;
         for (let i = 0; i < 9; i++) {
@@ -4941,6 +5034,27 @@ window.__initSamoniosModules = function () {
           mesh.position.set(x, this.world.getHeight(x, z), z); this.scene.add(mesh);
           this.animals.push({ kind: "polar_bear", label: "🐻‍❄ Polar Bear", x, y: mesh.position.y, z, homeX: x, homeZ: z, yaw: rng() * 6.28, hp: 135, maxHp: 135, mesh, state: "wander", timer: rng() * 3, soundCd: 2 + rng() * 4, agro: false, respawn: 0 });
         }
+      }
+
+      // Nighttime Tree Ghosts / Pret-Aatma hovering on trees in Deep Forest & Dark Woods!
+      this.ghosts = [];
+      const forestTrees = this.nodes.filter(n => n.kind === "tree" && this.world.getBiomeName(n.x, n.z) === "forest");
+      const woodsTrees = this.nodes.filter(n => n.kind === "tree" && this.world.getBiomeName(n.x, n.z) !== "forest" && !this._isNearBase(n.x, n.z, 26));
+      const hauntedTrees = [...forestTrees.slice(0, 10), ...woodsTrees.slice(0, 4)];
+      for (let i = 0; i < hauntedTrees.length; i++) {
+        const tr = hauntedTrees[i];
+        const gm = M.createActorMesh("ghost");
+        const baseY = Math.max(0.8, tr.y) + 2.3 + (i % 3) * 0.45;
+        gm.position.set(tr.x + 1.6, baseY, tr.z + 1.2);
+        gm.visible = false;
+        this.scene.add(gm);
+        this.ghosts.push({
+          kind: "ghost", label: i % 2 === 0 ? "👻 Tree Ghost" : "👻 Pret Aatma",
+          homeTree: tr, homeX: tr.x, homeZ: tr.z, baseY,
+          x: tr.x + 1.6, y: baseY, z: tr.z + 1.2,
+          orbitR: 1.6 + (i % 3) * 0.45, orbitAng: rng() * 6.28, phase: rng() * 6.28,
+          yaw: 0, hp: 75, maxHp: 75, mesh: gm, cd: 0, hauntCd: 1 + rng() * 4, respawn: 0
+        });
       }
 
       // Free-Flying Birds soaring across Colony, Forest, ZOO & Ocean!
@@ -5441,12 +5555,14 @@ window.__initSamoniosModules = function () {
 
     triggerJump() {
       if (this.player.veh) return;
+      if (this.player.sitting || this.player.sleeping) { this._standUpCleanly(); return; }
       if (this.player.onGround && this.player.stamina >= 6) {
         this.player.vy = 8.4; this.player.onGround = false; this.player.stamina = Math.max(0, this.player.stamina - 6);
       }
     }
 
     triggerDodge() {
+      if (this.player.sitting || this.player.sleeping) this._standUpCleanly();
       if (this.player.veh) {
         const v = this.player.veh;
         if (v.kind === "tractor") {
@@ -5477,6 +5593,7 @@ window.__initSamoniosModules = function () {
     triggerPrimaryAction() {
       if (this.buildMode) { this.placeOrDemolishBuild(); return; }
       if (this.player.veh || this.player.attackCooldown > 0) return;
+      if (this.player.sitting || this.player.sleeping) this._standUpCleanly();
 
       let toolId = this.player.equipped, eq = M.ITEMS[toolId] || M.ITEMS.hand;
 
@@ -5527,7 +5644,7 @@ window.__initSamoniosModules = function () {
 
         // Auto-aim nearest target in front cone or along aim ray
         let bestT = null, bestD = eq.range;
-        const targets = [...this.enemies.filter(e => e.hp > 0), ...(this.activeBoss && this.activeBoss.hp > 0 ? [this.activeBoss] : []), ...this.animals.filter(a => a.hp > 0)];
+        const targets = [...this.enemies.filter(e => e.hp > 0), ...(this.activeBoss && this.activeBoss.hp > 0 ? [this.activeBoss] : []), ...this.animals.filter(a => a.hp > 0), ...(this.ghosts ? this.ghosts.filter(g => g.respawn <= 0 && g.mesh && g.mesh.visible) : [])];
         for (const t of targets) {
           const dx = t.x - this.player.x, dz = t.z - this.player.z, d = Math.hypot(dx, dz);
           if (d < bestD && (dx * dirX + dz * dirZ) / (d || 1) > 0.72) { bestD = d; bestT = t; }
@@ -5543,6 +5660,7 @@ window.__initSamoniosModules = function () {
           const tag = hs ? "HEADSHOT " : "";
           if (bestT === this.activeBoss) this._damageBoss(bestT, dmg, tag);
           else if (this.enemies.includes(bestT)) this._damageEnemy(bestT, dmg, dirX * 0.5, dirZ * 0.5, tag);
+          else if (this.ghosts && this.ghosts.includes(bestT)) this._damageGhost(bestT, dmg);
           else this._damageAnimal(bestT, dmg);
         }
         this.refreshUI();
@@ -5576,6 +5694,7 @@ window.__initSamoniosModules = function () {
       if (this.activeBoss && this.activeBoss.hp > 0 && Math.hypot(this.activeBoss.x - hx, this.activeBoss.z - hz) < reach + 1.6) { this._damageBoss(this.activeBoss, dmgBase); hitAny = true; }
       for (const en of this.enemies) if (en.hp > 0 && Math.hypot(en.x - hx, en.z - hz) < reach) { this._damageEnemy(en, dmgBase, Math.sin(this.player.yaw), Math.cos(this.player.yaw)); hitAny = true; }
       for (const an of this.animals) if (an.hp > 0 && Math.hypot(an.x - hx, an.z - hz) < reach) { this._damageAnimal(an, dmgBase); hitAny = true; }
+      if (this.ghosts) for (const gh of this.ghosts) if (gh.respawn <= 0 && gh.mesh && gh.mesh.visible && Math.hypot(gh.x - hx, gh.z - hz) < reach + 0.5) { this._damageGhost(gh, dmgBase); hitAny = true; }
 
       if (!hitAny) {
         let bestN = null, bestD = 3.2;
@@ -5704,6 +5823,7 @@ window.__initSamoniosModules = function () {
 
     _damagePlayer(rawDmg) {
       if (this.mode === "freebuild" || this.player.invulnTimer > 0 || this.player.hp <= 0 || this.safeZone) return;
+      if (this.player.sitting || this.player.sleeping) this._standUpCleanly();
       const def = this.player.armor ? (M.ITEMS[this.player.armor].def || 0) : 0;
       const dmg = Math.max(2, Math.round(rawDmg * (1 - def)));
       this.player.hp = Math.max(0, this.player.hp - dmg);
@@ -5740,8 +5860,69 @@ window.__initSamoniosModules = function () {
     }
 
     /* ---------- CONTEXT INTERACTION (VEHICLES, SHOP, ZOO, FARM, CRATES, SHRINES, FURNITURE) ---------- */
+    _standUpCleanly() {
+      const p = this.player;
+      if (p.sleeping && p.sleeping.bed) {
+        const b = p.sleeping.bed, c = Math.cos(b.rot), s = Math.sin(b.rot);
+        let sx = b.x + c * 1.45, sz = b.z - s * 1.45;
+        if (this._pointHitsObstacle && this._pointHitsObstacle(sx, b.y + 0.8, sz)) {
+          sx = b.x - c * 1.45; sz = b.z + s * 1.45;
+        }
+        [p.x, p.z] = this._resolveAllCollisions(sx, b.y, sz, 0.46);
+        p.y = Math.max(b.y, this.world.getHeight(p.x, p.z)) + 0.08;
+      } else if (p.sitting && p.sitting.b) {
+        const b = p.sitting.b;
+        const sx = b.x + Math.sin(b.rot) * 1.0, sz = b.z + Math.cos(b.rot) * 1.0;
+        [p.x, p.z] = this._resolveAllCollisions(sx, b.y, sz, 0.46);
+        p.y = Math.max(b.y, this.world.getHeight(p.x, p.z)) + 0.08;
+      }
+      p.sitting = null; p.sleeping = null;
+      if (this.playerMesh) { this.playerMesh.rotation.order = "XYZ"; this.playerMesh.rotation.x = 0; }
+    }
+
+    _sitOnFurniture(b) {
+      const p = this.player;
+      p.veh = null; p.sleeping = null; p.dodgeTimer = 0; p.vy = 0;
+      const fz = b.type === "sofa" ? 0.14 : 0.06;
+      const sy = b.y + (b.type === "sofa" ? 0.42 : 0.36);
+      p.sitting = { x: b.x + Math.sin(b.rot) * fz, y: sy, z: b.z + Math.cos(b.rot) * fz, yaw: b.rot, type: b.type, b };
+      p.x = p.sitting.x; p.y = p.sitting.y; p.z = p.sitting.z; p.yaw = p.sitting.yaw;
+      p.stamina = p.maxStamina;
+      if (b.type === "sofa") p.hp = Math.min(p.maxHp, p.hp + 25);
+      M.sfx.pickup();
+      toast(b.type === "sofa" ? "🛋 Sitting comfortably on Sofa! (+HP & Stamina)" : "🪑 Sitting on Wooden Chair! (Move / Jump to Stand Up)");
+      this.refreshUI();
+    }
+
+    _sleepOnBed(b) {
+      const p = this.player;
+      p.veh = null; p.sitting = null; p.dodgeTimer = 0; p.vy = 0;
+      this.respawnBed = { x: b.x, y: b.y, z: b.z };
+      p.sleeping = {
+        bed: b,
+        x: b.x + Math.sin(b.rot) * 0.85,
+        y: b.y + 0.58,
+        z: b.z + Math.cos(b.rot) * 0.85,
+        yaw: b.rot,
+        t: 0,
+        sleptDawn: false
+      };
+      p.x = p.sleeping.x; p.y = p.sleeping.y; p.z = p.sleeping.z; p.yaw = p.sleeping.yaw;
+      M.sfx.pickup();
+      this._spawnFloatText(b.x, b.y + 1.2, b.z, "💤 Zzz...", "#ffe488");
+      toast("🛏 Lying down on Bed — Resting & Respawn Set!");
+      this.saveNow(true);
+      this.refreshUI();
+    }
+
     _findNearestInteraction() {
       const p = this.player;
+      if (p.sleeping) {
+        return { kind: "wake", label: "Sleeping peacefully on Bed", btn1: "☀ Wake Up", fn1: () => this._standUpCleanly() };
+      }
+      if (p.sitting) {
+        return { kind: "stand", label: `Sitting on ${p.sitting.type === "sofa" ? "Sofa" : "Chair"}`, btn1: "🧍 Stand Up", fn1: () => this._standUpCleanly() };
+      }
       if (p.veh) {
         return { kind: "exit_veh", label: `${p.veh.name} (Fuel ${Math.round(p.veh.fuel)}%)`, btn1: "Exit Vehicle", fn1: () => this.exitVehicle() };
       }
@@ -5754,29 +5935,40 @@ window.__initSamoniosModules = function () {
           M.sfx.pickup();
         }, btn2: this.pet.following ? "🐾 Tell Stay" : "🐕 Call Follow", fn2: () => window.SamoniosUI.togglePetCall() };
       }
+      let nearNpc = null, dNpc = 3.8;
       if (this.npcs && this.npcs.length) {
-        const npc = this.npcs.find(n => Math.hypot(n.x - p.x, n.z - p.z) < 3.8);
-        if (npc) {
-          return { kind: "npc", label: `${npc.name} (${npc.role})`, btn1: "💬 Hasi-Majak / Chat", fn1: () => {
-            const line = npc.jokes[Math.floor(Math.random() * npc.jokes.length)];
-            npc.yaw = Math.atan2(p.x - npc.x, p.z - npc.z);
-            this._spawnFloatText(npc.x, npc.y + 2.6, npc.z, `😂 ${npc.name}: "${line}"`, "#ffe488");
-            toast(`😂 ${npc.name}: "${line}"`);
-            if (M.sfx.chuckle) M.sfx.chuckle(); else M.sfx.pickup();
-          }};
+        for (const n of this.npcs) {
+          const d = Math.hypot(n.x - p.x, n.z - p.z);
+          if (d < dNpc) { dNpc = d; nearNpc = n; }
         }
       }
-      const sh = this.world.shop;
-      if (Math.hypot(p.x - sh.x, p.z - sh.z) < 6.0) {
-        return { kind: "shop", label: "Island Merchant Shop", btn1: "Open Shop (₹)", fn1: () => window.SamoniosUI.openCraftModal("shop") };
+      let nearVeh = null, dVeh = 99;
+      for (const v of this.vehicles) {
+        const lim = v.kind === "boat" ? 6.0 : 3.5;
+        const d = Math.hypot(v.x - p.x, v.z - p.z);
+        if (d < lim && d < dVeh) { dVeh = d; nearVeh = v; }
       }
-      const veh = this.vehicles.find(v => Math.hypot(v.x - p.x, v.z - p.z) < (v.kind === "boat" ? 6.0 : 3.5));
-      if (veh) {
+      if (nearNpc && (!nearVeh || dNpc < dVeh)) {
+        const npc = nearNpc;
+        return { kind: "npc", label: `${npc.name} (${npc.role})`, btn1: "💬 Hasi-Majak / Chat", fn1: () => {
+          const line = npc.jokes[Math.floor(Math.random() * npc.jokes.length)];
+          npc.yaw = Math.atan2(p.x - npc.x, p.z - npc.z);
+          this._spawnFloatText(npc.x, npc.y + 2.6, npc.z, `😂 ${npc.name}: "${line}"`, "#ffe488");
+          toast(`😂 ${npc.name}: "${line}"`);
+          if (M.sfx.chuckle) M.sfx.chuckle(); else M.sfx.pickup();
+        }};
+      }
+      if (nearVeh) {
+        const veh = nearVeh;
         return { kind: "veh", label: veh.name, btn1: `Drive ${veh.name.split(" ")[1]}`, fn1: () => {
           p.veh = veh; this.flags.droveVeh = true; p.x = veh.x; p.z = veh.z;
           toast(`Driving ${veh.name}! Dodge: ${veh.kind === "tractor" ? "Implement Mode" : "Nitro"} • Swap: Horn`);
           this.refreshUI();
         }};
+      }
+      const sh = this.world.shop;
+      if (Math.hypot(p.x - sh.x, p.z - sh.z) < 6.0) {
+        return { kind: "shop", label: "Island Merchant Shop", btn1: "Open Shop (₹)", fn1: () => window.SamoniosUI.openCraftModal("shop") };
       }
       if (this.zooAnimals && this.zooAnimals.length) {
         const za = this.zooAnimals.find(a => Math.hypot(a.x - p.x, a.z - p.z) < 5.0);
@@ -5801,18 +5993,24 @@ window.__initSamoniosModules = function () {
           return { kind: "shrine", label: s.title, btn1: `Awaken ${s.name}`, fn1: () => this.awakenShrineBoss(s) };
         }
       }
+      const INTER_TYPES = new Set(["campfire","stove","chest","cabinet","workbench","door","bed","sofa","chair","water","turret"]);
+      let bestB = null, bestBD = 3.4;
       for (const b of this.buildings) {
-        if (Math.hypot(p.x - b.x, p.z - b.z) < 3.4) {
-          if (b.type === "campfire" || b.type === "stove") return { kind: "campfire", label: b.type === "stove" ? "Kitchen Stove" : "Campfire Hearth", btn1: `Cook Meat (${this.inv.raw_meat || 0})`, fn1: () => this.cookAtFire(), btn2: "Rest to Dawn", fn2: () => { this.timeOfDay = 0.30; p.hp = p.maxHp; p.stamina = p.maxStamina; p.temp = 90; M.sfx.pickup(); toast("☀ Rested until Dawn"); this.refreshUI(); } };
-          if (b.type === "chest" || b.type === "cabinet") return { kind: "chest", label: b.type === "cabinet" ? "Wardrobe / Almirah" : "Storage Chest", btn1: "Open Storage", fn1: () => window.SamoniosUI.openChestModal() };
-          if (b.type === "workbench") return { kind: "bench", label: "Workbench", btn1: "Open Craft", fn1: () => window.SamoniosUI.openCraftModal("all") };
-          if (b.type === "door") return { kind: "door", label: "Doorway", btn1: b.open ? "Close Door" : "Open Door", fn1: () => { b.open = !b.open; if (b.mesh.userData.doorPivot) b.mesh.userData.doorPivot.rotation.y = b.open ? 1.45 : 0; M.sfx.build(); this.saveNow(true); } };
-          if (b.type === "bed") return { kind: "bed", label: "Home Bed (Respawn Point)", btn1: "🛏 Sleep & Set Respawn", fn1: () => { this.respawnBed = { x: b.x, y: b.y, z: b.z }; this.timeOfDay = 0.30; p.hp = p.maxHp; p.stamina = p.maxStamina; p.bleed = 0; p.sick = 0; M.sfx.pickup(); toast("🛏 Slept peacefully & Bed Respawn Set!"); this.saveNow(true); this.refreshUI(); } };
-          if (b.type === "sofa") return { kind: "sofa", label: "Cozy Velvet Sofa", btn1: "🛋 Relax (+HP & Energy)", fn1: () => { p.hp = Math.min(p.maxHp, p.hp + 25); p.stamina = p.maxStamina; M.sfx.pickup(); toast("🛋 Relaxed on Sofa! +25 HP & Full Stamina"); this.refreshUI(); } };
-          if (b.type === "chair") return { kind: "chair", label: "Wooden Chair", btn1: "🪑 Sit & Rest", fn1: () => { p.stamina = p.maxStamina; M.sfx.pickup(); toast("🪑 Rested Stamina!"); this.refreshUI(); } };
-          if (b.type === "water") return { kind: "water", label: "Water Barrel", btn1: "Drink Clean Water", fn1: () => { p.thirst = 100; this.canteenCharges = 3; this.canteenDirty = false; M.sfx.pickup(); toast("💧 Thirst quenched & Canteen refilled!"); } };
-          if (b.type === "turret") return { kind: "turret", label: `Auto Turret (${b.ammo || 0}/30)`, btn1: "Load 10 Bullets", fn1: () => { if ((this.inv.bullet || 0) > 0 || this.mode === "freebuild") { const t = this.mode === "freebuild" ? 10 : Math.min(10, this.inv.bullet); if (this.mode !== "freebuild") this.inv.bullet -= t; b.ammo = Math.min(30, (b.ammo || 0) + t); M.sfx.reload(1); toast(`Loaded Turret (${b.ammo}/30)`); } else toast("Need Bullets!"); } };
-        }
+        if (!INTER_TYPES.has(b.type)) continue;
+        const d = Math.hypot(p.x - b.x, p.z - b.z);
+        if (d < bestBD) { bestBD = d; bestB = b; }
+      }
+      if (bestB) {
+        const b = bestB;
+        if (b.type === "campfire" || b.type === "stove") return { kind: "campfire", label: b.type === "stove" ? "Kitchen Stove" : "Campfire Hearth", btn1: `Cook Meat (${this.inv.raw_meat || 0})`, fn1: () => this.cookAtFire(), btn2: "Rest to Dawn", fn2: () => { this.timeOfDay = 0.30; p.hp = p.maxHp; p.stamina = p.maxStamina; p.temp = 90; M.sfx.pickup(); toast("☀ Rested until Dawn"); this.refreshUI(); } };
+        if (b.type === "chest" || b.type === "cabinet") return { kind: "chest", label: b.type === "cabinet" ? "Wardrobe / Almirah" : "Storage Chest", btn1: "Open Storage", fn1: () => window.SamoniosUI.openChestModal() };
+        if (b.type === "workbench") return { kind: "bench", label: "Workbench", btn1: "Open Craft", fn1: () => window.SamoniosUI.openCraftModal("all") };
+        if (b.type === "door") return { kind: "door", label: "Doorway", btn1: b.open ? "Close Door" : "Open Door", fn1: () => { b.open = !b.open; if (b.mesh.userData.doorPivot) b.mesh.userData.doorPivot.rotation.y = b.open ? 1.45 : 0; M.sfx.build(); this.saveNow(true); } };
+        if (b.type === "bed") return { kind: "bed", label: "Home Bed (Respawn Point)", btn1: "🛏 Sleep on Bed", fn1: () => this._sleepOnBed(b) };
+        if (b.type === "sofa") return { kind: "sofa", label: "Cozy Velvet Sofa", btn1: "🛋 Sit on Sofa", fn1: () => this._sitOnFurniture(b) };
+        if (b.type === "chair") return { kind: "chair", label: "Wooden Chair", btn1: "🪑 Sit on Chair", fn1: () => this._sitOnFurniture(b) };
+        if (b.type === "water") return { kind: "water", label: "Water Barrel", btn1: "Drink Clean Water", fn1: () => { p.thirst = 100; this.canteenCharges = 3; this.canteenDirty = false; M.sfx.pickup(); toast("💧 Thirst quenched & Canteen refilled!"); } };
+        if (b.type === "turret") return { kind: "turret", label: `Auto Turret (${b.ammo || 0}/30)`, btn1: "Load 10 Bullets", fn1: () => { if ((this.inv.bullet || 0) > 0 || this.mode === "freebuild") { const t = this.mode === "freebuild" ? 10 : Math.min(10, this.inv.bullet); if (this.mode !== "freebuild") this.inv.bullet -= t; b.ammo = Math.min(30, (b.ammo || 0) + t); M.sfx.reload(1); toast(`Loaded Turret (${b.ammo}/30)`); } else toast("Need Bullets!"); } };
       }
       return null;
     }
@@ -5988,6 +6186,7 @@ window.__initSamoniosModules = function () {
         this._updatePlayer(dt);
         this._updateProjectilesAndZones(dt);
         this._updateWildlife(dt);
+        this._updateTreeGhosts(dt);
         this._updateEnemies(dt);
         this._updateBoss(dt);
         this._updatePetAndTurrets(dt);
@@ -6049,6 +6248,7 @@ window.__initSamoniosModules = function () {
       };
       if (this.zooAnimals) for (const za of this.zooAnimals) if (za.mesh.visible) pushTag(za.x, za.y + (za.kind === "giraffe" ? 3.5 : za.kind === "elephant" ? 2.8 : 1.75), za.z, za.label || za.kind);
       if (this.animals) for (const an of this.animals) if (an.respawn <= 0 && an.mesh.visible) pushTag(an.x, an.y + (an.kind === "polar_bear" || an.kind === "bison" ? 2.4 : 1.55), an.z, an.label || an.kind, 484);
+      if (this.ghosts) for (const gh of this.ghosts) if (gh.respawn <= 0 && gh.mesh && gh.mesh.visible) pushTag(gh.x, gh.y + 2.25, gh.z, gh.label || "👻 Tree Ghost", 900);
       if (this.birds) for (const bd of this.birds) pushTag(bd.x, bd.y + 0.9, bd.z, bd.label || "Eagle", 1225);
       list.sort((a, b) => a.d2 - b.d2);
       this.camera.updateMatrixWorld();
@@ -6146,7 +6346,9 @@ window.__initSamoniosModules = function () {
       }
       this.nearFire = nearFire;
       this.safeZone = safe;
-      M.sfx.tickAmbient(dt, nearFire, biome, isRain);
+      const isNight = this.timeOfDay < 0.23 || this.timeOfDay > 0.77;
+      const nearGhost = isNight && this.ghosts && this.ghosts.some(g => g.respawn <= 0 && g.mesh && g.mesh.visible && Math.hypot(g.x - this.player.x, g.z - this.player.z) < 28);
+      M.sfx.tickAmbient(dt, nearFire, biome, isRain, isNight, nearGhost);
     }
 
     _updatePlayer(dt) {
@@ -6185,17 +6387,35 @@ window.__initSamoniosModules = function () {
       const inLen = Math.hypot(ix, iy);
       if (inLen > 1) { ix /= inLen; iy /= inLen; }
 
+      if ((p.sitting || p.sleeping) && (inLen > 0.16 || p.dodgeTimer > 0 || p.veh)) {
+        this._standUpCleanly();
+      }
+
       const v = p.veh;
       const arSpec = p.armor ? M.ITEMS[p.armor] : null;
       const vipOn = window.SamoniosUI && window.SamoniosUI.isVip && window.SamoniosUI.isVip();
       const vipTurbo = vipOn && window.SamoniosUI._getVip().perks.turbo;
       const vipSpdMul = (vipTurbo ? 1.18 : 1.0) * (this.charId === "vip_cyber" ? 1.12 : 1.0) * (arSpec && arSpec.spd ? arSpec.spd : 1.0);
-      const wantsSprint = !v && (this.keys.shift || this.joyVec.mag > 0.88) && inLen > 0.15 && p.stamina > 2;
+      const wantsSprint = !v && !p.sitting && !p.sleeping && (this.keys.shift || this.joyVec.mag > 0.88) && inLen > 0.15 && p.stamina > 2;
       const speed = v ? (v.fuel > 0 || this.mode === "freebuild" ? v.spd * (v.vb > 0 ? 1.55 : 1) : 2.5)
         : (p.dodgeTimer > 0 ? 12.2 : (wantsSprint ? 8.8 : 5.8) * (p.boost > 0 ? 1.35 : 1) * vipSpdMul);
 
       let mx = 0, mz = 0;
-      if (p.dodgeTimer > 0) { mx = p.dodgeDir.x * speed; mz = p.dodgeDir.z * speed; }
+      if (p.sleeping) {
+        p.sleeping.t += dt;
+        p.x = p.sleeping.x; p.y = p.sleeping.y; p.z = p.sleeping.z; p.yaw = p.sleeping.yaw; p.vy = 0; p.onGround = true;
+        p.hp = Math.min(p.maxHp, p.hp + 8 * dt); p.stamina = Math.min(p.maxStamina, p.stamina + 40 * dt);
+        if (p.sleeping.t >= 1.2 && !p.sleeping.sleptDawn) {
+          p.sleeping.sleptDawn = true;
+          this.timeOfDay = 0.30; p.hp = p.maxHp; p.stamina = p.maxStamina; p.bleed = 0; p.sick = 0; p.temp = 90;
+          M.sfx.pickup(); toast("☀ Slept peacefully until Dawn! Move or tap Wake Up to stand.");
+          this.refreshUI();
+        }
+      } else if (p.sitting) {
+        p.x = p.sitting.x; p.y = p.sitting.y; p.z = p.sitting.z; p.yaw = p.sitting.yaw; p.vy = 0; p.onGround = true;
+        p.stamina = Math.min(p.maxStamina, p.stamina + 34 * dt);
+        if (p.sitting.type === "sofa") p.hp = Math.min(p.maxHp, p.hp + 5 * dt);
+      } else if (p.dodgeTimer > 0) { mx = p.dodgeDir.x * speed; mz = p.dodgeDir.z * speed; }
       else if (inLen > 0.08) {
         const sy = Math.sin(this.camYaw), cy = Math.cos(this.camYaw);
         mx = (ix * cy + iy * sy) * speed; mz = (-ix * sy + iy * cy) * speed;
@@ -6217,7 +6437,7 @@ window.__initSamoniosModules = function () {
         const cold = this.season === "winter" || bNow === "iceland" || this.timeOfDay < 0.22 || this.timeOfDay > 0.8 || this.weather === 2;
         const coldDrain = (this.charId === "vip_frost" || vipTurbo || (arSpec && arSpec.coldImm)) ? 0.5 : (bNow === "iceland" ? -3.0 : this.season === "winter" ? -2.2 : -1.2) * (p.armor ? 0.55 : 1.0);
         const warmRate = this.season === "summer" ? 2.4 : 1.4;
-        p.temp = Math.max(0, Math.min(100, p.temp + (this.nearFire ? 8.5 : cold ? coldDrain : warmRate) * dt));
+        p.temp = Math.max(0, Math.min(100, p.temp + (this.nearFire || p.sleeping ? 8.5 : cold ? coldDrain : warmRate) * dt));
         if (p.bleed > 0) { p.bleed -= dt; p.hp -= 1.0 * dt; }
         if (p.sick > 0) { p.sick -= dt; p.hp -= 0.5 * dt; }
         if (p.hunger <= 0 || p.thirst <= 0 || p.temp < 15) p.hp -= 1.4 * dt;
@@ -6228,62 +6448,79 @@ window.__initSamoniosModules = function () {
         p.temp = this.season === "winter" || this.world.getBiomeName(p.x, p.z) === "iceland" ? 64 : 85;
       }
 
-      let nx = p.x, nz = p.z;
-      const moveX = mx * dt, moveZ = mz * dt;
-      if (v && v.kind === "boat") {
-        const tx = nx + moveX, tz = nz + moveZ;
-        if (this.world.getHeight(tx, tz) < 0.28) { nx = tx; nz = tz; }
-        else if (this.world.getHeight(tx, nz) < 0.28) { nx = tx; }
-        else if (this.world.getHeight(nx, tz) < 0.28) { nz = tz; }
-        const bLim = Math.hypot(nx, nz); if (bLim > 350) { nx *= 350 / bLim; nz *= 350 / bLim; }
-      } else {
-        const steps = Math.max(1, Math.ceil(Math.hypot(moveX, moveZ) / 0.22));
-        const rCol = v ? Math.max(0.8, v.rad || 1.1) : 0.46;
-        for (let st = 0; st < steps; st++) {
-          nx += moveX / steps; nz += moveZ / steps;
-          const dE = Math.hypot(nx, nz); if (dE > 270) { nx *= 270 / dE; nz *= 270 / dE; }
-          [nx, nz] = this._resolveAllCollisions(nx, p.y, nz, rCol);
+      if (!p.sleeping && !p.sitting) {
+        let nx = p.x, nz = p.z;
+        const moveX = mx * dt, moveZ = mz * dt;
+        if (v && v.kind === "boat") {
+          const tx = nx + moveX, tz = nz + moveZ;
+          if (this.world.getHeight(tx, tz) < 0.28) { nx = tx; nz = tz; }
+          else if (this.world.getHeight(tx, nz) < 0.28) { nx = tx; }
+          else if (this.world.getHeight(nx, tz) < 0.28) { nz = tz; }
+          const bLim = Math.hypot(nx, nz); if (bLim > 350) { nx *= 350 / bLim; nz *= 350 / bLim; }
+        } else {
+          const steps = Math.max(1, Math.ceil(Math.hypot(moveX, moveZ) / 0.22));
+          const rCol = v ? Math.max(0.8, v.rad || 1.1) : 0.46;
+          for (let st = 0; st < steps; st++) {
+            nx += moveX / steps; nz += moveZ / steps;
+            const dE = Math.hypot(nx, nz); if (dE > 270) { nx *= 270 / dE; nz *= 270 / dE; }
+            [nx, nz] = this._resolveAllCollisions(nx, p.y, nz, rCol);
+          }
         }
-      }
-      p.x = nx; p.z = nz;
+        p.x = nx; p.z = nz;
 
-      if (v) {
-        v.x = p.x; v.z = p.z; v.yaw = p.yaw;
-        v.y = v.kind === "boat" ? (0.14 + Math.sin(performance.now() * 0.004) * 0.05) : Math.max(0.4, this.world.getHeight(v.x, v.z));
-        p.y = v.y;
-        const spd = Math.hypot(mx, mz);
-        if (this.mode === "survival") v.fuel = Math.max(0, v.fuel - v.fl * dt * Math.min(1, spd / 10));
-        v.vb = Math.max(0, v.vb - dt); v.vc = Math.max(0, v.vc - dt);
-        v.mesh.position.set(v.x, v.y, v.z); v.mesh.rotation.y = v.yaw;
-        v.mesh.userData.wheels.forEach(w => w.rotation.x += spd * dt * 1.4);
-        this.vehLight.intensity = (this.timeOfDay < 0.25 || this.timeOfDay > 0.78) ? 2.4 : 0;
-        this.vehLight.position.set(p.x + Math.sin(p.yaw) * 5, p.y + 2, p.z + Math.cos(p.yaw) * 5);
-        M.sfx.engineUpdate(v, spd);
-        if (v.kind === "tractor" && v.mode > 0) this._tractorTick(v, dt);
-        if (spd > 6) for (const en of this.enemies) if (en.hp > 0 && Math.hypot(en.x - p.x, en.z - p.z) < 2.2) this._damageEnemy(en, 32, Math.sin(p.yaw), Math.cos(p.yaw));
+        if (v) {
+          v.x = p.x; v.z = p.z; v.yaw = p.yaw;
+          v.y = v.kind === "boat" ? (0.14 + Math.sin(performance.now() * 0.004) * 0.05) : Math.max(0.4, this.world.getHeight(v.x, v.z));
+          p.y = v.y;
+          const spd = Math.hypot(mx, mz);
+          if (this.mode === "survival") v.fuel = Math.max(0, v.fuel - v.fl * dt * Math.min(1, spd / 10));
+          v.vb = Math.max(0, v.vb - dt); v.vc = Math.max(0, v.vc - dt);
+          v.mesh.position.set(v.x, v.y, v.z); v.mesh.rotation.y = v.yaw;
+          v.mesh.userData.wheels.forEach(w => w.rotation.x += spd * dt * 1.4);
+          this.vehLight.intensity = (this.timeOfDay < 0.25 || this.timeOfDay > 0.78) ? 2.4 : 0;
+          this.vehLight.position.set(p.x + Math.sin(p.yaw) * 5, p.y + 2, p.z + Math.cos(p.yaw) * 5);
+          M.sfx.engineUpdate(v, spd);
+          if (v.kind === "tractor" && v.mode > 0) this._tractorTick(v, dt);
+          if (spd > 6) for (const en of this.enemies) if (en.hp > 0 && Math.hypot(en.x - p.x, en.z - p.z) < 2.2) this._damageEnemy(en, 32, Math.sin(p.yaw), Math.cos(p.yaw));
+        } else {
+          M.sfx.engineOff(); this.vehLight.intensity = 0;
+          p.vy -= 21 * dt; p.y += p.vy * dt;
+          const gh = this.getWalkableHeight(p.x, p.z, p.y);
+          if (p.y <= gh) { p.y = gh; p.vy = 0; p.onGround = true; } else p.onGround = false;
+          if (p.y < -0.5) p.y = -0.5;
+        }
       } else {
         M.sfx.engineOff(); this.vehLight.intensity = 0;
-        p.vy -= 21 * dt; p.y += p.vy * dt;
-        const gh = this.getWalkableHeight(p.x, p.z, p.y);
-        if (p.y <= gh) { p.y = gh; p.vy = 0; p.onGround = true; } else p.onGround = false;
-        if (p.y < -0.5) p.y = -0.5;
       }
 
       const eqSpec = M.ITEMS[p.equipped];
       this.torchLight.intensity = eqSpec && eqSpec.light ? (eqSpec.light > 1 ? 2.6 : 1.5 + Math.sin(performance.now() * 0.012) * 0.2) : 0;
       this.torchLight.position.set(p.x, p.y + 2, p.z);
 
-      this.playerMesh.position.set(p.x, p.y + (v ? (v.kind === "tractor" ? 0.55 : v.kind === "bike" ? 0.4 : 0.18) : 0), p.z);
-      this.playerMesh.rotation.y = p.yaw;
+      this.playerMesh.position.set(p.x, p.y + (v ? (v.kind === "tractor" ? 0.55 : v.kind === "bike" ? 0.4 : 0.18) : p.sitting ? -0.14 : 0), p.z);
       const u = this.playerMesh.userData;
-      if (p.dodgeTimer > 0) this.playerMesh.rotation.x = (1 - p.dodgeTimer / 0.36) * Math.PI * 2;
-      else {
+      if (p.sleeping) {
+        this.playerMesh.rotation.order = "YXZ";
+        this.playerMesh.rotation.y = p.yaw;
+        this.playerMesh.rotation.x = -Math.PI / 2;
+        u.legL.rotation.x = 0; u.legR.rotation.x = 0; u.armL.rotation.x = -0.15; u.armR.rotation.x = -0.15;
+      } else if (p.sitting) {
+        this.playerMesh.rotation.order = "XYZ";
+        this.playerMesh.rotation.y = p.yaw;
         this.playerMesh.rotation.x = 0;
-        const walkAmp = !v && inLen > 0.1 ? (wantsSprint ? 0.65 : 0.42) : 0, t = performance.now() * (wantsSprint ? 0.015 : 0.01);
-        u.legL.rotation.x = v ? -1.2 : Math.sin(t) * walkAmp;
-        u.legR.rotation.x = v ? -1.2 : -Math.sin(t) * walkAmp;
-        u.armL.rotation.x = v ? -1.0 : -Math.sin(t) * walkAmp * 0.7;
-        u.armR.rotation.x = v ? -1.0 : p.attackTimer > 0 ? -1.8 + (0.26 - p.attackTimer) * 9 : Math.sin(t) * walkAmp * 0.7;
+        u.legL.rotation.x = -1.42; u.legR.rotation.x = -1.42; u.armL.rotation.x = -0.38; u.armR.rotation.x = -0.38;
+      } else {
+        this.playerMesh.rotation.order = "XYZ";
+        this.playerMesh.rotation.y = p.yaw;
+        if (p.dodgeTimer > 0) this.playerMesh.rotation.x = (1 - p.dodgeTimer / 0.36) * Math.PI * 2;
+        else {
+          this.playerMesh.rotation.x = 0;
+          const walkAmp = !v && inLen > 0.1 ? (wantsSprint ? 0.65 : 0.42) : 0, t = performance.now() * (wantsSprint ? 0.015 : 0.01);
+          u.legL.rotation.x = v ? -1.2 : Math.sin(t) * walkAmp;
+          u.legR.rotation.x = v ? -1.2 : -Math.sin(t) * walkAmp;
+          u.armL.rotation.x = v ? -1.0 : -Math.sin(t) * walkAmp * 0.7;
+          u.armR.rotation.x = v ? -1.0 : p.attackTimer > 0 ? -1.8 + (0.26 - p.attackTimer) * 9 : Math.sin(t) * walkAmp * 0.7;
+        }
       }
 
       // Explore Minimap Grid (expanded 560x560 world)
@@ -6337,13 +6574,14 @@ window.__initSamoniosModules = function () {
           if (this.activeBoss && Math.hypot(pr.x - this.activeBoss.x, pr.z - this.activeBoss.z) < 2.4 && Math.abs(pr.y - (this.activeBoss.y + 1.8)) < 2.8) { this._damageBoss(this.activeBoss, pr.dmg); hit = true; }
           if (!hit) for (const en of this.enemies) if (en.hp > 0 && Math.hypot(pr.x - en.x, pr.z - en.z) < 1.3) { this._damageEnemy(en, pr.dmg); hit = true; break; }
           if (!hit) for (const an of this.animals) if (an.hp > 0 && Math.hypot(pr.x - an.x, pr.z - an.z) < 1.3) { this._damageAnimal(an, pr.dmg); hit = true; break; }
+          if (!hit && this.ghosts) for (const gh of this.ghosts) if (gh.respawn <= 0 && gh.mesh && gh.mesh.visible && Math.hypot(pr.x - gh.x, pr.z - gh.z) < 1.5) { this._damageGhost(gh, pr.dmg); hit = true; break; }
         } else if (!hit && !pr.fromPlayer) {
           if (Math.hypot(pr.x - this.player.x, pr.z - this.player.z) < 1.2 && Math.abs(pr.y - (this.player.y + 1.1)) < 1.5) { this._damagePlayer(pr.dmg); hit = true; }
         }
         if (hit) {
           if (pr.throwKind === "grenade") this._boom(pr.x, pr.z);
           else if (pr.throwKind === "molotov") this._igniteFireZone(pr.x, pr.z);
-          else if (pr.isAoE) { this._spawnBurst(pr.x, pr.y + 0.3, pr.z, 0xffaa22, 10); for (const en of this.enemies) if (en.hp > 0 && Math.hypot(pr.x - en.x, pr.z - en.z) < 4.2) this._damageEnemy(en, pr.dmg * 0.65); }
+          else if (pr.isAoE) { this._spawnBurst(pr.x, pr.y + 0.3, pr.z, 0xffaa22, 10); for (const en of this.enemies) if (en.hp > 0 && Math.hypot(pr.x - en.x, pr.z - en.z) < 4.2) this._damageEnemy(en, pr.dmg * 0.65); if (this.ghosts) for (const gh of this.ghosts) if (gh.respawn <= 0 && gh.mesh && gh.mesh.visible && Math.hypot(pr.x - gh.x, pr.z - gh.z) < 4.2) this._damageGhost(gh, pr.dmg * 0.75); }
           this.scene.remove(pr.mesh); this.projectiles.splice(i, 1);
         }
       }
@@ -6487,15 +6725,37 @@ window.__initSamoniosModules = function () {
         if (an.respawn > 0) { an.respawn -= dt; if (an.respawn <= 0) { an.hp = an.maxHp; an.x = an.homeX; an.z = an.homeZ; an.agro = false; an.state = "wander"; an.mesh.visible = true; } continue; }
         const dp = Math.hypot(this.player.x - an.x, this.player.z - an.z); if (dp > 130) continue;
         if (an.soundCd > 0) an.soundCd -= dt;
-        if (dp < 7.5 && uiState.isPlaying && (an.soundCd || 0) <= 0 && ["bear","polar_bear","boar","stag","bison"].includes(an.kind)) {
+        const isDanger = ["panther","dire_wolf","snake","bear","polar_bear","boar","crocodile"].includes(an.kind);
+        if ((an.forestPredator || an.autoAgro) && dp < 15.5 && !this.safeZone && !this._isNearBase(this.player.x, this.player.z, 0)) {
+          if (!an.agro) {
+            an.agro = true; an.state = "chase";
+            if (uiState.isPlaying && (an.soundCd || 0) <= 0) {
+              an.soundCd = 6 + Math.random() * 4;
+              if (M.sfx.predatorGrowl) M.sfx.predatorGrowl(an.kind);
+              else if (M.sfx.animalSound) M.sfx.animalSound(an.kind);
+              const warn = an.kind === "panther" ? "🐆 PANTHER AMBUSH!!" : an.kind === "dire_wolf" ? "🐺 DIRE WOLF GROWL!!" : an.kind === "snake" ? "🐍 COBRA HISS!!" : an.kind === "crocodile" ? "🐊 CROC SNAP!!" : "🐻 DANGER BEAST!!";
+              this._spawnFloatText(an.x, an.y + 1.9, an.z, warn, "#ff5844");
+            }
+          }
+        } else if (dp < 8.5 && uiState.isPlaying && (an.soundCd || 0) <= 0 && (isDanger || an.kind === "stag" || an.kind === "bison")) {
           an.soundCd = 7 + Math.random() * 5;
-          if (M.sfx.animalSound) M.sfx.animalSound(an.kind);
-          const lbl = an.kind === "polar_bear" ? "🐻‍❄ GROWL!!" : an.kind === "bear" ? "🐻 GRRR!!" : an.kind === "stag" ? "🦌 BELLOW!" : "🐗 SNORT!";
-          this._spawnFloatText(an.x, an.y + 1.8, an.z, lbl, "#ffe28a");
+          if (isDanger && M.sfx.predatorGrowl) M.sfx.predatorGrowl(an.kind);
+          else if (M.sfx.animalSound) M.sfx.animalSound(an.kind);
+          const lbl = an.kind === "panther" ? "🐆 SNARL!!" : an.kind === "dire_wolf" ? "🐺 HOWL!!" : an.kind === "snake" ? "🐍 HISS!!" : an.kind === "polar_bear" ? "🐻‍❄ GROWL!!" : an.kind === "bear" ? "🐻 GRRR!!" : an.kind === "stag" ? "🦌 BELLOW!" : "🐗 SNORT!";
+          this._spawnFloatText(an.x, an.y + 1.8, an.z, lbl, isDanger ? "#ff7b66" : "#ffe28a");
         }
-        let spd = an.kind === "polar_bear" ? 2.4 : 2.0;
+        let spd = an.kind === "panther" ? 2.8 : an.kind === "dire_wolf" ? 2.6 : an.kind === "polar_bear" ? 2.4 : 2.0;
         if (an.state === "flee" && dp < 20) { an.yaw = Math.atan2(an.x - this.player.x, an.z - this.player.z); spd = 6.2; }
-        else if (an.agro && dp < 18 && !this.safeZone) { an.yaw = Math.atan2(this.player.x - an.x, this.player.z - an.z); spd = an.kind === "polar_bear" ? 5.2 : 4.6; if (dp < 1.85 && an.timer <= 0) { this._damagePlayer(an.kind === "polar_bear" ? 15 : 9); an.timer = 1.4; } }
+        else if (an.agro && dp < 22 && !this.safeZone) {
+          an.yaw = Math.atan2(this.player.x - an.x, this.player.z - an.z);
+          spd = an.kind === "panther" ? 6.6 : an.kind === "dire_wolf" ? 6.1 : an.kind === "polar_bear" ? 5.2 : an.kind === "boar" ? 5.1 : 4.7;
+          const pDmg = an.kind === "panther" ? 17 : an.kind === "dire_wolf" ? 15 : an.kind === "bear" || an.kind === "polar_bear" || an.kind === "crocodile" ? 15 : an.kind === "snake" ? 12 : 9;
+          if (dp < 1.9 && an.timer <= 0) {
+            this._damagePlayer(pDmg);
+            if (an.kind === "snake" && Math.random() < 0.45 && this.mode === "survival") this.player.sick = 10;
+            an.timer = an.kind === "panther" ? 1.15 : 1.4;
+          }
+        }
         else { an.timer -= dt; if (an.timer <= 0) { an.timer = 2 + Math.random() * 3; an.yaw += (Math.random() - 0.5) * 2.2; if (Math.hypot(an.x - an.homeX, an.z - an.homeZ) > 24) an.yaw = Math.atan2(an.homeX - an.x, an.homeZ - an.z); } }
         const nx = an.x + Math.sin(an.yaw) * spd * dt, nz = an.z + Math.cos(an.yaw) * spd * dt;
         if (this._isNearBase(nx, nz, 2)) {
@@ -6507,6 +6767,78 @@ window.__initSamoniosModules = function () {
         an.mesh.position.set(an.x, an.y, an.z); an.mesh.rotation.y = an.yaw;
         const legs = an.mesh.userData.legs || [], sw = Math.sin(performance.now() * 0.012) * 0.4;
         legs.forEach((l, i) => l.rotation.x = i % 2 === 0 ? sw : -sw);
+      }
+    }
+
+    _damageGhost(gh, dmg) {
+      gh.hp -= dmg;
+      M.sfx.hit();
+      this._spawnFloatText(gh.x, gh.y + 1.8, gh.z, `-${Math.round(dmg)}`, "#9ef8ff");
+      this._spawnBurst(gh.x, gh.y + 0.8, gh.z, 0x8ef2ff, 8);
+      if (gh.hp <= 0) {
+        gh.mesh.visible = false; gh.respawn = 45;
+        this.kills++; this.cash += 18; this.flags.earnedCoins = (this.flags.earnedCoins || 0) + 18;
+        this.gainXP(35);
+        if (M.sfx.ghostHaunt) M.sfx.ghostHaunt();
+        toast("👻 Banished Tree Ghost! +₹18 • +35 XP");
+        this.refreshUI();
+      }
+    }
+
+    _updateTreeGhosts(dt) {
+      if (!this.ghosts || !this.ghosts.length) return;
+      const isNight = this.timeOfDay < 0.23 || this.timeOfDay > 0.77;
+      const now = performance.now();
+      for (const gh of this.ghosts) {
+        if (gh.respawn > 0) gh.respawn = Math.max(0, gh.respawn - dt);
+        if (!isNight || gh.respawn > 0) {
+          gh.mesh.visible = false;
+          gh.x = gh.homeX; gh.z = gh.homeZ;
+          gh.y = gh.baseY;
+          continue;
+        }
+        const dp = Math.hypot(this.player.x - gh.x, this.player.z - gh.z);
+        if (dp > 110) { gh.mesh.visible = false; continue; }
+        gh.mesh.visible = true;
+        if (gh.cd > 0) gh.cd -= dt;
+        if (gh.hauntCd > 0) gh.hauntCd -= dt;
+        gh.orbitAng += dt * 0.85;
+        if (dp < 20 && !this.safeZone && !this._isNearBase(this.player.x, this.player.z, 0)) {
+          const angP = Math.atan2(this.player.x - gh.x, this.player.z - gh.z);
+          gh.yaw = angP;
+          if (gh.hauntCd <= 0 && uiState.isPlaying) {
+            gh.hauntCd = 6.5 + Math.random() * 4.5;
+            if (M.sfx.ghostHaunt) M.sfx.ghostHaunt();
+            this._spawnFloatText(gh.x, gh.y + 2.1, gh.z, "👻 PRET AATMA!!", "#a6f6ff");
+          }
+          if (dp > 1.9) {
+            gh.x += Math.sin(angP) * 3.8 * dt;
+            gh.z += Math.cos(angP) * 3.8 * dt;
+          } else if (gh.cd <= 0) {
+            gh.cd = 1.65;
+            this._damagePlayer(12);
+            if (M.sfx.ghostHaunt) M.sfx.ghostHaunt();
+          }
+          const gnd = Math.max(0.6, this.world.getHeight(gh.x, gh.z));
+          gh.y = gnd + 1.05 + Math.sin(now * 0.004 + gh.phase) * 0.45;
+        } else {
+          // Hover & circle menacingly right beside & high up on its haunted tree!
+          const tx = gh.homeX + Math.cos(gh.orbitAng) * gh.orbitR;
+          const tz = gh.homeZ + Math.sin(gh.orbitAng) * gh.orbitR;
+          gh.x += (tx - gh.x) * Math.min(1, dt * 2.5);
+          gh.z += (tz - gh.z) * Math.min(1, dt * 2.5);
+          gh.y = gh.baseY + Math.sin(now * 0.0032 + gh.phase) * 0.55;
+          gh.yaw = Math.atan2(this.player.x - gh.x, this.player.z - gh.z);
+          if (dp < 26 && gh.hauntCd <= 0 && uiState.isPlaying) {
+            gh.hauntCd = 9 + Math.random() * 6;
+            if (M.sfx.ghostHaunt) M.sfx.ghostHaunt();
+            this._spawnFloatText(gh.x, gh.y + 2.0, gh.z, "👻 OOooo...", "#8eefff");
+          }
+        }
+        gh.mesh.position.set(gh.x, gh.y, gh.z);
+        gh.mesh.rotation.y = gh.yaw;
+        const u = gh.mesh.userData;
+        if (u && u.arms) u.arms.rotation.x = -0.35 + Math.sin(now * 0.006 + gh.phase) * 0.25;
       }
     }
 
@@ -7647,10 +7979,10 @@ window.__initSamoniosModules = function () {
         box.innerHTML = `<div class="glass-soft" style="padding:12px;border-radius:12px;line-height:1.5;font-size:0.82rem;color:var(--text-dim)">
           <h3 style="margin:0 0 6px;color:var(--gold-bright)">Afterfall Survival Game Guide</h3>
           <p><b>🏠 Big HOUSE, Furniture, Bed &amp; Chest:</b> Walk straight inside the big furnished <b>HOUSE</b> in Colony! Sleep on any <b>🛏 Bed</b> (or place one anywhere) to save your <b>Respawn Point</b>. Open any <b>📦 Chest / Almirah</b> to safely store &amp; withdraw items! Furnish with Table, Chair, Sofa, Bookshelf, Table Lamp, Rug &amp; Stove.</p>
-          <p><b>🦁 ZOO &amp; 🌲 Separate Deep Forest:</b> Visit the <b>ZOO</b> East of Colony — check every Animal Name Board &amp; walk close so Lions, Tigers, Elephants &amp; Bears roar aloud! Watch Cobras &amp; Crocodiles inside the Reptile pen and birds soaring overhead! Explore the separate dense <b>Deep Forest</b> in the South-West.</p>
-          <p><b>🚤 Harbor Boats &amp; Secret Cove:</b> Find moored Boats at South-East Harbor Pier &amp; East Harbor Docks, or buy/craft one! Visit the distant Secret Crate Cove way off on the outer side.</p>
+          <p><b>🦁 ZOO &amp; 🌲 Deep Forest Night Horror:</b> Visit the <b>ZOO</b> East of Colony (Animal Boards, 13+ animals + roaring FX &amp; birds). Explore the <b>Deep Forest</b> (Black Panthers, Dire Wolves, Cobras &amp; Grizzlies) — at <b>night</b>, eerie <b>Tree Ghosts</b> appear around trees with horror sounds!</p>
+          <p><b>🪑 Sit, 🛏 Sleep &amp; 🚤 Boats:</b> Tap <b>Sit</b> near Chairs/Sofas to sit down, or <b>Sleep</b> on any Bed to lie down &amp; save your Bed Respawn! Sail Harbor Boats from South-East/East piers or reach Secret Cove.</p>
           <p><b>📜 33 Afterfall Missions &amp; Achievements:</b> Open the <b>📜 Missions</b> &amp; <b>⭐ Skills</b> tabs to track all 33 Afterfall Missions and 19 Achievements!</p>
-          <p><b>🏘 Hasi-Majak Colony Neighbors &amp; UPI Store:</b> Talk to Colony neighbors for Desi comedy banter (don't run them over with vehicles 😄). Visit <b>👑 VIP Pass</b> for <b>Clothes, Food Packs &amp; Coins</b> or enter VIP Code <b>Himanshumishra@8090</b> for free access!</p>
+          <p><b>🏘 Hasi-Majak Colony Neighbors &amp; UPI Store:</b> Talk to Colony neighbors for Desi comedy banter (don't run them over with vehicles 😄). Visit <b>👑 VIP Pass</b> for <b>Clothes, Food Packs &amp; Coins</b> via UPI or Secret VIP Code!</p>
         </div>`;
         return;
       }
@@ -7670,8 +8002,8 @@ window.__initSamoniosModules = function () {
         box.innerHTML = `<div style="display:flex;flex-direction:column;gap:12px">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 12px;border-radius:10px;border:1.5px solid ${vipOn ? "#ffd24a" : "rgba(212,136,46,0.5)"};background:${vipOn ? "linear-gradient(135deg,rgba(120,82,16,0.45),rgba(32,20,10,0.85))" : "rgba(20,12,6,0.78)"}">
             <div>
-              <div style="font-weight:800;font-size:1rem;color:#ffe68a">${vipOn ? (promoOn ? "👑 VIP ACTIVE (CREATOR CODE UNLOCKED)" : "👑 VIP SUBSCRIPTION ACTIVE") : "👑 AFTERFALL VIP PASS, CLOTHES, FOOD & UPI STORE"}</div>
-              <div style="font-size:0.75rem;color:#d8cbb2">${promoOn ? "Free Creator Code Himanshumishra@8090 active — Claim any UPI Clothes, Food, Coins, Maps & Weapons FREE!" : vipOn ? "All 18 BGM Tracks, 6 Premium Maps, 4 VIP Heroes & 2x Perks Unlocked!" : "Buy Clothes, Foods, Coins (₹50 = 10k) & VIP via UPI — ya bina paise ke niche VIP Code daalein!"}</div>
+              <div style="font-weight:800;font-size:1rem;color:#ffe68a">${vipOn ? (promoOn ? "👑 VIP ACTIVE (SECRET CODE UNLOCKED)" : "👑 VIP SUBSCRIPTION ACTIVE") : "👑 AFTERFALL VIP PASS, CLOTHES, FOOD & UPI STORE"}</div>
+              <div style="font-size:0.75rem;color:#d8cbb2">${promoOn ? "Secret VIP Code active — Claim any UPI Clothes, Food, Coins, Maps & Weapons FREE!" : vipOn ? "All 18 BGM Tracks, 6 Premium Maps, 4 VIP Heroes & 2x Perks Unlocked!" : "Buy Clothes, Foods, Coins (₹50 = 10k) & VIP via UPI — ya Secret VIP Code daalein!"}</div>
             </div>
             <div style="text-align:right">
               <div style="font-weight:800;font-size:0.95rem;color:#8de6b2">🪙 ₹${coinsNow.toLocaleString()} Coins</div>
@@ -7680,12 +8012,12 @@ window.__initSamoniosModules = function () {
           </div>
 
           <div class="glass-soft" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(114,228,162,0.55);background:rgba(14,34,22,0.78)">
-            <div style="font-weight:800;color:#8de6b2;font-size:0.86rem;margin-bottom:5px">🎁 Free VIP Creator Code (Jinke paas paise na ho — Saare UPI Items Free!)</div>
+            <div style="font-weight:800;color:#8de6b2;font-size:0.86rem;margin-bottom:5px">🎁 Secret VIP Redeem Code (Owner / Special Access)</div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-              <input id="vip-promo-input" type="text" maxlength="40" value="${promoOn ? "Himanshumishra@8090" : ""}" placeholder="Enter VIP Code: Himanshumishra@8090" style="flex:1;min-width:180px;padding:7px 9px;border-radius:7px;background:rgba(0,0,0,0.5);border:1px solid rgba(114,228,162,0.55);color:#fff;font-size:0.78rem" />
+              <input id="vip-promo-input" type="password" autocomplete="off" maxlength="40" value="" ${promoOn ? "disabled" : ""} placeholder="${promoOn ? "🔒 Secret VIP Code Active ✓" : "Enter Secret VIP Code..."}" style="flex:1;min-width:180px;padding:7px 9px;border-radius:7px;background:rgba(0,0,0,0.5);border:1px solid rgba(114,228,162,0.55);color:#fff;font-size:0.78rem" />
               <button class="craft-action" id="btn-vip-promo-apply" style="background:linear-gradient(180deg,#5ee08e,#2f8e52);color:#061a0c" onclick="window.SamoniosUI.applyVipPromoCode()">${promoOn ? "✅ Code Active" : "🎟 Apply VIP Code"}</button>
             </div>
-            <div style="font-size:0.68rem;color:#bfe8cf;margin-top:4px">Code daalne par VIP Pass, sabhi Clothes, Food Packs, Weapons, Boats aur +10,000 Coins bilkul FREE claim kar sakte ho!</div>
+            <div style="font-size:0.68rem;color:#bfe8cf;margin-top:4px">Valid Secret VIP Code daalne par sabhi UPI Clothes, Food Packs, Weapons, Boats aur +10,000 Coins FREE claim honge!</div>
           </div>
 
           <div class="glass-soft" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(255,210,74,0.4)">
@@ -7705,7 +8037,7 @@ window.__initSamoniosModules = function () {
                   <input id="vip-utr-input" type="text" maxlength="24" placeholder="Enter 12-digit UTR Ref ID" style="flex:1;min-width:140px;padding:6px 8px;border-radius:7px;background:rgba(0,0,0,0.45);border:1px solid rgba(255,210,74,0.45);color:#fff;font-size:0.76rem" />
                   <button class="craft-action" id="btn-upi-verify" onclick="window.SamoniosUI.verifyUpiUtr()">✅ Verify UTR</button>
                 </div>
-                <div style="font-size:0.66rem;color:#b8ab92">Niche se koi bhi pack (Coins, Clothes, Food, Weapons) select karke UPI se lein — ya <b>Himanshumishra@8090</b> code se turant FREE Claim karein!</div>
+                <div style="font-size:0.66rem;color:#b8ab92">Niche se koi bhi pack (Coins, Clothes, Food, Weapons) select karke UPI se lein — ya valid Secret VIP Code daalkar FREE Claim karein!</div>
               </div>
             </div>
             <div class="recipe-grid" style="margin-top:8px;grid-template-columns:repeat(auto-fill,minmax(175px,1fr))">
@@ -8006,11 +8338,22 @@ window.__initSamoniosModules = function () {
       if (inp) inp.value = "";
       this._renderCraftModal();
     },
+    _verifyVipCode(raw) {
+      const s = String(raw || "").trim().toLowerCase();
+      if (s.length !== 19) return false;
+      let h1 = 2166136261, h2 = 5381;
+      for (let i = 0; i < s.length; i++) {
+        const c = s.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 16777619) >>> 0;
+        h2 = ((Math.imul(h2, 33) ^ c) >>> 0);
+      }
+      return h1 === 1033471449 && h2 === 220588037;
+    },
     applyVipPromoCode() {
       const inp = document.getElementById("vip-promo-input");
       const code = (inp ? inp.value : "").trim();
-      if (code.toLowerCase() !== "himanshumishra@8090") {
-        toast("❌ Invalid VIP Code! Try: Himanshumishra@8090");
+      if (!this._verifyVipCode(code)) {
+        toast("❌ Invalid Secret VIP Code!");
         return;
       }
       const v = this._getVip();
@@ -8028,12 +8371,12 @@ window.__initSamoniosModules = function () {
       this._saveVip();
       if (game && !game.isPreview && game.setCharacter) { game.setCharacter(game.charId); game.refreshUI(); game.saveNow(true); }
       M.sfx.victory();
-      toast("👑 Creator Code Himanshumishra@8090 Activated! Sabhi UPI Items FREE Unlocked!");
+      toast("👑 Secret VIP Code Activated! Sabhi UPI Items FREE Unlocked!");
       this._renderCraftModal();
     },
     claimPromoPack(packId) {
       const v = this._getVip();
-      if (!v.promoUnlocked) { toast("Enter VIP Code Himanshumishra@8090 first!"); return; }
+      if (!v.promoUnlocked) { toast("Enter a valid Secret VIP Code first!"); return; }
       const pk = this.getUpiPacks().find(p => p.id === packId);
       if (!pk) return;
       this._deliverPack(pk);
@@ -8047,7 +8390,7 @@ window.__initSamoniosModules = function () {
       const inWorld = !!(game && !game.isPreview);
       const avail = inWorld ? game.cash : (v.coinsBank || 0);
       if (avail < 8000) {
-        toast(`🪙 Need 8,000 Coins (You have ${avail}). Buy ₹50 = 10k Coins or enter VIP Code Himanshumishra@8090!`);
+        toast(`🪙 Need 8,000 Coins (You have ${avail}). Buy ₹50 = 10k Coins or unlock via Secret VIP Code!`);
         return;
       }
       if (inWorld) { game.cash -= 8000; game.saveNow(true); game.refreshUI(); }
@@ -8065,7 +8408,7 @@ window.__initSamoniosModules = function () {
       const tr = tracks.find(t => t.id === trackId);
       if (!tr) return;
       if (tr.vip && !this.isVip()) {
-        toast("🔒 VIP Track — Unlock VIP Pass (₹99 UPI, 8k Coins, or Himanshumishra@8090)!");
+        toast("🔒 VIP Track — Unlock VIP Pass (₹99 UPI, 8k Coins, or Secret VIP Code)!");
         return;
       }
       v.bgmId = trackId; v.bgmPlaying = true; this._saveVip();
@@ -8135,7 +8478,8 @@ window.__initSamoniosModules = function () {
       if (!game) return;
       const beds = game.buildings.filter(b => b.type === "bed");
       const bed = game.respawnBed || (beds.length ? beds[beds.length - 1] : null);
-      game.player.veh = null;
+      game.player.veh = null; game.player.sitting = null; game.player.sleeping = null;
+      if (game.playerMesh) { game.playerMesh.rotation.order = "XYZ"; game.playerMesh.rotation.x = 0; }
       const rx = bed ? bed.x : 0, rz = bed ? bed.z + 1.45 : 33.5;
       const [sx, sz] = game._resolveAllCollisions(rx, bed ? bed.y : game.world.getHeight(rx, rz), rz, 0.45);
       game.player.x = sx; game.player.z = sz;
@@ -8178,10 +8522,15 @@ window.__initSamoniosModules = function () {
       if (!game) return null;
       const b0 = game.vehicles ? game.vehicles.find(v => v.kind === "car") : null;
       const n0 = game.npcs && game.npcs[0] ? game.npcs[0] : null;
+      const fz = game.world.forestZone;
+      const fp = (game.animals || []).filter(a => a.respawn <= 0 && (a.forestPredator || (fz && Math.hypot(a.x - fz.x, a.z - fz.z) <= fz.r && ["panther","dire_wolf","snake","bear","boar","crocodile"].includes(a.kind))));
       return {
-        p: { x: +game.player.x.toFixed(3), y: +game.player.y.toFixed(3), z: +game.player.z.toFixed(3), yaw: +game.player.yaw.toFixed(3), hp: Math.round(game.player.hp) },
+        p: { x: +game.player.x.toFixed(3), y: +game.player.y.toFixed(3), z: +game.player.z.toFixed(3), yaw: +game.player.yaw.toFixed(3), hp: Math.round(game.player.hp), rx: +(game.playerMesh ? game.playerMesh.rotation.x : 0).toFixed(2) },
         camMode: game.camMode,
         inVeh: game.player.veh ? game.player.veh.kind : null,
+        sitting: game.player.sitting ? game.player.sitting.type : null,
+        sleeping: !!game.player.sleeping,
+        timeOfDay: +game.timeOfDay.toFixed(3),
         bld: game.buildings.length,
         trees: game.nodes.filter(n => n.kind === "tree" && n.hp > 0).map(n => ({ x: +n.x.toFixed(2), z: +n.z.toFixed(2), r: +(n.radius || 0.7).toFixed(2) })),
         f1: game.world.farmZone,
@@ -8200,6 +8549,10 @@ window.__initSamoniosModules = function () {
         zooAnimals: game.zooAnimals ? game.zooAnimals.length : 0,
         zooBoards: game.zooBoards ? game.zooBoards.length : 0,
         polarBears: game.animals ? game.animals.filter(a => a.kind === "polar_bear").length : 0,
+        forestPredators: fp.length,
+        ghostsTotal: game.ghosts ? game.ghosts.length : 0,
+        visibleGhosts: game.ghosts ? game.ghosts.filter(g => g.mesh && g.mesh.visible).length : 0,
+        firstGhost: game.ghosts && game.ghosts[0] ? { x: +game.ghosts[0].x.toFixed(2), y: +game.ghosts[0].y.toFixed(2), z: +game.ghosts[0].z.toFixed(2), visible: !!(game.ghosts[0].mesh && game.ghosts[0].mesh.visible) } : null,
         boats: game.vehicles ? game.vehicles.filter(v => v.kind === "boat").length : 0,
         crates: game.crates ? game.crates.map(c => ({ x: +c.x.toFixed(1), z: +c.z.toFixed(1), type: c.type })) : [],
         respawnBed: game.respawnBed || null,
@@ -8223,7 +8576,8 @@ window.__initSamoniosModules = function () {
     },
     warpTest(x, z, yaw = 0) {
       if (!game) return null;
-      game.player.veh = null;
+      game.player.veh = null; game.player.sitting = null; game.player.sleeping = null;
+      if (game.playerMesh) { game.playerMesh.rotation.order = "XYZ"; game.playerMesh.rotation.x = 0; }
       game.player.x = x;
       game.player.z = z;
       game.player.y = Math.max(0.5, game.world.getHeight(x, z));
@@ -8233,6 +8587,11 @@ window.__initSamoniosModules = function () {
       game.playerMesh.position.set(game.player.x, game.player.y, game.player.z);
       game._updateCamera();
       game._drawMinimap();
+      return this.getTestState();
+    },
+    setTestTimeOfDay(tod) {
+      if (!game) return null;
+      game.timeOfDay = Math.max(0, Math.min(0.999, Number(tod) || 0));
       return this.getTestState();
     },
     placeVehicleNearTest(kind, x, z, yaw = 0) {
