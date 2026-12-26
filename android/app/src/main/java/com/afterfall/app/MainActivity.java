@@ -61,7 +61,8 @@ public class MainActivity extends AppCompatActivity {
         root.setBackgroundColor(Color.parseColor("#050605"));
 
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#050605"));
+        webView.setBackgroundColor(Color.parseColor("#0B110E"));
+        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.setKeepScreenOn(true);
         root.addView(webView, new FrameLayout.LayoutParams(
@@ -110,6 +111,11 @@ public class MainActivity extends AppCompatActivity {
         settings.setAllowContentAccess(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+        settings.setUseWideViewPort(true);
+        settings.setLoadWithOverviewMode(true);
+        settings.setSupportZoom(false);
+        settings.setBuiltInZoomControls(false);
+        settings.setDisplayZoomControls(false);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
 
         CookieManager cookies = CookieManager.getInstance();
@@ -123,10 +129,10 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();
-                if (url != null
-                        && "https".equalsIgnoreCase(url.getScheme())
-                        && "cdnjs.cloudflare.com".equalsIgnoreCase(url.getHost())
-                        && "/ajax/libs/three.js/r128/three.min.js".equals(url.getPath())) {
+                String urlStr = url != null ? url.toString() : "";
+                if (urlStr.contains("three@0.149.0/build/three.min.js")
+                        || urlStr.contains("/three.js/") && urlStr.endsWith("/three.min.js")
+                        || urlStr.endsWith("/three.min.js")) {
                     try {
                         InputStream is = getAssets().open("three.min.js");
                         Map<String, String> headers = new HashMap<>();
@@ -161,6 +167,16 @@ public class MainActivity extends AppCompatActivity {
                 Uri uri = request.getUrl();
                 if (uri == null) {
                     return false;
+                }
+                String urlStr = uri.toString();
+                if (urlStr.startsWith("upi://") || urlStr.startsWith("tez://")
+                        || urlStr.startsWith("phonepe://") || urlStr.startsWith("paytmmp://")) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                    } catch (ActivityNotFoundException ignored) {
+                        Toast.makeText(MainActivity.this, "No UPI app found — Pay to 8090238561@fam", Toast.LENGTH_LONG).show();
+                    }
+                    return true;
                 }
                 String host = uri.getHost() != null ? uri.getHost().toLowerCase() : "";
                 if (APP_HOST.equals(host)) {
@@ -242,10 +258,10 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void handleOnBackPressed() {
                 String js = "(function(){"
-                        + "var pan=document.getElementById('pan');"
-                        + "if(pan&&getComputedStyle(pan).display!=='none'){if(typeof closeP==='function')closeP();else pan.style.display='none';return 'handled';}"
-                        + "var sl=document.getElementById('sl');"
-                        + "if(sl&&getComputedStyle(sl).display!=='none'){sl.style.display='none';var m=document.getElementById('menu');if(m)m.style.display='flex';return 'handled';}"
+                        + "var m=document.querySelector('.modal-backdrop[style*=\"flex\"]');"
+                        + "if(m&&window.SamoniosUI){window.SamoniosUI.closeModals();return 'handled';}"
+                        + "var h=document.getElementById('hud');"
+                        + "if(h&&getComputedStyle(h).display!=='none'&&window.SamoniosUI){window.SamoniosUI.openPause();return 'handled';}"
                         + "return 'exitcheck';"
                         + "})()";
                 webView.evaluateJavascript(js, value -> {
@@ -262,6 +278,34 @@ public class MainActivity extends AppCompatActivity {
                 });
             }
         });
+    }
+
+    @Override
+    protected void onPause() {
+        if (webView != null) {
+            webView.evaluateJavascript("if(window.SamoniosUI&&window.SamoniosUI.emergencySave)window.SamoniosUI.emergencySave();", null);
+            webView.onPause();
+            webView.pauseTimers();
+        }
+        super.onPause();
+    }
+
+    @Override
+    protected void onStop() {
+        if (webView != null) {
+            webView.evaluateJavascript("if(window.SamoniosUI&&window.SamoniosUI.emergencySave)window.SamoniosUI.emergencySave();", null);
+        }
+        super.onStop();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        applyImmersiveMode();
+        if (webView != null) {
+            webView.onResume();
+            webView.resumeTimers();
+        }
     }
 
     @Override

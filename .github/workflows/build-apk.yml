@@ -55,10 +55,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           SHORT_SHA="${GITHUB_SHA::7}"
-          NOTES="Latest **Afterfall — Survive the Wasteland** Android APK (build #${{ github.run_number }}, commit \`${SHORT_SHA}\`)."$'\n\n'"Tap **Afterfall.apk** below to download and install directly on Android."
+          NOTES="Latest **Afterfall Survival Game 3D** Android APK (build #${{ github.run_number }}, commit \`${SHORT_SHA}\`)."$'\n\n'"Tap **Afterfall.apk** below to download and install directly on Android (100% offline Three.js r149 + fallback WebGL bundled)."
           if gh release view latest >/dev/null 2>&1; then
             gh release upload latest Afterfall.apk --clobber
-            gh release edit latest --latest --title "Afterfall Android APK" --notes "$NOTES"
+            gh release edit latest --latest --title "Afterfall Survival Game (Android APK)" --notes "$NOTES"
           else
-            gh release create latest Afterfall.apk --title "Afterfall Android APK" --notes "$NOTES" --latest
+            gh release create latest Afterfall.apk --title "Afterfall Survival Game (Android APK)" --notes "$NOTES" --latest
           fi
