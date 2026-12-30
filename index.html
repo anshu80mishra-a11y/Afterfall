@@ -4054,7 +4054,7 @@ window.__initSamoniosModules = function () {
 
       this.scene = new T.Scene();
       this.scene.background = new T.Color(0x8bbbd1);
-      this.scene.fog = new T.FogExp2(0x8bbbd1, 0.008);
+      this.scene.fog = null;
       this.camera = new T.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.2, 580);
 
       this.ambLight = new T.AmbientLight(0xd9e4de, 0.45);
@@ -4349,6 +4349,8 @@ window.__initSamoniosModules = function () {
           if (this.scene.fog) {
             this._reflWaterMat.uniforms.uFogCol.value.copy(this.scene.fog.color);
             this._reflWaterMat.uniforms.uFogDens.value = this.scene.fog.density;
+          } else {
+            this._reflWaterMat.uniforms.uFogDens.value = 0;
           }
         }
       }
@@ -6630,14 +6632,14 @@ window.__initSamoniosModules = function () {
       ac.day.setHex(biome === "iceland" ? 0xcce6f8 : biome === "volcanic" ? 0x6b4538 : biome === "moors" ? 0x5a6c78 : biome === "forest" ? 0x6ea884 : this.season === "rain" ? 0x546e7d : this.season === "winter" ? 0x9dc0d8 : 0x88c2dc);
       ac.night.setHex(biome === "iceland" ? 0x162638 : biome === "volcanic" ? 0x1f1110 : 0x0b1220);
       ac.sky.copy(ac.night).lerp(ac.day, dayF);
-      this.scene.background.copy(ac.sky); this.scene.fog.color.copy(ac.sky);
+      this.scene.background.copy(ac.sky); if (this.scene.fog) this.scene.fog.color.copy(ac.sky);
       ac.topDay.setHex(biome === "iceland" ? 0x6ea6cf : 0x3a6e96);
       this.skyU.top.value.copy(ac.topNight).lerp(ac.topDay, dayF);
       this.skyU.bot.value.copy(ac.sky);
 
       const baseFog = { low: 0.009, medium: 0.0066, high: 0.0052, ultra: 0.004 }[this.graphics] || 0.0058;
       const wFog = this.season === "rain" || this.weather === 2 ? 0.0024 : this.season === "winter" || biome === "iceland" ? 0.002 : this.weather === 3 ? 0.0036 : 0;
-      this.scene.fog.density = this.isPreview ? 0.0065 : baseFog + (biome === "moors" ? 0.0035 : 0) + wFog;
+      if (this.scene.fog) this.scene.fog.density = this.isPreview ? 0.0065 : baseFog + (biome === "moors" ? 0.0035 : 0) + wFog;
 
       const sx = Math.cos(ang - Math.PI * 0.5) * 140, sy = Math.sin(ang - Math.PI * 0.5) * 140;
       const sunMul = this.season === "rain" ? 0.72 : this.season === "summer" ? 1.15 : 0.92;
