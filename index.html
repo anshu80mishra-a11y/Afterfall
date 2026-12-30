@@ -1536,6 +1536,7 @@
       <button class="b-btn" data-piece="table" onclick="window.SamoniosUI.selectBuildPiece('table')">🪵 Table</button>
       <button class="b-btn" data-piece="chair" onclick="window.SamoniosUI.selectBuildPiece('chair')">🪑 Chair</button>
       <button class="b-btn" data-piece="sofa" onclick="window.SamoniosUI.selectBuildPiece('sofa')">🛋 Sofa</button>
+      <button class="b-btn" data-piece="radio" onclick="window.SamoniosUI.selectBuildPiece('radio')">📻 Radio</button>
       <button class="b-btn" data-piece="bookshelf" onclick="window.SamoniosUI.selectBuildPiece('bookshelf')">📚 Shelf</button>
       <button class="b-btn" data-piece="cabinet" onclick="window.SamoniosUI.selectBuildPiece('cabinet')">🗄 Almirah</button>
       <button class="b-btn" data-piece="rug" onclick="window.SamoniosUI.selectBuildPiece('rug')">🧶 Rug</button>
@@ -3012,6 +3013,7 @@ window.__initSamoniosModules = function () {
     table:     { name: "Table", cost: { wood: 4 }, interactive: "table" },
     chair:     { name: "Chair", cost: { wood: 2 }, interactive: "chair" },
     sofa:      { name: "Royal Sofa", cost: { wood: 6, hide: 2 }, interactive: "sofa" },
+    radio:     { name: "Room Radio", cost: { wood: 2, metal: 2 }, interactive: "radio" },
     bookshelf: { name: "Bookshelf", cost: { wood: 6 }, interactive: "bookshelf" },
     cabinet:   { name: "Almirah", cost: { wood: 6, metal: 2 }, interactive: "cabinet" },
     rug:       { name: "Carpet Rug", cost: { hide: 2, berries: 1 } },
@@ -6017,6 +6019,33 @@ window.__initSamoniosModules = function () {
       this.refreshUI();
     }
 
+    _useRoomRadio(b) {
+      if (uiState.mpConns && uiState.mpConns.length) {
+        this._roomRadioOn = !this._roomRadioOn;
+        if (M.sfx && M.sfx.ensure) { M.sfx.ensure(); if (this._roomRadioOn && M.sfx.muted) M.sfx.muted = false; }
+        uiState.mpConns.forEach(c => { try { if (c.open) c.send({ type: "radio", active: this._roomRadioOn, x: b.x, z: b.z }); } catch (_) {} });
+        toast(this._roomRadioOn ? "📻 Room Radio ON (Nearby friends can hear!)" : "📻 Room Radio OFF");
+        return;
+      }
+      if (this._soloRadioAudio && !this._soloRadioAudio.paused) {
+        this._soloRadioAudio.pause();
+        toast("📻 Radio Paused");
+        return;
+      }
+      const inp = document.createElement("input");
+      inp.type = "file"; inp.accept = "audio/*";
+      inp.onchange = () => {
+        const f = inp.files && inp.files[0];
+        if (!f) return;
+        if (this._soloRadioAudio) { this._soloRadioAudio.pause(); }
+        this._soloRadioAudio = new Audio(URL.createObjectURL(f));
+        this._soloRadioAudio.loop = true;
+        this._soloRadioAudio.volume = 0.85;
+        this._soloRadioAudio.play().then(() => toast(`🎵 Playing: ${f.name}`)).catch(() => toast("Tap again to play audio"));
+      };
+      inp.click();
+    }
+
     _sleepOnBed(b) {
       const p = this.player;
       p.veh = null; p.sitting = null; p.dodgeTimer = 0; p.vy = 0;
@@ -6133,6 +6162,7 @@ window.__initSamoniosModules = function () {
         if (b.type === "door") return { kind: "door", label: "Doorway", btn1: b.open ? "Close Door" : "Open Door", fn1: () => { b.open = !b.open; if (b.mesh.userData.doorPivot) b.mesh.userData.doorPivot.rotation.y = b.open ? 1.45 : 0; M.sfx.build(); this.saveNow(true); } };
         if (b.type === "bed") return { kind: "bed", label: "Home Bed (Respawn Point)", btn1: "🛏 Sleep on Bed", fn1: () => this._sleepOnBed(b) };
         if (b.type === "sofa") return { kind: "sofa", label: "Cozy Velvet Sofa", btn1: "🛋 Sit on Sofa", fn1: () => this._sitOnFurniture(b) };
+        if (b.type === "radio") return { kind: "radio", label: "Room Radio 📻", btn1: (this.mpConns && this.mpConns.length) ? "📻 Play/Stop Nearby Radio" : "🎵 Pick Song & Play", fn1: () => this._useRoomRadio(b) };
         if (b.type === "chair") return { kind: "chair", label: "Wooden Chair", btn1: "🪑 Sit on Chair", fn1: () => this._sitOnFurniture(b) };
         if (b.type === "water") return { kind: "water", label: "Water Barrel", btn1: "Drink Clean Water", fn1: () => { p.thirst = 100; this.canteenCharges = 3; this.canteenDirty = false; M.sfx.pickup(); toast("💧 Thirst quenched & Canteen refilled!"); } };
         if (b.type === "turret") return { kind: "turret", label: `Auto Turret (${b.ammo || 0}/30)`, btn1: "Load 10 Bullets", fn1: () => { if ((this.inv.bullet || 0) > 0 || this.mode === "freebuild") { const t = this.mode === "freebuild" ? 10 : Math.min(10, this.inv.bullet); if (this.mode !== "freebuild") this.inv.bullet -= t; b.ammo = Math.min(30, (b.ammo || 0) + t); M.sfx.reload(1); toast(`Loaded Turret (${b.ammo}/30)`); } else toast("Need Bullets!"); } };
@@ -7741,6 +7771,13 @@ window.__initSamoniosModules = function () {
       uiState.mpConns.push(conn);
       conn.on("data", (d) => {
         if (!d || !game || game.isPreview) return;
+        if (d.type === "radio") {
+          if (game) {
+            game._roomRadioOn = !!d.active;
+            if (M.sfx && M.sfx.ensure && d.active) { M.sfx.ensure(); if (M.sfx.muted) M.sfx.muted = false; }
+          }
+          toast(d.active ? "📻 Nearby friend turned ON the Room Radio!" : "📻 Nearby friend turned OFF the Room Radio");
+        }
         if (d.type === "pos") {
           if (!game.remotePlayers) game.remotePlayers = {};
           let rp = game.remotePlayers[conn.peer];
@@ -9142,6 +9179,12 @@ window.__initSamoniosModules = function () {
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => window.__bootThreeAndGame());
+  else window.__bootThreeAndGame();
+})();
+</script>
+</body>
+</html>
+aded", () => window.__bootThreeAndGame());
   else window.__bootThreeAndGame();
 })();
 </script>
