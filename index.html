@@ -4273,29 +4273,10 @@ window.__initSamoniosModules = function () {
     }
 
     _ensureVolumetricFog(qIdx) {
-      if (qIdx < 2 || T.__isMiniFallback) {
-        if (this._volGroup) this._volGroup.visible = false;
-        return;
+      if (this._volGroup) {
+        this.scene.remove(this._volGroup);
+        this._volGroup = null;
       }
-      if (!this._volGroup) {
-        this._volGroup = new T.Group();
-        const mat = new T.ShaderMaterial({
-          transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
-          uniforms: { uOpacity: { value: 0.14 }, uColor: { value: new T.Color(0xffe6b0) } },
-          vertexShader: "varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
-          fragmentShader: "uniform float uOpacity;uniform vec3 uColor;varying vec2 vUv;void main(){float edge=sin(vUv.x*3.14159);float fade=pow(1.0-vUv.y,1.6)*edge;gl_FragColor=vec4(uColor,fade*uOpacity);}"
-        });
-        for (let i = 0; i < 6; i++) {
-          const beam = new T.Mesh(new T.ConeGeometry(8 + i * 1.5, 42, 12, 1, true), mat);
-          beam.position.set((i - 2.5) * 18, 20, -15 + (i % 2) * 20);
-          beam.rotation.z = -0.32;
-          beam.rotation.x = 0.18;
-          this._volGroup.add(beam);
-        }
-        this._volMat = mat;
-        this.scene.add(this._volGroup);
-      }
-      this._volGroup.visible = true;
     }
 
     _ensureParticles(qIdx) {
@@ -4304,7 +4285,7 @@ window.__initSamoniosModules = function () {
         return;
       }
       if (!this._fxParticles) {
-        const count = qIdx >= 3 ? 280 : 140;
+        const count = qIdx >= 3 ? 220 : 110;
         const pos = new Float32Array(count * 3);
         const col = new Float32Array(count * 3);
         for (let i = 0; i < count; i++) {
@@ -4316,7 +4297,7 @@ window.__initSamoniosModules = function () {
         const geo = new T.BufferGeometry();
         geo.setAttribute("position", new T.BufferAttribute(pos, 3));
         geo.setAttribute("color", new T.BufferAttribute(col, 3));
-        const mat = new T.PointsMaterial({ size: 0.35, vertexColors: true, transparent: true, opacity: 0.78, blending: T.AdditiveBlending, depthWrite: false });
+        const mat = new T.PointsMaterial({ size: 0.28, vertexColors: true, transparent: true, opacity: 0.65, blending: T.AdditiveBlending, depthWrite: false });
         this._fxParticles = new T.Points(geo, mat);
         this.scene.add(this._fxParticles);
       }
@@ -4336,12 +4317,13 @@ window.__initSamoniosModules = function () {
         this._cgMat = new T.ShaderMaterial({
           uniforms: {
             tDiffuse: { value: this._cgRT.texture },
-            uSat: { value: 1.18 },
-            uContrast: { value: 1.05 },
-            uWarmth: { value: 0.025 }
+            uSat: { value: 1.12 },
+            uContrast: { value: 1.08 },
+            uWarmth: { value: 0.018 },
+            uTime: { value: 0 }
           },
           vertexShader: "varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}",
-          fragmentShader: "uniform sampler2D tDiffuse;uniform float uSat;uniform float uContrast;uniform float uWarmth;varying vec2 vUv;void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float l=dot(c,vec3(0.299,0.587,0.114));c=mix(vec3(l),c,uSat);c=(c-0.5)*uContrast+0.5;c.r+=uWarmth;c.b-=uWarmth*0.5;float d=distance(vUv,vec2(0.5));c*=1.0-smoothstep(0.55,0.98,d)*0.12;gl_FragColor=vec4(clamp(c,0.0,1.0),1.0);}"
+          fragmentShader: "uniform sampler2D tDiffuse;uniform float uSat;uniform float uContrast;uniform float uWarmth;uniform float uTime;varying vec2 vUv;void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float l=dot(c,vec3(0.299,0.587,0.114));c=mix(vec3(l),c,uSat);c=(c-0.5)*uContrast+0.5;c=c/(c+vec3(0.18))*1.18;c.r+=uWarmth;c.b-=uWarmth*0.5;float g=(fract(sin(dot(vUv+uTime*0.01,vec2(12.9898,78.233)))*43758.5453)-0.5)*0.018;c+=g;float d=distance(vUv,vec2(0.5));c*=1.0-smoothstep(0.52,0.98,d)*0.14;gl_FragColor=vec4(clamp(c,0.0,1.0),1.0);}"
         });
         this._cgScene.add(new T.Mesh(new T.PlaneGeometry(2, 2), this._cgMat));
       }
@@ -4370,23 +4352,17 @@ window.__initSamoniosModules = function () {
           }
         }
       }
-      if (this._volGroup && this._volGroup.visible && this.player) {
-        this._volGroup.position.set(this.player.x, 0, this.player.z);
-        if (this._volMat) {
-          const isNight = this.timeOfDay !== undefined && (this.timeOfDay < 0.22 || this.timeOfDay > 0.78);
-          this._volMat.uniforms.uOpacity.value = isNight ? 0.03 : 0.13;
-        }
-      }
       if (this._fxParticles && this._fxParticles.visible && this.player) {
         this._fxParticles.position.set(this.player.x, 0, this.player.z);
         const pos = this._fxParticles.geometry.attributes.position.array;
         for (let i = 0; i < pos.length; i += 3) {
-          pos[i + 1] += 0.018;
+          pos[i + 1] += 0.015;
           if (pos[i + 1] > 15) pos[i + 1] = 1;
         }
         this._fxParticles.geometry.attributes.position.needsUpdate = true;
       }
       if (this._cgEnabled && this._cgRT && this._cgScene && this._cgCam) {
+        if (this._cgMat) this._cgMat.uniforms.uTime.value = performance.now() * 0.001;
         this.renderer.setRenderTarget(this._cgRT);
         this.renderer.render(this.scene, this.camera);
         this.renderer.setRenderTarget(null);
