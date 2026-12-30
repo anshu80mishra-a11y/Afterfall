@@ -4446,9 +4446,25 @@ window.__initSamoniosModules = function () {
         const wr = new T.Mesh(new T.BoxGeometry(0.46, 1.1, 1.4), winM); wr.position.set(6.05, 2.0, wz); g.add(wr);
       });
 
-      const cornice = new T.Mesh(new T.BoxGeometry(13.2, 0.28, 10.4), trimM); cornice.position.set(0, 4.46, 0); g.add(cornice);
-      const roof = new T.Mesh(new T.ConeGeometry(9.6, 2.9, 4), roofM); roof.position.set(0, 5.98, 0); roof.rotation.y = Math.PI / 4; g.add(roof);
-      const chim = new T.Mesh(new T.BoxGeometry(0.75, 1.8, 0.75), stoneM); chim.position.set(3.8, 6.1, -2.2); g.add(chim);
+      // Floor 2 & Floor 3 (3-Floor Mahal)
+      [4.46, 8.66].forEach((fy0, flIdx) => {
+        const slab = new T.Mesh(new T.BoxGeometry(13.2, 0.28, 10.4), trimM); slab.position.set(0, fy0, 0); g.add(slab);
+        const bw = new T.Mesh(new T.BoxGeometry(12.4, 4.0, 0.35), wallM); bw.position.set(0, fy0 + 2.1, -4.65); g.add(bw);
+        const lw = new T.Mesh(new T.BoxGeometry(0.35, 4.0, 9.6), wallM); lw.position.set(-6.05, fy0 + 2.1, 0); g.add(lw);
+        const rw = new T.Mesh(new T.BoxGeometry(0.35, 4.0, 9.6), wallM); rw.position.set(6.05, fy0 + 2.1, 0); g.add(rw);
+        const flW = new T.Mesh(new T.BoxGeometry(4.5, 4.0, 0.35), wallM); flW.position.set(-3.9, fy0 + 2.1, 4.65); g.add(flW);
+        const frW = new T.Mesh(new T.BoxGeometry(4.5, 4.0, 0.35), wallM); frW.position.set(3.9, fy0 + 2.1, 4.65); g.add(frW);
+        const bal = new T.Mesh(new T.BoxGeometry(13.6, 0.22, 1.4), stoneM); bal.position.set(0, fy0 + 0.1, 5.4); g.add(bal);
+        [[-3.9, fy0 + 2.0], [3.9, fy0 + 2.0], [0, fy0 + 2.2]].forEach(([wx, wy]) => {
+          const w = new T.Mesh(new T.BoxGeometry(1.45, 1.15, 0.46), winM); w.position.set(wx, wy, 4.65); g.add(w);
+        });
+        if (flIdx === 1) {
+          const topCornice = new T.Mesh(new T.BoxGeometry(13.4, 0.32, 10.6), trimM); topCornice.position.set(0, fy0 + 4.2, 0); g.add(topCornice);
+        }
+      });
+      const roof = new T.Mesh(new T.ConeGeometry(9.8, 3.2, 4), roofM); roof.position.set(0, 14.4, 0); roof.rotation.y = Math.PI / 4; g.add(roof);
+      const dome = new T.Mesh(new T.SphereGeometry(1.1, 12, 10), M.getMat("bh_dm", 0xffd24a, { emissive: 0x664400 })); dome.position.set(0, 16.2, 0); g.add(dome);
+      const chim = new T.Mesh(new T.BoxGeometry(0.75, 2.2, 0.75), stoneM); chim.position.set(3.8, 14.2, -2.2); g.add(chim);
 
       // Front Porch & Big HOUSE Signboard (cleanly visible below roof eave like SHOP)
       [-1.9, 1.9].forEach(px => {
@@ -7853,6 +7869,38 @@ window.__initSamoniosModules = function () {
       }
       if (uiState.phoneOpen && uiState.phoneApp === "messages") this._renderPhone();
     },
+    _replySoloNpcChat(text) {
+      if (uiState.mpConns && uiState.mpConns.length) return;
+      const t = (text || "").toLowerCase();
+      const npcs = ["Raju", "Bholu", "Chintu", "Guddu", "Meera"];
+      const npc = npcs.find(n => t.includes(n.toLowerCase())) || npcs[Math.floor(Math.random() * npcs.length)];
+      let reply = "";
+      if (/hello|hi|hey|namaste/i.test(t)) reply = "Hello bhai! Kaise ho? Sab badhiya chal raha hai na? 😄";
+      else if (/kaise ho|kya haal|thik|theek/i.test(t)) reply = "Haan bhai bilkul thik hu! Aur tum kaise ho? Naya 3-floor Mahal dekha kya? 🏰";
+      else if (/joke|hasao|funny|mazak|chutkula/i.test(t)) {
+        const jokes = [
+          "Teacher: Tum late kyu aaye? Pappu: Sir rasta lamba tha aur neend aa gayi! 😂",
+          "Dost: Bhai tu itna smart kaise hai? Main: Kyunki main Afterfall khelta hu! 😎",
+          "Biwi: Suno ji, main kaisi lag rahi hu? Pati: Ekdum Mahal ki rani! 😂",
+          "Mummy: Beta padhai kar lo. Beta: Maa abhi 3rd floor pe sofa laga raha hu! 🤣"
+        ];
+        reply = jokes[Math.floor(Math.random() * jokes.length)];
+      } else if (/naam|name/i.test(t)) reply = `Mera naam ${npc} hai bhai, tumhara padosi! Kabhi chai peene aao ☕`;
+      else if (/khana|bhukh|bhookh/i.test(t)) reply = "Arey bhai campfire pe meat paka lo, warna bhookh se pet bajne lagega! 🍖";
+      else {
+        const casual = [
+          "Haan bhai bilkul sahi bola! 😄",
+          "Arey waah, kabhi mere ghar bhi aao chai peene! ☕",
+          "Bhai raat ko jungle me mat jana, bhoot ghoomte hain! 👻",
+          "Haha mast baat ki bhai! Aur sunao kya chal raha hai? 😂"
+        ];
+        reply = casual[Math.floor(Math.random() * casual.length)];
+      }
+      setTimeout(() => {
+        this._appendMpChat(npc, reply);
+        if (M.sfx && M.sfx.speakHumanVoice) M.sfx.speakHumanVoice(reply, 1.0, 0.98);
+      }, 450);
+    },
     sendPhoneMessage() {
       const inp = document.getElementById("ph-msg-input");
       if (!inp) return;
@@ -7862,6 +7910,7 @@ window.__initSamoniosModules = function () {
       const name = uiState.mpName || "Player";
       this._appendMpChat(name, text);
       (uiState.mpConns || []).forEach(c => { try { if (c.open) c.send({ type: "chat", name, text }); } catch (_) {} });
+      this._replySoloNpcChat(text);
     },
     sendMpChat() {
       const inp = document.getElementById("mp-chat-input");
@@ -7872,6 +7921,7 @@ window.__initSamoniosModules = function () {
       const name = uiState.mpName || "Player";
       this._appendMpChat(name, text);
       (uiState.mpConns || []).forEach(c => { try { if (c.open) c.send({ type: "chat", name, text }); } catch (_) {} });
+      this._replySoloNpcChat(text);
     },
     async toggleMpMic() {
       const btn = document.getElementById("btn-mp-mic");
