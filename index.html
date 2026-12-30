@@ -1352,6 +1352,28 @@
           <span>Unlimited Furniture &amp; Materials, All Vehicles, Boats &amp; Weapons, No Enemies!</span>
         </button>
       </div>
+      <div class="menu-label" style="margin-top:10px">Play Type (Single Offline / Multiplayer)</div>
+      <div class="mode-grid">
+        <button class="mode-btn active" id="play-single" onclick="window.SamoniosUI.selectPlayType('single')">
+          <strong>🧍 Single Player (Offline)</strong>
+          <span>100% Offline solo adventure — no internet needed!</span>
+        </button>
+        <button class="mode-btn" id="play-multi" onclick="window.SamoniosUI.selectPlayType('multi')">
+          <strong>👥 Multiplayer (With Friends)</strong>
+          <span>Host or Join a Room Code to play together!</span>
+        </button>
+      </div>
+      <div id="mp-lobby-panel" style="display:none;margin-top:8px;padding:10px;border-radius:10px;background:rgba(14,24,34,0.78);border:1px solid rgba(104,216,255,0.45)">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
+          <input id="mp-name" type="text" maxlength="16" value="Survivor" placeholder="Your Name" style="flex:1;min-width:110px;padding:6px 8px;border-radius:7px;background:rgba(0,0,0,0.45);border:1px solid rgba(104,216,255,0.4);color:#fff;font-size:0.78rem" />
+          <button class="btn-secondary" id="btn-mp-host" style="padding:6px 10px;font-size:0.76rem;border-color:#5ee08e;color:#8de6b2" onclick="window.SamoniosUI.hostMultiplayerRoom()">🏠 Host Room</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <input id="mp-room-input" type="text" maxlength="12" placeholder="Enter Room Code (e.g. AF-1234)" style="flex:1;min-width:140px;padding:6px 8px;border-radius:7px;background:rgba(0,0,0,0.45);border:1px solid rgba(255,210,74,0.4);color:#fff;font-size:0.78rem;text-transform:uppercase" />
+          <button class="btn-secondary" id="btn-mp-join" style="padding:6px 10px;font-size:0.76rem;border-color:#68d8ff;color:#b8ecff" onclick="window.SamoniosUI.joinMultiplayerRoom()">🔗 Join Room</button>
+        </div>
+        <div id="mp-status" style="font-size:0.7rem;color:#b8ecff;margin-top:6px">Tap Host Room to get a code, or enter a friend's Room Code!</div>
+      </div>
     </div>
 
     <div class="menu-section">
@@ -7692,6 +7714,96 @@ window.__initSamoniosModules = function () {
       uiState.mode = m;
       document.getElementById("mode-survival").classList.toggle("active", m === "survival");
       document.getElementById("mode-freebuild").classList.toggle("active", m === "freebuild");
+    },
+    selectPlayType(pt) {
+      uiState.playType = pt;
+      const ps = document.getElementById("play-single"), pm = document.getElementById("play-multi"), pan = document.getElementById("mp-lobby-panel");
+      if (ps) ps.classList.toggle("active", pt === "single");
+      if (pm) pm.classList.toggle("active", pt === "multi");
+      if (pan) pan.style.display = pt === "multi" ? "block" : "none";
+      if (pt === "single") {
+        if (uiState.mpPeer) { try { uiState.mpPeer.destroy(); } catch (_) {} uiState.mpPeer = null; }
+        uiState.mpConns = [];
+        uiState.mpRoom = null;
+      }
+    },
+    _ensurePeerJS(cb) {
+      if (window.Peer) { cb(true); return; }
+      if (!navigator.onLine) { cb(false); return; }
+      const s = document.createElement("script");
+      s.src = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+      s.onload = () => cb(!!window.Peer);
+      s.onerror = () => cb(false);
+      document.head.appendChild(s);
+    },
+    _setupMpConn(conn) {
+      if (!uiState.mpConns) uiState.mpConns = [];
+      uiState.mpConns.push(conn);
+      conn.on("data", (d) => {
+        if (!d || !game || game.isPreview) return;
+        if (d.type === "pos") {
+          if (!game.remotePlayers) game.remotePlayers = {};
+          let rp = game.remotePlayers[conn.peer];
+          if (!rp) {
+            const mesh = M.createPlayerMesh(d.charId || "druid", d.armor || null);
+            game.scene.add(mesh);
+            rp = { id: conn.peer, name: d.name || "Friend", x: d.x, y: d.y, z: d.z, yaw: d.yaw || 0, charId: d.charId, armor: d.armor, mesh };
+            game.remotePlayers[conn.peer] = rp;
+            toast(`👥 ${rp.name} joined the world!`);
+          }
+          rp.x = d.x; rp.y = d.y; rp.z = d.z; rp.yaw = d.yaw || 0;
+          if (rp.mesh) { rp.mesh.position.set(rp.x, rp.y, rp.z); rp.mesh.rotation.y = rp.yaw; }
+        }
+      });
+      conn.on("close", () => {
+        if (game && game.remotePlayers && game.remotePlayers[conn.peer]) {
+          game.scene.remove(game.remotePlayers[conn.peer].mesh);
+          delete game.remotePlayers[conn.peer];
+        }
+      });
+    },
+    hostMultiplayerRoom() {
+      const code = "AF-" + Math.floor(1000 + Math.random() * 9000);
+      uiState.mpRoom = code;
+      const inp = document.getElementById("mp-room-input"); if (inp) inp.value = code;
+      const st = document.getElementById("mp-status");
+      if (st) st.textContent = `🟢 Room ${code} created! Share code with friends & tap Start.`;
+      this._ensurePeerJS((ok) => {
+        if (!ok) { toast(`📡 Offline — Room ${code} ready when online`); return; }
+        try {
+          if (uiState.mpPeer) uiState.mpPeer.destroy();
+          const peer = new window.Peer("afterfall-" + code.toLowerCase());
+          uiState.mpPeer = peer; uiState.mpConns = [];
+          peer.on("open", () => { if (st) st.textContent = `🟢 Room ${code} LIVE! Friends can Join now.`; toast(`🏠 Room ${code} LIVE!`); });
+          peer.on("connection", (c) => this._setupMpConn(c));
+          peer.on("error", () => { if (st) st.textContent = `🟡 Room ${code} local ready.`; });
+        } catch (_) {}
+      });
+    },
+    joinMultiplayerRoom() {
+      const inp = document.getElementById("mp-room-input");
+      const code = (inp ? inp.value : "").trim().toUpperCase();
+      if (!code) { toast("Enter friend's Room Code first!"); return; }
+      uiState.mpRoom = code;
+      const st = document.getElementById("mp-status");
+      if (st) st.textContent = `🔗 Connecting to ${code}...`;
+      this._ensurePeerJS((ok) => {
+        if (!ok) { toast("📡 Internet needed to join friend's room!"); return; }
+        try {
+          if (uiState.mpPeer) uiState.mpPeer.destroy();
+          const peer = new window.Peer();
+          uiState.mpPeer = peer; uiState.mpConns = [];
+          peer.on("open", () => {
+            const conn = peer.connect("afterfall-" + code.toLowerCase());
+            conn.on("open", () => {
+              this._setupMpConn(conn);
+              if (st) st.textContent = `🟢 Connected to ${code}! Tap Start to play together!`;
+              toast(`👥 Connected to ${code}!`);
+            });
+          });
+          peer.on("error", () => { if (st) st.textContent = `❌ Could not reach ${code}`; });
+        } catch (_) {}
+      });
     },
     selectGraphics(g) {
       uiState.graphics = g;
