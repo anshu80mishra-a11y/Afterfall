@@ -6311,7 +6311,31 @@ window.__initSamoniosModules = function () {
         this.saveTimer += dt;
         if (this.saveTimer >= 5) { this.saveTimer = 0; this.saveNow(true); }
       }
-      if (!this._contextLost) this.renderer.render(this.scene, this.camera);
+      if (!this._contextLost) {
+        this.renderer.render(this.scene, this.camera);
+        if (uiState.phoneOpen && uiState.phoneApp === "camera") {
+          this._phCamT = (this._phCamT || 0) - dt;
+          if (this._phCamT <= 0) {
+            this._phCamT = 0.066;
+            const lcv = document.getElementById("ph-live-cv");
+            if (lcv) {
+              const ctx2 = lcv.getContext("2d");
+              if (uiState.phoneCamFacing === "front") {
+                const op = this.camera.position.clone(), or = this.camera.rotation.clone();
+                const p = this.player, fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
+                this.camera.position.set(p.x + fx * 2.2, p.y + 1.65, p.z + fz * 2.2);
+                this.camera.lookAt(p.x, p.y + 1.5, p.z);
+                this.renderer.render(this.scene, this.camera);
+                ctx2.drawImage(this.renderer.domElement, 0, 0, lcv.width, lcv.height);
+                this.camera.position.copy(op); this.camera.rotation.copy(or);
+                this.renderer.render(this.scene, this.camera);
+              } else {
+                ctx2.drawImage(this.renderer.domElement, 0, 0, lcv.width, lcv.height);
+              }
+            }
+          }
+        }
+      }
     }
 
     _updateFlyingBirdsAndLabels(dt) {
@@ -8683,13 +8707,13 @@ window.__initSamoniosModules = function () {
         </div>`;
       } else if (app === "camera") {
         const facing = uiState.phoneCamFacing || "back";
-        body.innerHTML = `<div class="ph-cam-vf">
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.65rem;color:#ffe488;font-weight:700">
-            <span id="ph-cam-mode">${facing === "front" ? "🤳 FRONT SELFIE" : "🌍 BACK CAMERA"}</span>
+        body.innerHTML = `<div class="ph-cam-vf" style="padding:4px;overflow:hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.62rem;color:#ffe488;font-weight:700;z-index:2;padding:2px 4px">
+            <span id="ph-cam-mode">${facing === "front" ? "🤳 FRONT SELFIE" : "🌍 BACK CAM"}</span>
             <button class="b-btn" id="ph-btn-flip" onclick="window.SamoniosUI.flipPhoneCamera()">🔄 Flip</button>
           </div>
-          <div style="text-align:center;font-size:0.62rem;color:#dbe8f8;text-shadow:0 1px 4px #000">Aim &amp; tap Shutter to save to Album</div>
-          <div style="display:flex;justify-content:center;align-items:center;gap:14px">
+          <canvas id="ph-live-cv" width="192" height="210" style="width:100%;flex:1;border-radius:10px;object-fit:cover;background:#080c12;border:1px solid rgba(255,210,74,0.35)"></canvas>
+          <div style="display:flex;justify-content:center;align-items:center;gap:14px;padding:4px 0;z-index:2">
             <button class="b-btn" onclick="window.SamoniosUI.openPhoneApp('gallery')">🖼 ${photos.length}</button>
             <button class="ph-shutter" id="ph-btn-shutter" onclick="window.SamoniosUI.capturePhonePhoto()"></button>
           </div>
