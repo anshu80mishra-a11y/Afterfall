@@ -6213,9 +6213,10 @@ window.__initSamoniosModules = function () {
           btn1: b.locked ? "🔐 Unlock (4-PIN)" : (b.open ? "Close Door" : "Open Door"),
           fn1: () => {
             if (b.locked) {
-              const pIn = prompt("🔐 Enter 4-Digit PIN to open Door (Default: 1234):");
+              if (!b.pin) { toast("🔑 Please set your 4-Digit PIN first!"); return; }
+              const pIn = prompt("🔐 Enter your 4-Digit Door PIN:");
               if (pIn === null) return;
-              if (pIn.trim() === (b.pin || "1234")) {
+              if (pIn.trim() === b.pin) {
                 b.locked = false; b.open = true;
                 if (b.mesh.userData.doorPivot) b.mesh.userData.doorPivot.rotation.y = 1.45;
                 M.sfx.build(); toast("🔓 Door Unlocked & Opened!"); this.saveNow(true);
@@ -6226,14 +6227,17 @@ window.__initSamoniosModules = function () {
             if (b.mesh.userData.doorPivot) b.mesh.userData.doorPivot.rotation.y = b.open ? 1.45 : 0;
             M.sfx.build(); this.saveNow(true);
           },
-          btn2: "🔑 Lock / Set 4-PIN",
+          btn2: "🔑 Create & Lock 4-PIN",
           fn2: () => {
-            const np = prompt("🔑 Set 4-Digit PIN to Lock Door:", b.pin || "1234");
-            if (np === null) return;
-            if (!/^\d{4}$/.test(np.trim())) { toast("⚠️ Please enter exactly 4 digits (e.g. 1234)"); return; }
-            b.pin = np.trim(); b.locked = true; b.open = false;
+            const p1 = prompt("🔑 Create your own 4-Digit PIN (e.g. 4829):");
+            if (p1 === null) return;
+            if (!/^\d{4}$/.test(p1.trim())) { toast("⚠️ Enter exactly 4 digits!"); return; }
+            const p2 = prompt("🔐 Confirm your 4-Digit PIN:");
+            if (p2 === null) return;
+            if (p1.trim() !== p2.trim()) { toast("❌ PINs did not match! Try again."); return; }
+            b.pin = p1.trim(); b.locked = true; b.open = false;
             if (b.mesh.userData.doorPivot) b.mesh.userData.doorPivot.rotation.y = 0;
-            M.sfx.build(); toast(`🔒 Door Locked with 4-PIN (${b.pin})!`); this.saveNow(true);
+            M.sfx.build(); toast("🔒 Door Locked with your confirmed 4-PIN!"); this.saveNow(true);
           }
         };
         if (b.type === "bed") return { kind: "bed", label: "Home Bed (Respawn Point)", btn1: "🛏 Sleep on Bed", fn1: () => this._sleepOnBed(b) };
@@ -9072,6 +9076,13 @@ window.__initSamoniosModules = function () {
             <input id="ph-msg-input" type="text" placeholder="Type message..." style="flex:1;min-width:0;padding:5px 7px;border-radius:8px;border:1px solid rgba(255,255,255,0.22);background:rgba(0,0,0,0.5);color:#fff;font-size:0.66rem" onkeydown="if(event.key==='Enter')window.SamoniosUI.sendPhoneMessage()" />
             <button class="b-btn" style="padding:4px 9px" onclick="window.SamoniosUI.sendPhoneMessage()">➤</button>
           </div>
+        </div>`;
+      } else if (app === "notepad") {
+        const saved = localStorage.getItem("afterfall_notepad") || "";
+        body.innerHTML = `<div style="display:flex;flex-direction:column;height:100%;gap:6px">
+          <div style="font-size:0.7rem;font-weight:800;color:#ffe488">📝 NOTEPAD</div>
+          <textarea id="ph-note-input" placeholder="Write your notes, PINs, or plans here..." style="flex:1;width:100%;resize:none;border-radius:10px;border:1px solid rgba(255,255,255,0.22);background:rgba(0,0,0,0.45);color:#eaf2ff;padding:8px;font-size:0.66rem;line-height:1.45">${saved.replace(/</g, "&lt;")}</textarea>
+          <button class="b-btn" style="justify-content:center" onclick="localStorage.setItem('afterfall_notepad',document.getElementById('ph-note-input').value);window.toast('📝 Note Saved!');">💾 Save Note</button>
         </div>`;
       } else if (app === "radio") {
         const muted = !!(M.sfx && M.sfx.muted);
