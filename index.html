@@ -6207,7 +6207,35 @@ window.__initSamoniosModules = function () {
         if (b.type === "campfire" || b.type === "stove") return { kind: "campfire", label: b.type === "stove" ? "Kitchen Stove" : "Campfire Hearth", btn1: `Cook Meat (${this.inv.raw_meat || 0})`, fn1: () => this.cookAtFire(), btn2: "Rest to Dawn", fn2: () => { this.timeOfDay = 0.30; p.hp = p.maxHp; p.stamina = p.maxStamina; p.temp = 90; M.sfx.pickup(); toast("☀ Rested until Dawn"); this.refreshUI(); } };
         if (b.type === "chest" || b.type === "cabinet") return { kind: "chest", label: b.type === "cabinet" ? "Wardrobe / Almirah" : "Storage Chest", btn1: "Open Storage", fn1: () => window.SamoniosUI.openChestModal() };
         if (b.type === "workbench") return { kind: "bench", label: "Workbench", btn1: "Open Craft", fn1: () => window.SamoniosUI.openCraftModal("all") };
-        if (b.type === "door") return { kind: "door", label: "Doorway", btn1: b.open ? "Close Door" : "Open Door", fn1: () => { b.open = !b.open; if (b.mesh.userData.doorPivot) b.mesh.userData.doorPivot.rotation.y = b.open ? 1.45 : 0; M.sfx.build(); this.saveNow(true); } };
+        if (b.type === "door") return {
+          kind: "door",
+          label: b.locked ? "🔒 Locked Door (4-PIN)" : "🚪 Doorway",
+          btn1: b.locked ? "🔐 Unlock (4-PIN)" : (b.open ? "Close Door" : "Open Door"),
+          fn1: () => {
+            if (b.locked) {
+              const pIn = prompt("🔐 Enter 4-Digit PIN to open Door (Default: 1234):");
+              if (pIn === null) return;
+              if (pIn.trim() === (b.pin || "1234")) {
+                b.locked = false; b.open = true;
+                if (b.mesh.userData.doorPivot) b.mesh.userData.doorPivot.rotation.y = 1.45;
+                M.sfx.build(); toast("🔓 Door Unlocked & Opened!"); this.saveNow(true);
+              } else { toast("❌ Wrong 4-Digit PIN! Door is locked."); }
+              return;
+            }
+            b.open = !b.open;
+            if (b.mesh.userData.doorPivot) b.mesh.userData.doorPivot.rotation.y = b.open ? 1.45 : 0;
+            M.sfx.build(); this.saveNow(true);
+          },
+          btn2: "🔑 Lock / Set 4-PIN",
+          fn2: () => {
+            const np = prompt("🔑 Set 4-Digit PIN to Lock Door:", b.pin || "1234");
+            if (np === null) return;
+            if (!/^\d{4}$/.test(np.trim())) { toast("⚠️ Please enter exactly 4 digits (e.g. 1234)"); return; }
+            b.pin = np.trim(); b.locked = true; b.open = false;
+            if (b.mesh.userData.doorPivot) b.mesh.userData.doorPivot.rotation.y = 0;
+            M.sfx.build(); toast(`🔒 Door Locked with 4-PIN (${b.pin})!`); this.saveNow(true);
+          }
+        };
         if (b.type === "bed") return { kind: "bed", label: "Home Bed (Respawn Point)", btn1: "🛏 Sleep on Bed", fn1: () => this._sleepOnBed(b) };
         if (b.type === "sofa") return { kind: "sofa", label: "Cozy Velvet Sofa", btn1: "🛋 Sit on Sofa", fn1: () => this._sitOnFurniture(b) };
         if (b.type === "radio") return { kind: "radio", label: "Room Radio 📻", btn1: (this.mpConns && this.mpConns.length) ? "📻 Play/Stop Nearby Radio" : "🎵 Pick Song & Play", fn1: () => this._useRoomRadio(b) };
