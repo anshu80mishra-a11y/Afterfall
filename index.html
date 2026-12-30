@@ -4447,9 +4447,8 @@ window.__initSamoniosModules = function () {
       });
 
       const cornice = new T.Mesh(new T.BoxGeometry(23.2, 0.34, 17.2), trimM); cornice.position.set(0, 4.9, 0); g.add(cornice);
-      const roof = new T.Mesh(new T.ConeGeometry(16.8, 4.2, 4), roofM); roof.position.set(0, 7.1, 0); roof.rotation.y = Math.PI / 4; g.add(roof);
-      const dome = new T.Mesh(new T.SphereGeometry(1.3, 12, 10), M.getMat("bh_dm", 0xffd24a, { emissive: 0x664400 })); dome.position.set(0, 9.4, 0); g.add(dome);
-      const chim = new T.Mesh(new T.BoxGeometry(0.95, 2.4, 0.95), stoneM); chim.position.set(6.5, 7.2, -3.5); g.add(chim);
+      const roof = new T.Mesh(new T.BoxGeometry(22.8, 0.45, 16.8), roofM); roof.position.set(0, 5.25, 0); g.add(roof);
+      const chim = new T.Mesh(new T.BoxGeometry(0.95, 2.0, 0.95), stoneM); chim.position.set(6.5, 6.2, -3.5); g.add(chim);
 
       // 20x20 GARAGE right next to Big House
       const gx = 23.0, gz = 0;
@@ -7895,6 +7894,26 @@ window.__initSamoniosModules = function () {
           delete game.remotePlayers[conn.peer];
         }
       });
+    },
+    lockNearestDoor() {
+      if (!game || !game.buildings) return;
+      const p = game.player;
+      let best = null, bestD = 9;
+      for (const b of game.buildings) {
+        if (b.type !== "door") continue;
+        const d = Math.hypot(b.x - p.x, b.z - p.z);
+        if (d < bestD) { bestD = d; best = b; }
+      }
+      if (!best) { toast("🚪 Stand near a Door to lock it with 4-PIN!"); return; }
+      const p1 = prompt("🔑 Create your 4-Digit PIN to Lock Door (e.g. 4829):");
+      if (p1 === null) return;
+      if (!/^\d{4}$/.test(p1.trim())) { toast("⚠️ Enter exactly 4 digits!"); return; }
+      const p2 = prompt("🔐 Confirm your 4-Digit PIN:");
+      if (p2 === null) return;
+      if (p1.trim() !== p2.trim()) { toast("❌ PINs did not match! Try again."); return; }
+      best.pin = p1.trim(); best.locked = true; best.open = false;
+      if (best.mesh && best.mesh.userData && best.mesh.userData.doorPivot) best.mesh.userData.doorPivot.rotation.y = 0;
+      M.sfx.build(); toast("🔒 Door Locked with your 4-PIN!"); game.saveNow(true);
     },
     _appendMpChat(name, text) {
       if (!uiState.mpChatHistory) uiState.mpChatHistory = [];
