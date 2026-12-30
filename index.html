@@ -4143,34 +4143,66 @@ window.__initSamoniosModules = function () {
       const qIdx = this.isPreview ? 0 : ({ low: 0, medium: 1, high: 2, ultra: 3 }[mode] ?? 2);
       if (this.renderer && this.renderer.shadowMap) {
         this.renderer.shadowMap.enabled = qIdx >= 2;
-        this.renderer.shadowMap.type = qIdx >= 3 && T.PCFSoftShadowMap ? T.PCFSoftShadowMap : (T.PCFShadowMap || 1);
+        this.renderer.shadowMap.type = qIdx >= 2 && T.PCFSoftShadowMap ? T.PCFSoftShadowMap : (T.PCFShadowMap || 1);
       }
       if (this.sunLight) {
         this.sunLight.castShadow = qIdx >= 2;
-        if (this.sunLight.shadow && this.sunLight.shadow.mapSize && this.sunLight.shadow.mapSize.set) {
-          const s = qIdx >= 3 ? 1024 : 768;
-          this.sunLight.shadow.mapSize.set(s, s);
-          if (this.sunLight.shadow.map) { this.sunLight.shadow.map.dispose(); this.sunLight.shadow.map = null; }
+        if (this.sunLight.shadow) {
+          this.sunLight.shadow.bias = -0.0005;
+          this.sunLight.shadow.normalBias = 0.02;
+          if (this.sunLight.shadow.mapSize && this.sunLight.shadow.mapSize.set) {
+            const s = qIdx >= 3 ? 2048 : 1024;
+            this.sunLight.shadow.mapSize.set(s, s);
+            if (this.sunLight.shadow.map) { this.sunLight.shadow.map.dispose(); this.sunLight.shadow.map = null; }
+          }
         }
       }
       if (!T.__isMiniFallback && this.renderer) {
-        this.renderer.toneMapping = qIdx >= 3 ? T.ACESFilmicToneMapping : T.NoToneMapping;
-        this.renderer.toneMappingExposure = 1.15;
+        this.renderer.toneMapping = qIdx >= 2 ? T.ACESFilmicToneMapping : T.NoToneMapping;
+        this.renderer.toneMappingExposure = qIdx >= 3 ? 1.18 : 1.1;
         if (this.terrainMesh) {
           this.terrainMesh.material.map = qIdx >= 2 ? this.detailTex : null;
           this.terrainMesh.material.needsUpdate = true;
         }
         if (!this.isPreview) {
+          if (!this._pbrBumpTex) {
+            const cv = document.createElement("canvas"); cv.width = 128; cv.height = 128;
+            const cx = cv.getContext("2d");
+            const img = cx.createImageData(128, 128);
+            for (let i = 0; i < img.data.length; i += 4) {
+              const v = 110 + ((Math.sin(i * 0.17) * 43758.5453) % 1) * 35;
+              img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255;
+            }
+            cx.putImageData(img, 0, 0);
+            this._pbrBumpTex = new T.CanvasTexture(cv);
+            this._pbrBumpTex.wrapS = this._pbrBumpTex.wrapT = T.RepeatWrapping;
+            this._pbrBumpTex.repeat.set(4, 4);
+          }
           this.scene.traverse(o => {
             const m = o.material;
             if (!m || Array.isArray(m) || m instanceof T.ShaderMaterial) return;
-            if (qIdx >= 3 && m.isMeshLambertMaterial) {
+            if (qIdx >= 2 && (m.isMeshLambertMaterial || m.isMeshPhongMaterial)) {
               o.userData.lam = m;
-              o.material = new T.MeshStandardMaterial({ color: m.color, map: m.map, vertexColors: m.vertexColors, emissive: m.emissive, emissiveIntensity: m.emissiveIntensity, roughness: 0.85, metalness: 0.06, transparent: m.transparent, opacity: m.opacity });
-            } else if (qIdx < 3 && o.userData && o.userData.lam) {
+              o.material = new T.MeshStandardMaterial({
+                color: m.color, map: m.map, vertexColors: m.vertexColors,
+                emissive: m.emissive, emissiveIntensity: m.emissiveIntensity,
+                roughness: m.shininess ? Math.max(0.15, 1 - m.shininess / 200) : 0.78,
+                metalness: m.shininess && m.shininess > 80 ? 0.35 : 0.08,
+                bumpMap: this._pbrBumpTex, bumpScale: 0.035,
+                envMapIntensity: qIdx >= 3 ? 1.35 : 1.05,
+                transparent: m.transparent, opacity: m.opacity
+              });
+            } else if (qIdx < 2 && o.userData && o.userData.lam) {
               o.material = o.userData.lam; o.userData.lam = null;
+            } else if (qIdx >= 2 && m.isMeshStandardMaterial) {
+              m.envMapIntensity = qIdx >= 3 ? 1.35 : 1.05;
             }
           });
+          this._ensureHDRI(qIdx);
+          this._ensurePlanarReflection(qIdx);
+          this._ensureVolumetricFog(qIdx);
+          this._ensureParticles(qIdx);
+          this._ensureColourGrading(qIdx);
         }
       }
       if (this.decorGroup) this.decorGroup.visible = qIdx >= 2;
@@ -4183,6 +4215,182 @@ window.__initSamoniosModules = function () {
       this._onResize();
       const btn = document.getElementById("btn-gfx-toggle");
       if (btn) btn.textContent = mode === "ultra" ? "💎" : mode === "high" ? "✨" : mode === "medium" ? "🌤" : "⚡";
+    }
+
+    _ensureHDRI(qIdx) {
+      if (qIdx < 2 || T.__isMiniFallback || !this.renderer || !T.PMREMGenerator) {
+        if (this.scene) this.scene.environment = null;
+        return;
+      }
+      if (!this._hdriTex) {
+        const pmrem = new T.PMREMGenerator(this.renderer);
+        const envScene = new T.Scene();
+        const sky = new T.Mesh(
+          new T.SphereGeometry(40, 24, 16),
+          new T.ShaderMaterial({
+            side: T.BackSide,
+            vertexShader: "varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+            fragmentShader: "varying vec3 vP;void main(){float h=normalize(vP).y;vec3 top=vec3(0.22,0.48,0.82);vec3 hor=vec3(0.78,0.86,0.95);vec3 gnd=vec3(0.18,0.22,0.16);vec3 c=h>0.?mix(hor,top,pow(h,0.65)):mix(hor,gnd,pow(-h,0.5));float sun=max(dot(normalize(vP),normalize(vec3(0.5,0.6,0.3))),0.);c+=vec3(1.0,0.9,0.7)*pow(sun,24.0)*1.8;gl_FragColor=vec4(c,1.);}"
+          })
+        );
+        envScene.add(sky);
+        this._hdriTex = pmrem.fromScene(envScene, 0.04).texture;
+        pmrem.dispose();
+      }
+      this.scene.environment = this._hdriTex;
+      if ("environmentIntensity" in this.scene) this.scene.environmentIntensity = qIdx >= 3 ? 1.15 : 0.85;
+    }
+
+    _ensurePlanarReflection(qIdx) {
+      if (qIdx < 2 || T.__isMiniFallback || !this.waterMesh) {
+        if (this.waterMesh && this._origWaterMat) { this.waterMesh.material = this._origWaterMat; }
+        return;
+      }
+      if (!this._reflRT) {
+        const sz = qIdx >= 3 ? 512 : 256;
+        this._reflRT = new T.WebGLRenderTarget(sz, sz, { minFilter: T.LinearFilter, magFilter: T.LinearFilter });
+        this._reflCam = new T.PerspectiveCamera();
+      }
+      if (!this._origWaterMat) this._origWaterMat = this.waterMesh.material;
+      if (!this._reflWaterMat) {
+        this._reflWaterMat = new T.ShaderMaterial({
+          transparent: true,
+          uniforms: {
+            tRefl: { value: this._reflRT.texture },
+            uTime: { value: 0 },
+            uWaterCol: { value: new T.Color(0x1f6b85) },
+            uFogCol: { value: new T.Color(0x8bbbd1) },
+            uFogDens: { value: 0.008 }
+          },
+          vertexShader: "varying vec4 vProj;varying vec3 vWPos;void main(){vec4 wp=modelMatrix*vec4(position,1.0);vWPos=wp.xyz;vProj=projectionMatrix*viewMatrix*wp;gl_Position=vProj;}",
+          fragmentShader: "uniform sampler2D tRefl;uniform float uTime;uniform vec3 uWaterCol;uniform vec3 uFogCol;uniform float uFogDens;varying vec4 vProj;varying vec3 vWPos;void main(){vec2 uv=(vProj.xy/vProj.w)*0.5+0.5;uv.x=1.0-uv.x;float w=sin(vWPos.x*0.6+uTime*2.2)*0.006+cos(vWPos.z*0.5+uTime*1.8)*0.006;vec3 refl=texture2D(tRefl,clamp(uv+vec2(w,w*0.5),0.01,0.99)).rgb;float fres=0.32+0.58*pow(1.0-clamp(abs(cameraPosition.y-vWPos.y)/28.0,0.0,1.0),2.0);vec3 col=mix(uWaterCol,refl,fres);float d=length(cameraPosition-vWPos);float fogF=1.0-exp(-uFogDens*uFogDens*d*d);col=mix(col,uFogCol,clamp(fogF,0.0,1.0));gl_FragColor=vec4(col,0.88);}"
+        });
+      }
+      this.waterMesh.material = this._reflWaterMat;
+    }
+
+    _ensureVolumetricFog(qIdx) {
+      if (qIdx < 2 || T.__isMiniFallback) {
+        if (this._volGroup) this._volGroup.visible = false;
+        return;
+      }
+      if (!this._volGroup) {
+        this._volGroup = new T.Group();
+        const mat = new T.ShaderMaterial({
+          transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
+          uniforms: { uOpacity: { value: 0.14 }, uColor: { value: new T.Color(0xffe6b0) } },
+          vertexShader: "varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
+          fragmentShader: "uniform float uOpacity;uniform vec3 uColor;varying vec2 vUv;void main(){float edge=sin(vUv.x*3.14159);float fade=pow(1.0-vUv.y,1.6)*edge;gl_FragColor=vec4(uColor,fade*uOpacity);}"
+        });
+        for (let i = 0; i < 6; i++) {
+          const beam = new T.Mesh(new T.ConeGeometry(8 + i * 1.5, 42, 12, 1, true), mat);
+          beam.position.set((i - 2.5) * 18, 20, -15 + (i % 2) * 20);
+          beam.rotation.z = -0.32;
+          beam.rotation.x = 0.18;
+          this._volGroup.add(beam);
+        }
+        this._volMat = mat;
+        this.scene.add(this._volGroup);
+      }
+      this._volGroup.visible = true;
+    }
+
+    _ensureParticles(qIdx) {
+      if (qIdx < 1 || T.__isMiniFallback) {
+        if (this._fxParticles) this._fxParticles.visible = false;
+        return;
+      }
+      if (!this._fxParticles) {
+        const count = qIdx >= 3 ? 280 : 140;
+        const pos = new Float32Array(count * 3);
+        const col = new Float32Array(count * 3);
+        for (let i = 0; i < count; i++) {
+          pos[i * 3] = (Math.random() - 0.5) * 90;
+          pos[i * 3 + 1] = 1 + Math.random() * 14;
+          pos[i * 3 + 2] = (Math.random() - 0.5) * 90;
+          col[i * 3] = 1.0; col[i * 3 + 1] = 0.92; col[i * 3 + 2] = 0.65;
+        }
+        const geo = new T.BufferGeometry();
+        geo.setAttribute("position", new T.BufferAttribute(pos, 3));
+        geo.setAttribute("color", new T.BufferAttribute(col, 3));
+        const mat = new T.PointsMaterial({ size: 0.35, vertexColors: true, transparent: true, opacity: 0.78, blending: T.AdditiveBlending, depthWrite: false });
+        this._fxParticles = new T.Points(geo, mat);
+        this.scene.add(this._fxParticles);
+      }
+      this._fxParticles.visible = true;
+    }
+
+    _ensureColourGrading(qIdx) {
+      if (qIdx < 2 || T.__isMiniFallback || !this.renderer) {
+        this._cgEnabled = false;
+        return;
+      }
+      if (!this._cgRT) {
+        const w = Math.max(1, this.renderer.domElement.width), h = Math.max(1, this.renderer.domElement.height);
+        this._cgRT = new T.WebGLRenderTarget(w, h, { minFilter: T.LinearFilter, magFilter: T.LinearFilter });
+        this._cgScene = new T.Scene();
+        this._cgCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        this._cgMat = new T.ShaderMaterial({
+          uniforms: {
+            tDiffuse: { value: this._cgRT.texture },
+            uSat: { value: 1.14 },
+            uContrast: { value: 1.08 },
+            uWarmth: { value: 0.04 }
+          },
+          vertexShader: "varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}",
+          fragmentShader: "uniform sampler2D tDiffuse;uniform float uSat;uniform float uContrast;uniform float uWarmth;varying vec2 vUv;void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float l=dot(c,vec3(0.299,0.587,0.114));c=mix(vec3(l),c,uSat);c=(c-0.5)*uContrast+0.5;c.r+=uWarmth;c.b-=uWarmth*0.6;float d=distance(vUv,vec2(0.5));c*=1.0-smoothstep(0.45,0.95,d)*0.22;gl_FragColor=vec4(clamp(c,0.0,1.0),1.0);}"
+        });
+        this._cgScene.add(new T.Mesh(new T.PlaneGeometry(2, 2), this._cgMat));
+      }
+      this._cgEnabled = true;
+    }
+
+    _renderWithFX() {
+      const qIdx = this.isPreview ? 0 : ({ low: 0, medium: 1, high: 2, ultra: 3 }[this.graphics] ?? 2);
+      if (qIdx >= 2 && this._reflRT && this._reflCam && this.waterMesh && this.waterMesh.visible) {
+        const wy = this.waterMesh.position.y;
+        this._reflCam.copy(this.camera);
+        this._reflCam.position.y = 2 * wy - this.camera.position.y;
+        this._reflCam.rotation.x = -this.camera.rotation.x;
+        this._reflCam.rotation.z = -this.camera.rotation.z;
+        this._reflCam.updateMatrixWorld();
+        this.waterMesh.visible = false;
+        this.renderer.setRenderTarget(this._reflRT);
+        this.renderer.render(this.scene, this._reflCam);
+        this.renderer.setRenderTarget(null);
+        this.waterMesh.visible = true;
+        if (this._reflWaterMat) {
+          this._reflWaterMat.uniforms.uTime.value = performance.now() * 0.001;
+          if (this.scene.fog) {
+            this._reflWaterMat.uniforms.uFogCol.value.copy(this.scene.fog.color);
+            this._reflWaterMat.uniforms.uFogDens.value = this.scene.fog.density;
+          }
+        }
+      }
+      if (this._volGroup && this._volGroup.visible && this.player) {
+        this._volGroup.position.set(this.player.x, 0, this.player.z);
+        if (this._volMat) {
+          const isNight = this.timeOfDay !== undefined && (this.timeOfDay < 0.22 || this.timeOfDay > 0.78);
+          this._volMat.uniforms.uOpacity.value = isNight ? 0.03 : 0.13;
+        }
+      }
+      if (this._fxParticles && this._fxParticles.visible && this.player) {
+        this._fxParticles.position.set(this.player.x, 0, this.player.z);
+        const pos = this._fxParticles.geometry.attributes.position.array;
+        for (let i = 0; i < pos.length; i += 3) {
+          pos[i + 1] += 0.018;
+          if (pos[i + 1] > 15) pos[i + 1] = 1;
+        }
+        this._fxParticles.geometry.attributes.position.needsUpdate = true;
+      }
+      if (this._cgEnabled && this._cgRT && this._cgScene && this._cgCam) {
+        this.renderer.setRenderTarget(this._cgRT);
+        this.renderer.render(this.scene, this.camera);
+        this.renderer.setRenderTarget(null);
+        this.renderer.render(this._cgScene, this._cgCam);
+      } else {
+        this.renderer.render(this.scene, this.camera);
+      }
     }
 
     _buildTerrainSkyAndLandmarks() {
@@ -6334,7 +6542,7 @@ window.__initSamoniosModules = function () {
         if (this.saveTimer >= 5) { this.saveTimer = 0; this.saveNow(true); }
       }
       if (!this._contextLost) {
-        this.renderer.render(this.scene, this.camera);
+        this._renderWithFX();
         if (uiState.phoneOpen && uiState.phoneApp === "camera") {
           this._phCamT = (this._phCamT || 0) - dt;
           if (this._phCamT <= 0) {
