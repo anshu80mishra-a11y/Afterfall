@@ -1,0 +1,45 @@
+name: Build & Release Afterfall Windows Offline ZIP
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'README.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Package Windows Offline ZIP
+        run: |
+          mkdir -p dist_win
+          cp index.html dist_win/index.html
+          cp windows/Play-Afterfall-Offline.bat dist_win/Play-Afterfall-Offline.bat
+          cp windows/README-Windows.txt dist_win/README-Windows.txt
+          (cd dist_win && zip -r ../Afterfall-Windows-Offline.zip .)
+
+      - name: Upload Windows ZIP Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Afterfall-Windows-Offline
+          path: Afterfall-Windows-Offline.zip
+          if-no-files-found: error
+
+      - name: Publish Windows ZIP to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest Afterfall-Windows-Offline.zip --clobber
+          else
+            gh release create latest Afterfall-Windows-Offline.zip --title "Afterfall Survival Game (Android & Windows)" --latest
+          fi

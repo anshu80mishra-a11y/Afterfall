@@ -655,12 +655,18 @@
     align-items: center;
     gap: 4px;
     padding: 4px 6px;
+    max-width: min(92vw, 460px);
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
     border-radius: 10px;
     background: rgba(24, 15, 9, 0.84);
     border: 1.5px solid rgba(212, 146, 58, 0.56);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.58);
     pointer-events: auto;
   }
+  #hotbar::-webkit-scrollbar { display: none; }
+  .hot-slot { flex: 0 0 auto; }
 
   .hot-slot {
     width: 42px;
@@ -5238,6 +5244,13 @@ window.__initSamoniosModules = function () {
       while (this.ghostGroup.children.length) this.ghostGroup.remove(this.ghostGroup.children[0]);
       if (this.demolishMode) return;
       this.ghostGroup.add(M.createBuildingMesh(this.buildPiece, true, this.baseTier));
+      const ring = new T.Mesh(
+        new T.RingGeometry(0.95, 1.25, 20),
+        new T.MeshBasicMaterial({ color: 0x55f099, side: T.DoubleSide, transparent: true, opacity: 0.85, depthWrite: false })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.08;
+      this.ghostGroup.add(ring);
     }
 
     _canAfford(cost) {
@@ -5467,6 +5480,7 @@ window.__initSamoniosModules = function () {
       };
       touchLayer.addEventListener("pointerup", endLook); touchLayer.addEventListener("pointercancel", endLook);
       touchLayer.addEventListener("contextmenu", (e) => e.preventDefault());
+      touchLayer.addEventListener("pointerdown", () => M.sfx.ensure(), { passive: true });
       touchLayer.addEventListener("wheel", (e) => { this.camDist = Math.max(4.5, Math.min(15, this.camDist + e.deltaY * 0.005)); }, { passive: true });
 
       document.getElementById("btn-attack").onclick = () => { M.sfx.ensure(); this.triggerPrimaryAction(); };
@@ -7432,19 +7446,39 @@ window.__initSamoniosModules = function () {
 
       while (this.player.hotbar.length < 9) this.player.hotbar.push(null);
       const hb = document.getElementById("hotbar"); hb.innerHTML = "";
-      this.player.hotbar.forEach((id, idx) => {
-        const btn = document.createElement("button");
-        btn.className = "hot-slot" + (idx === this.player.hotbarIdx ? " active" : "") + (idx === 5 ? " belt-sep" : "");
-        if (id && M.ITEMS[id]) {
-          const it = M.ITEMS[id];
-          let qty = it.cat === "food" ? (this.mode === "freebuild" ? "∞" : (this.inv[id] || 0)) : "";
-          if (it.kind === "gun") qty = (this.magState[id] !== undefined ? this.magState[id] : it.mag) + "/" + (this.mode === "freebuild" ? "∞" : (this.inv[it.ammo] || 0));
-          const parts = it.name.split(" "), sn = parts.length > 1 ? parts[parts.length - 1] : parts[0];
-          btn.innerHTML = `<span class="slot-num">${idx + 1}</span><span class="slot-ico">${it.icon}</span><span class="slot-lbl">${sn}</span>${qty !== "" ? `<span class="slot-qty">${qty}</span>` : ""}`;
-        } else btn.innerHTML = `<span class="slot-num">${idx + 1}</span>`;
-        btn.onclick = () => this.selectHotbar(idx);
-        hb.appendChild(btn);
-      });
+      if (this.buildMode) {
+        const bIcons = {
+          floor: "🟫", wall: "🪵", door: "🚪", window: "🪟", stairs: "🪜", roof: "⛺",
+          fence: "🛡", torch: "🔥", lamp: "💡", campfire: "🪵", chest: "📦", bed: "🛏",
+          table: "🪵", chair: "🪑", sofa: "🛋", bookshelf: "📚", cabinet: "🗄", rug: "🧶",
+          table_lamp: "🪔", stove: "🍳", water: "🛢", garden: "🌱", turret: "🎯", spike: "🔺", workbench: "🛠"
+        };
+        Object.keys(M.BUILD_PIECES).forEach((pid, idx) => {
+          const bp = M.BUILD_PIECES[pid];
+          const ok = this._canAfford(bp.cost);
+          const btn = document.createElement("button");
+          btn.className = "hot-slot" + (this.buildPiece === pid ? " active" : "");
+          btn.dataset.buildSlot = pid;
+          const sn = bp.name.split(" ").pop();
+          btn.innerHTML = `<span class="slot-num">${idx + 1}</span><span class="slot-ico">${bIcons[pid] || "🧱"}</span><span class="slot-lbl" style="color:${ok ? "#d6cbb8" : "#ff8878"}">${sn}</span>`;
+          btn.onclick = () => window.SamoniosUI.selectBuildPiece(pid);
+          hb.appendChild(btn);
+        });
+      } else {
+        this.player.hotbar.forEach((id, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "hot-slot" + (idx === this.player.hotbarIdx ? " active" : "") + (idx === 5 ? " belt-sep" : "");
+          if (id && M.ITEMS[id]) {
+            const it = M.ITEMS[id];
+            let qty = it.cat === "food" ? (this.mode === "freebuild" ? "∞" : (this.inv[id] || 0)) : "";
+            if (it.kind === "gun") qty = (this.magState[id] !== undefined ? this.magState[id] : it.mag) + "/" + (this.mode === "freebuild" ? "∞" : (this.inv[it.ammo] || 0));
+            const parts = it.name.split(" "), sn = parts.length > 1 ? parts[parts.length - 1] : parts[0];
+            btn.innerHTML = `<span class="slot-num">${idx + 1}</span><span class="slot-ico">${it.icon}</span><span class="slot-lbl">${sn}</span>${qty !== "" ? `<span class="slot-qty">${qty}</span>` : ""}`;
+          } else btn.innerHTML = `<span class="slot-num">${idx + 1}</span>`;
+          btn.onclick = () => this.selectHotbar(idx);
+          hb.appendChild(btn);
+        });
+      }
 
       const cashStr = `₹${this.cash}`;
       const hcEl = document.getElementById("hud-cash");
@@ -7677,6 +7711,11 @@ window.__initSamoniosModules = function () {
       game.buildPiece = piece; game.demolishMode = false;
       document.getElementById("btn-demolish").classList.remove("active");
       document.querySelectorAll(".build-pieces .b-btn").forEach(b => b.classList.toggle("active", b.dataset.piece === piece));
+      document.querySelectorAll("#hotbar .hot-slot[data-build-slot]").forEach(b => {
+        const on = b.dataset.buildSlot === piece;
+        b.classList.toggle("active", on);
+        if (on && b.scrollIntoView) b.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      });
       game._refreshGhostMesh();
     },
     snapAct(act) { if (game) game.quickSnapAction(act); },

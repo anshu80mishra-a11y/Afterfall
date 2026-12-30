@@ -13,7 +13,8 @@ Single-file HTML5 + Three.js 3D open-world survival, colony-building, vehicles, 
 
 ## Download & Play
 
-- **[Download Afterfall.apk (Latest Release)](https://github.com/anshu80mishra-a11y/Afterfall/releases/latest/download/Afterfall.apk)**
+- **[Download Afterfall.apk (Android Latest Release)](https://github.com/anshu80mishra-a11y/Afterfall/releases/latest/download/Afterfall.apk)**
+- **[Download Afterfall-Windows-Offline.zip (Windows 10/11 Offline)](https://github.com/anshu80mishra-a11y/Afterfall/releases/latest/download/Afterfall-Windows-Offline.zip)**
 - **[All Releases](https://github.com/anshu80mishra-a11y/Afterfall/releases/latest)**
 - **[Play Web Version (GitHub Pages)](https://anshu80mishra-a11y.github.io/Afterfall/)**
 
