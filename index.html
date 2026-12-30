@@ -7014,6 +7014,7 @@ window.__initSamoniosModules = function () {
           npc.tumble = 1.65; npc.hitCd = 4.2; npc.chatCd = 5.0;
           const jLine = carJokes[Math.floor(Math.random() * carJokes.length)];
           if (M.sfx.npcBonk) M.sfx.npcBonk(); else M.sfx.hit();
+          if (M.sfx.speak) M.sfx.speak(jLine, 1.18, 1.1);
           this.shake = Math.max(this.shake, 0.16);
           this._spawnFloatText(npc.x, npc.y + 2.7, npc.z, `🚗😂 ${npc.name}: "${jLine}"`, "#ff8e78");
           toast(`🚗😂 ${npc.name}: "${jLine}"`);

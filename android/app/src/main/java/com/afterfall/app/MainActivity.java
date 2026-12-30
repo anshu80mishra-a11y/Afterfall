@@ -8,6 +8,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -43,12 +44,23 @@ public class MainActivity extends AppCompatActivity {
     private static final String APP_URL = "https://" + APP_HOST + "/Afterfall/";
 
     private WebView webView;
+    private TextToSpeech tts;
+    private boolean ttsReady = false;
     private long lastBackPressMs = 0L;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        tts = new TextToSpeech(this, status -> {
+            if (status == TextToSpeech.SUCCESS && tts != null) {
+                int res = tts.setLanguage(new java.util.Locale("en", "IN"));
+                if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    tts.setLanguage(java.util.Locale.US);
+                }
+                ttsReady = true;
+            }
+        });
 
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -318,6 +330,10 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        if (tts != null) {
+            try { tts.stop(); tts.shutdown(); } catch (Throwable ignored) {}
+            tts = null;
+        }
         if (webView != null) {
             webView.destroy();
         }
@@ -328,6 +344,18 @@ public class MainActivity extends AppCompatActivity {
         @JavascriptInterface
         public void exitApp() {
             runOnUiThread(MainActivity.this::finish);
+        }
+
+        @JavascriptInterface
+        public void speak(String text, float pitch, float rate) {
+            if (!ttsReady || tts == null || text == null || text.trim().isEmpty()) return;
+            runOnUiThread(() -> {
+                try {
+                    tts.setPitch(Math.max(0.5f, Math.min(2.0f, pitch)));
+                    tts.setSpeechRate(Math.max(0.5f, Math.min(2.0f, rate)));
+                    tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "af_tts_" + System.currentTimeMillis());
+                } catch (Throwable ignored) {}
+            });
         }
     }
 }
