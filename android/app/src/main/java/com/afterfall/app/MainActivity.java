@@ -54,10 +54,22 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         tts = new TextToSpeech(this, status -> {
             if (status == TextToSpeech.SUCCESS && tts != null) {
-                int res = tts.setLanguage(new java.util.Locale("en", "IN"));
+                java.util.Locale inLoc = new java.util.Locale("en", "IN");
+                int res = tts.setLanguage(inLoc);
                 if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
                     tts.setLanguage(java.util.Locale.US);
                 }
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && tts.getVoices() != null) {
+                        android.speech.tts.Voice best = null;
+                        for (android.speech.tts.Voice v : tts.getVoices()) {
+                            if (v.getLocale() != null && "IN".equalsIgnoreCase(v.getLocale().getCountry()) && !v.isNetworkConnectionRequired()) {
+                                if (best == null || v.getQuality() > best.getQuality()) best = v;
+                            }
+                        }
+                        if (best != null) tts.setVoice(best);
+                    }
+                } catch (Throwable ignored) {}
                 ttsReady = true;
             }
         });
