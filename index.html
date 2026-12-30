@@ -1427,6 +1427,17 @@
 
 <!-- ==================== IN-GAME HUD ==================== -->
 <div id="hud">
+  <div id="mp-hud" style="display:none;position:fixed;left:12px;top:115px;z-index:26;width:230px;background:rgba(10,16,26,0.72);backdrop-filter:blur(8px);border:1px solid rgba(112,216,255,0.35);border-radius:12px;padding:8px;color:#eaf2ff;font-size:0.72rem;pointer-events:auto">
+    <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
+      <button id="btn-mp-mic" class="b-btn" style="flex:1;justify-content:center" onclick="window.SamoniosUI.toggleMpMic()">🎙 Mic OFF</button>
+      <button id="btn-mp-spk" class="b-btn" onclick="window.SamoniosUI.toggleMpSpeaker()">🔊</button>
+    </div>
+    <div id="mp-chat-log" style="max-height:76px;overflow-y:auto;font-size:0.68rem;line-height:1.35;margin-bottom:6px;color:#cfe2ff"></div>
+    <div style="display:flex;gap:4px">
+      <input id="mp-chat-input" type="text" placeholder="Chat with friends..." style="flex:1;min-width:0;padding:4px 7px;border-radius:7px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.45);color:#fff;font-size:0.7rem" onkeydown="if(event.key==='Enter')window.SamoniosUI.sendMpChat()" />
+      <button class="b-btn" style="padding:4px 8px" onclick="window.SamoniosUI.sendMpChat()">➤</button>
+    </div>
+  </div>
   <div id="top-left-hud">
     <div id="tl-top-row">
       <canvas id="minimap-canvas" width="96" height="96" onclick="window.SamoniosUI.openCraftModal('map')" title="Open Full Island Map"></canvas>
@@ -7769,8 +7780,25 @@ window.__initSamoniosModules = function () {
     _setupMpConn(conn) {
       if (!uiState.mpConns) uiState.mpConns = [];
       uiState.mpConns.push(conn);
+      const mph = document.getElementById("mp-hud");
+      if (mph) mph.style.display = "block";
+      if (uiState.mpPeer && !uiState.mpPeer._voiceHooked) {
+        uiState.mpPeer._voiceHooked = true;
+        uiState.mpPeer.on("call", (call) => {
+          call.answer(uiState.mpLocalStream || undefined);
+          call.on("stream", (st) => {
+            const a = new Audio(); a.srcObject = st; a.muted = !!uiState.mpSpkMuted; a.play().catch(() => {});
+            if (!uiState.mpRemoteAudios) uiState.mpRemoteAudios = [];
+            uiState.mpRemoteAudios.push(a);
+          });
+        });
+      }
       conn.on("data", (d) => {
         if (!d || !game || game.isPreview) return;
+        if (d.type === "chat") {
+          this._appendMpChat(d.name || "Friend", d.text || "");
+          return;
+        }
         if (d.type === "radio") {
           if (game) {
             game._roomRadioOn = !!d.active;
@@ -7798,6 +7826,51 @@ window.__initSamoniosModules = function () {
           delete game.remotePlayers[conn.peer];
         }
       });
+    },
+    _appendMpChat(name, text) {
+      const log = document.getElementById("mp-chat-log");
+      if (!log || !text) return;
+      const div = document.createElement("div");
+      div.innerHTML = `<b style="color:#ffe488">${String(name).replace(/</g, "&lt;")}:</b> ${String(text).replace(/</g, "&lt;")}`;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    },
+    sendMpChat() {
+      const inp = document.getElementById("mp-chat-input");
+      if (!inp) return;
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = "";
+      const name = uiState.mpName || "Player";
+      this._appendMpChat(name, text);
+      (uiState.mpConns || []).forEach(c => { try { if (c.open) c.send({ type: "chat", name, text }); } catch (_) {} });
+    },
+    async toggleMpMic() {
+      const btn = document.getElementById("btn-mp-mic");
+      if (!uiState.mpLocalStream) {
+        try {
+          const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+          uiState.mpLocalStream = st;
+          uiState.mpMicOn = true;
+          (uiState.mpConns || []).forEach(c => { try { if (uiState.mpPeer) uiState.mpPeer.call(c.peer, st); } catch (_) {} });
+          if (btn) btn.textContent = "🎙 Mic ON";
+          toast("🎙 Voice Chat Mic ON!");
+        } catch (_) {
+          toast("🎙 Mic permission denied");
+        }
+        return;
+      }
+      uiState.mpMicOn = !uiState.mpMicOn;
+      uiState.mpLocalStream.getAudioTracks().forEach(t => { t.enabled = uiState.mpMicOn; });
+      if (btn) btn.textContent = uiState.mpMicOn ? "🎙 Mic ON" : "🎙 Mic OFF";
+      toast(uiState.mpMicOn ? "🎙 Mic ON" : "🎙 Mic Muted");
+    },
+    toggleMpSpeaker() {
+      uiState.mpSpkMuted = !uiState.mpSpkMuted;
+      (uiState.mpRemoteAudios || []).forEach(a => { a.muted = uiState.mpSpkMuted; });
+      const btn = document.getElementById("btn-mp-spk");
+      if (btn) btn.textContent = uiState.mpSpkMuted ? "🔇" : "🔊";
+      toast(uiState.mpSpkMuted ? "🔇 Voice Speaker Muted" : "🔊 Voice Speaker ON");
     },
     hostMultiplayerRoom() {
       const code = "AF-" + Math.floor(1000 + Math.random() * 9000);
