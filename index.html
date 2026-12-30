@@ -5998,6 +5998,7 @@ window.__initSamoniosModules = function () {
           this._spawnFloatText(npc.x, npc.y + 2.6, npc.z, `😂 ${npc.name}: "${line}"`, "#ffe488");
           toast(`😂 ${npc.name}: "${line}"`);
           if (M.sfx.chuckle) M.sfx.chuckle(); else M.sfx.pickup();
+          if (M.sfx.speak) M.sfx.speak(line, 1.08, 1.04);
         }};
       }
       if (nearVeh) {
