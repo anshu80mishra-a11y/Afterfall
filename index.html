@@ -4428,29 +4428,41 @@ window.__initSamoniosModules = function () {
       const winM = M.getMat("bh_wn", 0xffe48c, { emissive: 0x88621a });
       const glowM = M.getMat("bh_gl", 0xffea98, { emissive: 0xffb030 });
 
-      const plinth = new T.Mesh(new T.BoxGeometry(13.2, 0.36, 10.6), stoneM); plinth.position.set(0, 0.18, 0.3); plinth.receiveShadow = true; g.add(plinth);
-      const fl = new T.Mesh(new T.BoxGeometry(12.4, 0.12, 9.6), M.getMat("bh_fl", 0x8e643b, texPlk ? { map: texPlk } : {})); fl.position.set(0, 0.36, 0); fl.receiveShadow = true; g.add(fl);
-      const backW = new T.Mesh(new T.BoxGeometry(12.4, 4.0, 0.35), wallM); backW.position.set(0, 2.38, -4.65); backW.castShadow = true; g.add(backW);
-      const leftW = new T.Mesh(new T.BoxGeometry(0.35, 4.0, 9.6), wallM); leftW.position.set(-6.05, 2.38, 0); leftW.castShadow = true; g.add(leftW);
-      const rightW = new T.Mesh(new T.BoxGeometry(0.35, 4.0, 9.6), wallM); rightW.position.set(6.05, 2.38, 0); rightW.castShadow = true; g.add(rightW);
-      // Front walls leave wide central open entrance (x: -1.6 .. +1.6)
-      const fLeft = new T.Mesh(new T.BoxGeometry(4.5, 4.0, 0.35), wallM); fLeft.position.set(-3.9, 2.38, 4.65); fLeft.castShadow = true; g.add(fLeft);
-      const fRight = new T.Mesh(new T.BoxGeometry(4.5, 4.0, 0.35), wallM); fRight.position.set(3.9, 2.38, 4.65); fRight.castShadow = true; g.add(fRight);
-      const lintel = new T.Mesh(new T.BoxGeometry(3.5, 1.35, 0.38), trimM); lintel.position.set(0, 3.7, 4.65); g.add(lintel);
+      const plinth = new T.Mesh(new T.BoxGeometry(23.2, 0.36, 17.2), stoneM); plinth.position.set(0, 0.18, 0.3); plinth.receiveShadow = true; g.add(plinth);
+      const fl = new T.Mesh(new T.BoxGeometry(22.0, 0.12, 16.0), M.getMat("bh_fl", 0x8e643b, texPlk ? { map: texPlk } : {})); fl.position.set(0, 0.36, 0); fl.receiveShadow = true; g.add(fl);
+      const backW = new T.Mesh(new T.BoxGeometry(22.0, 4.4, 0.38), wallM); backW.position.set(0, 2.58, -7.8); backW.castShadow = true; g.add(backW);
+      const leftW = new T.Mesh(new T.BoxGeometry(0.38, 4.4, 16.0), wallM); leftW.position.set(-10.8, 2.58, 0); leftW.castShadow = true; g.add(leftW);
+      const rightW = new T.Mesh(new T.BoxGeometry(0.38, 4.4, 16.0), wallM); rightW.position.set(10.8, 2.58, 0); rightW.castShadow = true; g.add(rightW);
+      const fLeft = new T.Mesh(new T.BoxGeometry(9.2, 4.4, 0.38), wallM); fLeft.position.set(-6.3, 2.58, 7.8); fLeft.castShadow = true; g.add(fLeft);
+      const fRight = new T.Mesh(new T.BoxGeometry(9.2, 4.4, 0.38), wallM); fRight.position.set(6.3, 2.58, 7.8); fRight.castShadow = true; g.add(fRight);
+      const lintel = new T.Mesh(new T.BoxGeometry(3.8, 1.4, 0.4), trimM); lintel.position.set(0, 4.0, 7.8); g.add(lintel);
 
-      [[-3.9, 1.9], [3.9, 1.9]].forEach(([wx, wy]) => {
-        const w = new T.Mesh(new T.BoxGeometry(1.42, 1.12, 0.46), winM); w.position.set(wx, wy, 4.65); g.add(w);
-        const f = new T.Mesh(new T.BoxGeometry(1.62, 1.32, 0.39), trimM); f.position.set(wx, wy, 4.65); g.add(f);
+      [[-6.3, 2.1], [6.3, 2.1]].forEach(([wx, wy]) => {
+        const w = new T.Mesh(new T.BoxGeometry(1.8, 1.25, 0.48), winM); w.position.set(wx, wy, 7.8); g.add(w);
+        const f = new T.Mesh(new T.BoxGeometry(2.0, 1.45, 0.42), trimM); f.position.set(wx, wy, 7.8); g.add(f);
       });
-      [-2.2, 2.2].forEach(wz => {
-        const wl = new T.Mesh(new T.BoxGeometry(0.46, 1.1, 1.4), winM); wl.position.set(-6.05, 2.0, wz); g.add(wl);
-        const wr = new T.Mesh(new T.BoxGeometry(0.46, 1.1, 1.4), winM); wr.position.set(6.05, 2.0, wz); g.add(wr);
+      [-3.5, 3.5].forEach(wz => {
+        const wl = new T.Mesh(new T.BoxGeometry(0.48, 1.25, 1.8), winM); wl.position.set(-10.8, 2.1, wz); g.add(wl);
+        const wr = new T.Mesh(new T.BoxGeometry(0.48, 1.25, 1.8), winM); wr.position.set(10.8, 2.1, wz); g.add(wr);
       });
 
-      const cornice = new T.Mesh(new T.BoxGeometry(16.4, 0.32, 13.4), trimM); cornice.position.set(0, 4.5, 0); g.add(cornice);
-      const roof = new T.Mesh(new T.ConeGeometry(11.8, 3.4, 4), roofM); roof.position.set(0, 6.3, 0); roof.rotation.y = Math.PI / 4; g.add(roof);
-      const dome = new T.Mesh(new T.SphereGeometry(1.1, 12, 10), M.getMat("bh_dm", 0xffd24a, { emissive: 0x664400 })); dome.position.set(0, 8.1, 0); g.add(dome);
-      const chim = new T.Mesh(new T.BoxGeometry(0.85, 2.0, 0.85), stoneM); chim.position.set(4.5, 6.4, -2.8); g.add(chim);
+      const cornice = new T.Mesh(new T.BoxGeometry(23.2, 0.34, 17.2), trimM); cornice.position.set(0, 4.9, 0); g.add(cornice);
+      const roof = new T.Mesh(new T.ConeGeometry(16.8, 4.2, 4), roofM); roof.position.set(0, 7.1, 0); roof.rotation.y = Math.PI / 4; g.add(roof);
+      const dome = new T.Mesh(new T.SphereGeometry(1.3, 12, 10), M.getMat("bh_dm", 0xffd24a, { emissive: 0x664400 })); dome.position.set(0, 9.4, 0); g.add(dome);
+      const chim = new T.Mesh(new T.BoxGeometry(0.95, 2.4, 0.95), stoneM); chim.position.set(6.5, 7.2, -3.5); g.add(chim);
+
+      // 20x20 GARAGE right next to Big House
+      const gx = 23.0, gz = 0;
+      const gFl = new T.Mesh(new T.BoxGeometry(20.0, 0.24, 20.0), stoneM); gFl.position.set(gx, 0.12, gz); gFl.receiveShadow = true; g.add(gFl);
+      const gBk = new T.Mesh(new T.BoxGeometry(20.0, 5.2, 0.4), wallM); gBk.position.set(gx, 2.7, gz - 9.8); g.add(gBk);
+      const gLw = new T.Mesh(new T.BoxGeometry(0.4, 5.2, 20.0), wallM); gLw.position.set(gx - 9.8, 2.7, gz); g.add(gLw);
+      const gRw = new T.Mesh(new T.BoxGeometry(0.4, 5.2, 20.0), wallM); gRw.position.set(gx + 9.8, 2.7, gz); g.add(gRw);
+      const gFl1 = new T.Mesh(new T.BoxGeometry(4.5, 5.2, 0.4), wallM); gFl1.position.set(gx - 7.75, 2.7, gz + 9.8); g.add(gFl1);
+      const gFr1 = new T.Mesh(new T.BoxGeometry(4.5, 5.2, 0.4), wallM); gFr1.position.set(gx + 7.75, 2.7, gz + 9.8); g.add(gFr1);
+      const gTop = new T.Mesh(new T.BoxGeometry(11.0, 1.4, 0.45), trimM); gTop.position.set(gx, 4.6, gz + 9.8); g.add(gTop);
+      const gRf = new T.Mesh(new T.BoxGeometry(20.8, 0.36, 20.8), roofM); gRf.position.set(gx, 5.45, gz); g.add(gRf);
+      const gSign = M.makeTextSprite ? M.makeTextSprite("GARAGE", "#ffe488", 1.8) : null;
+      if (gSign) { gSign.position.set(gx, 6.6, gz + 9.8); g.add(gSign); }
 
       // Front Porch & Big HOUSE Signboard (cleanly visible below roof eave like SHOP)
       [-1.9, 1.9].forEach(px => {
