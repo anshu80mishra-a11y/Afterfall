@@ -9076,9 +9076,24 @@ window.__initSamoniosModules = function () {
           <button class="ph-app" id="ph-app-torch" onclick="window.SamoniosUI.togglePhoneTorch()"><span>🔦</span><span>${torchOn ? "Torch ON" : "Torch"}</span></button>
           <button class="ph-app" id="ph-app-rad" onclick="window.SamoniosUI.openPhoneApp('radio')"><span>📻</span><span>Radio</span></button>
           <button class="ph-app" id="ph-app-wx" onclick="window.SamoniosUI.openPhoneApp('weather')"><span>🌤</span><span>Weather</span></button>
+          <button class="ph-app" id="ph-app-vip" onclick="window.SamoniosUI.openCraftModal('vip')"><span>👑</span><span>Membership</span></button>
+          <button class="ph-app" id="ph-app-rul" onclick="window.SamoniosUI.openPhoneApp('rules')"><span>📖</span><span>Rules</span></button>
+          <button class="ph-app" id="ph-app-bag" onclick="window.SamoniosUI.openCraftModal('all')"><span>🎒</span><span>Bag/Craft</span></button>
+          <button class="ph-app" id="ph-app-bld" onclick="if(window.game)window.game.toggleBuildMode();window.SamoniosUI.togglePhone(false);"><span>🏗</span><span>Build</span></button>
           <button class="ph-app" onclick="window.SamoniosUI.openCraftModal('map')"><span>🗺</span><span>Map</span></button>
           <button class="ph-app" onclick="window.SamoniosUI.openCraftModal('mis')"><span>📜</span><span>Missions</span></button>
           <button class="ph-app" onclick="window.SamoniosUI.openCraftModal('shop')"><span>🏪</span><span>Shop</span></button>
+        </div>`;
+      } else if (app === "rules") {
+        body.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;padding:6px;font-size:0.64rem;color:#d6e6ff;overflow-y:auto;height:100%">
+          <div style="font-size:0.72rem;font-weight:800;color:#ffe488">📖 GAME RULES & GUIDE</div>
+          <div style="background:rgba(255,255,255,0.06);padding:8px;border-radius:10px;line-height:1.5">
+            1. <b>Survival:</b> Wood, Stone, Food collect karo aur Campfire pe meat pakao.<br/>
+            2. <b>4-PIN Door Lock:</b> Build me 🔐 Lock dabake apna 4-digit PIN set & confirm karo.<br/>
+            3. <b>Radio:</b> 📻 Radio se apne phone/PC ke songs play karo.<br/>
+            4. <b>Multiplayer:</b> Room code share karke dosto ke saath Voice & Text chat karo.<br/>
+            5. <b>Membership:</b> 👑 Membership app se VIP maps, skins & coins unlock karo!
+          </div>
         </div>`;
       } else if (app === "messages") {
         const msgs = uiState.mpChatHistory || [];
