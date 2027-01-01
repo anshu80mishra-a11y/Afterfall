@@ -7524,7 +7524,7 @@ window.__initSamoniosModules = function () {
       const vipSpdMul = (vipTurbo ? 1.18 : 1.0) * (this.charId === "vip_cyber" ? 1.12 : 1.0) * (arSpec && arSpec.spd ? arSpec.spd : 1.0);
       const wantsSprint = !v && !p.sitting && !p.sleeping && (this.keys.shift || this.joyVec.mag > 0.88) && inLen > 0.15 && p.stamina > 2;
       const speed = v ? (v.fuel > 0 || this.mode === "freebuild" ? v.spd * (v.vb > 0 ? 1.55 : 1) : 2.5)
-        : (p.dodgeTimer > 0 ? 12.2 : (wantsSprint ? 8.8 : 5.8) * (p.boost > 0 ? 1.35 : 1) * vipSpdMul);
+        : (p.dodgeTimer > 0 ? 14.0 : (wantsSprint ? 9.8 : 5.8) * (p.boost > 0 ? 1.35 : 1) * vipSpdMul);
 
       let mx = 0, mz = 0;
       if (p.sleeping) {
@@ -7584,12 +7584,16 @@ window.__initSamoniosModules = function () {
           else if (this.world.getHeight(nx, tz) < 0.28) { nz = tz; }
           const bLim = Math.hypot(nx, nz); if (bLim > 560) { nx *= 560 / bLim; nz *= 560 / bLim; }
         } else {
-          const steps = Math.max(1, Math.ceil(Math.hypot(moveX, moveZ) / 0.10));
-          const rCol = v ? Math.max(0.8, v.rad || 1.1) : 0.46;
+      const steps = Math.max(1, Math.ceil(Math.hypot(moveX, moveZ) / 0.08));
+          const rCol = v ? Math.max(0.85, v.rad || 1.1) : 0.48;
           for (let st = 0; st < steps; st++) {
             nx += moveX / steps; nz += moveZ / steps;
-            const dE = Math.hypot(nx, nz); if (dE > 420) { nx *= 420 / dE; nz *= 420 / dE; }
+            const dE = Math.hypot(nx, nz); if (dE > 460) { nx *= 460 / dE; nz *= 460 / dE; }
             [nx, nz] = this._resolveAllCollisions(nx, p.y, nz, rCol);
+            if (!v) {
+              const stepGh = this.getWalkableHeight(nx, nz, p.y);
+              if (p.y < stepGh) { p.y = stepGh; p.vy = 0; p.onGround = true; }
+            }
           }
         }
         p.x = nx; p.z = nz;
@@ -7638,7 +7642,7 @@ window.__initSamoniosModules = function () {
       } else {
         this.playerMesh.rotation.order = "XYZ";
         this.playerMesh.rotation.y = p.yaw;
-        if (p.dodgeTimer > 0) this.playerMesh.rotation.x = (1 - p.dodgeTimer / 0.36) * Math.PI * 2;
+        if (p.dodgeTimer > 0) this.playerMesh.rotation.x = 0.24;
         else {
           this.playerMesh.rotation.x = 0;
           const walkAmp = !v && inLen > 0.1 ? (wantsSprint ? 0.65 : 0.42) : 0, t = performance.now() * (wantsSprint ? 0.015 : 0.01);
