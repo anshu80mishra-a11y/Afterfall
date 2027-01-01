@@ -8050,6 +8050,14 @@ window.__initSamoniosModules = function () {
             }
           }
         }
+        if (this.houseWallCols) {
+          for (const hc of this.houseWallCols) {
+            if (y >= hc.yMax || y + 1.65 < hc.yMin) continue;
+            const cx = (hc.xMin + hc.xMax) * 0.5, cz = (hc.zMin + hc.zMax) * 0.5;
+            const hx = (hc.xMax - hc.xMin) * 0.5, hz = (hc.zMax - hc.zMin) * 0.5;
+            [x, z] = this._pushOBB(x, z, rCol, cx, cz, 0, hx, hz);
+          }
+        }
         for (const n of this.nodes) {
           if (n.respawn > 0 || n.kind === "berry") continue;
           const nr = n.kind === "tree" ? Math.max(0.46, n.radius * 0.78) : n.radius * 0.92;
