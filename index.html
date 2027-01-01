@@ -2868,8 +2868,8 @@ window.__initSamoniosModules = function () {
       this.bigHouse = { x: 0, z: 10, hx: 12.2, hz: 9.2 };
       this.garageZone = { x: 23, z: 10, hx: 10.6, hz: 10.6 };
       this.shop = { x: 24, z: -10, r: 8 };
-      this.farmZone = { x: 52, z: 18, hx: 12, hz: 7 };
-      this.farmZone2 = { x: -30, z: 24, hx: 10, hz: 7 };
+      this.farmZone = { x: 0, z: -12, hx: 12, hz: 7 };
+      this.farmZone2 = { x: -24, z: 24, hx: 10, hz: 7 };
       this.zooZone = { x: 152, z: 98, hx: 26, hz: 24 };
       this.forestZone = { x: -195, z: 188, r: 86 };
       this.iceZone = { x: -36, z: -272, r: 105 };
@@ -4359,9 +4359,42 @@ window.__initSamoniosModules = function () {
       if (!T) return;
       if (!this.world.pois) this.world.pois = [];
       const hAt = (x, z) => (this.world.getHeight ? this.world.getHeight(x, z) : 1);
+      const makeSign = (text, bg, border, fg, w = 5.6, h = 1.4) => {
+        const cv = document.createElement("canvas"); cv.width = 512; cv.height = 128;
+        const cx = cv.getContext("2d");
+        cx.fillStyle = bg; cx.fillRect(0, 0, 512, 128);
+        cx.strokeStyle = border; cx.lineWidth = 10; cx.strokeRect(5, 5, 502, 118);
+        cx.font = "900 68px system-ui, sans-serif"; cx.fillStyle = fg; cx.textAlign = "center"; cx.textBaseline = "middle";
+        cx.fillText(text, 256, 68);
+        const spr = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(cv), transparent: true }));
+        spr.scale.set(w, h, 1);
+        return spr;
+      };
 
-      // 1. Coastal Lighthouse with rotating beacon
-      const lhX = -185, lhZ = -210, lhY = Math.max(0.5, hAt(lhX, lhZ));
+      // 0. GARAGE Roof Signboard
+      if (this.world.garageZone) {
+        const gx = this.world.garageZone.x, gz = this.world.garageZone.z;
+        const gSign = makeSign("GARAGE", "#0f172a", "#38bdf8", "#ffe488", 6.4, 1.5);
+        gSign.position.set(gx, Math.max(1, hAt(gx, gz)) + 7.2, gz + 9.2);
+        this.scene.add(gSign);
+      }
+
+      // 0b. WAREHOUSE Building near Colony
+      const whX = 42, whZ = -8, whY = Math.max(0.5, hAt(whX, whZ));
+      const wh = new T.Group(); wh.position.set(whX, whY, whZ);
+      const whBody = new T.Mesh(new T.BoxGeometry(16, 7.5, 11), new T.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 }));
+      whBody.position.y = 3.75; wh.add(whBody);
+      const whRoof = new T.Mesh(new T.BoxGeometry(17.2, 0.9, 12.2), new T.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 }));
+      whRoof.position.y = 7.9; wh.add(whRoof);
+      const whDoor = new T.Mesh(new T.BoxGeometry(6.2, 5.2, 0.4), new T.MeshStandardMaterial({ color: 0x334155, metalness: 0.35 }));
+      whDoor.position.set(0, 2.6, 5.55); wh.add(whDoor);
+      const whSign = makeSign("WAREHOUSE", "#1e293b", "#f59e0b", "#fef08a", 7.2, 1.6);
+      whSign.position.set(0, 9.6, 5.4); wh.add(whSign);
+      this.scene.add(wh);
+      this.world.pois.push({ n: "Warehouse", x: whX, z: whZ });
+
+      // 1. Coastal Lighthouse with rotating beacon (easy to spot)
+      const lhX = -78, lhZ = -68, lhY = Math.max(0.5, hAt(lhX, lhZ));
       const lh = new T.Group(); lh.position.set(lhX, lhY, lhZ);
       const baseM = new T.Mesh(new T.CylinderGeometry(3.2, 4.4, 22, 10), new T.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.7 }));
       baseM.position.y = 11; lh.add(baseM);
@@ -5627,9 +5660,9 @@ window.__initSamoniosModules = function () {
         this.savedVehicles.forEach(sv => spawnVeh(sv.kind, sv.x, sv.z, sv.yaw || 0, sv.fuel ?? 100));
         this.savedVehicles = null;
       } else {
-        spawnVeh("car", -8, 38);
-        spawnVeh("bike", 8, 38);
-        spawnVeh("tractor", this.world.farmZone.x - this.world.farmZone.hx - 4.0, this.world.farmZone.z + 5.2);
+        spawnVeh("car", 20.2, 10);
+        spawnVeh("bike", 25.8, 10);
+        spawnVeh("tractor", this.world.farmZone.x - this.world.farmZone.hx - 3.6, this.world.farmZone.z + 1.5);
         spawnVeh("car", this.world.pois[1].x + 6, this.world.pois[1].z);
         spawnVeh("bike", this.world.pois[3].x + 8, this.world.pois[3].z);
         // Spawn Boats right at South-East Marina Pier, Harbor Docks, Fishing Lagoon, & West Coast Bay!
