@@ -5949,6 +5949,35 @@ window.__initSamoniosModules = function () {
           }
         }
         if (!this.defeatedBosses.warlord) spawnEn("warlord", this.world.pois[3].x, this.world.pois[3].z);
+        // Dangerous Boss Monsters in Main Areas (Deep Forest, Iceland Glacier, Hidden Cave)
+        const spawnAreaBoss = (kind, name, x, z, hp, dmg, spd, xp, scale) => {
+          const y = this.world.getHeight(x, z); if (y < 0.8) return;
+          const mesh = M.createActorMesh(kind);
+          mesh.scale.set(scale, scale, scale);
+          mesh.position.set(x, y, z);
+          try {
+            const cv = document.createElement("canvas"); cv.width = 256; cv.height = 56;
+            const cx = cv.getContext("2d");
+            cx.fillStyle = "rgba(69,10,10,0.82)"; cx.fillRect(10, 8, 236, 40);
+            cx.strokeStyle = "#ef4444"; cx.lineWidth = 4; cx.strokeRect(10, 8, 236, 40);
+            cx.font = "900 22px system-ui, sans-serif"; cx.fillStyle = "#fecaca"; cx.textAlign = "center"; cx.textBaseline = "middle";
+            cx.fillText("⚠ " + name, 128, 29);
+            const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthTest: false }));
+            spr.scale.set(2.8 / scale, 0.62 / scale, 1); spr.position.set(0, 2.7, 0);
+            mesh.add(spr);
+          } catch (_) {}
+          this.scene.add(mesh);
+          this.enemies.push({ kind, name, x, y, z, homeX: x, homeZ: z, yaw: rng() * 6.28, hp, maxHp: hp, dmg, spd, xp, rng: 0, isWarlord: true, mesh, cd: 0, respawn: 0 });
+        };
+        if (this.world.forestZone) {
+          spawnAreaBoss("mutant", "FOREST TITAN", this.world.forestZone.x - 18, this.world.forestZone.z + 12, 320, 26, 4.4, 280, 1.55);
+          spawnAreaBoss("nightfolk", "SHADOW STALKER", this.world.forestZone.x + 22, this.world.forestZone.z - 14, 260, 24, 5.2, 240, 1.4);
+        }
+        if (this.world.iceZone) {
+          spawnAreaBoss("warlord", "FROST COLOSSUS", this.world.iceZone.x + 12, this.world.iceZone.z + 16, 460, 30, 3.9, 420, 1.75);
+          spawnAreaBoss("skeleton", "ICE WRAITH", this.world.iceZone.x - 24, this.world.iceZone.z - 12, 290, 25, 4.9, 270, 1.4);
+        }
+        spawnAreaBoss("ashen", "CAVE BEAST", 222, -162, 380, 28, 4.3, 340, 1.6);
       }
 
       if (this.savedPet) { this.spawnPet(this.savedPet.x, this.savedPet.z, this.savedPet.hp, !!this.savedPet.following, this.savedPet.homeX ?? this.savedPet.x, this.savedPet.homeZ ?? this.savedPet.z); this.savedPet = null; }
