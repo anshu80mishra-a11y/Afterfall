@@ -1498,16 +1498,18 @@
           <span>Host or Join a Room Code to play together!</span>
         </button>
       </div>
-      <div id="mp-lobby-panel" style="display:none;margin-top:8px;padding:10px;border-radius:10px;background:rgba(14,24,34,0.78);border:1px solid rgba(104,216,255,0.45)">
+      <div id="mp-lobby-panel" style="display:none;margin-top:8px;padding:10px;border-radius:10px;background:rgba(14,24,34,0.82);border:1px solid rgba(104,216,255,0.45)">
+        <div id="mp-login-badge" style="font-size:0.68rem;color:#7dd3fc;font-weight:700;margin-bottom:5px">👤 Sign Up: Apna Player Name save karo</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
-          <input id="mp-name" type="text" maxlength="16" value="Survivor" placeholder="Your Name" style="flex:1;min-width:110px;padding:6px 8px;border-radius:7px;background:rgba(0,0,0,0.45);border:1px solid rgba(104,216,255,0.4);color:#fff;font-size:0.78rem" />
-          <button class="btn-secondary" id="btn-mp-host" style="padding:6px 10px;font-size:0.76rem;border-color:#5ee08e;color:#8de6b2" onclick="window.SamoniosUI.hostMultiplayerRoom()">🏠 Host Room</button>
+          <input id="mp-name" type="text" maxlength="16" placeholder="Apna Name daalo (Sign Up)..." style="flex:1;min-width:120px;padding:6px 8px;border-radius:7px;background:rgba(0,0,0,0.45);border:1px solid rgba(104,216,255,0.45);color:#fff;font-size:0.78rem" oninput="window.SamoniosUI.saveMpName(true)" onkeydown="if(event.key==='Enter')window.SamoniosUI.saveMpName(false)" />
+          <button class="btn-secondary" id="btn-mp-login" style="padding:6px 10px;font-size:0.75rem;border-color:#fbbf24;color:#fde68a" onclick="window.SamoniosUI.saveMpName(false)">✅ Login</button>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-          <input id="mp-room-input" type="text" maxlength="12" placeholder="Enter Room Code (e.g. AF-1234)" style="flex:1;min-width:140px;padding:6px 8px;border-radius:7px;background:rgba(0,0,0,0.45);border:1px solid rgba(255,210,74,0.4);color:#fff;font-size:0.78rem;text-transform:uppercase" />
-          <button class="btn-secondary" id="btn-mp-join" style="padding:6px 10px;font-size:0.76rem;border-color:#68d8ff;color:#b8ecff" onclick="window.SamoniosUI.joinMultiplayerRoom()">🔗 Join Room</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
+          <button class="btn-secondary" id="btn-mp-host" style="flex:1;padding:6px 10px;font-size:0.76rem;border-color:#5ee08e;color:#8de6b2" onclick="window.SamoniosUI.hostMultiplayerRoom()">🏠 Host Room</button>
+          <input id="mp-room-input" type="text" maxlength="12" placeholder="Room Code (e.g. AF-1234)" style="flex:1.4;min-width:130px;padding:6px 8px;border-radius:7px;background:rgba(0,0,0,0.45);border:1px solid rgba(255,210,74,0.4);color:#fff;font-size:0.78rem;text-transform:uppercase" />
+          <button class="btn-secondary" id="btn-mp-join" style="padding:6px 10px;font-size:0.76rem;border-color:#68d8ff;color:#b8ecff" onclick="window.SamoniosUI.joinMultiplayerRoom()">🔗 Join</button>
         </div>
-        <div id="mp-status" style="font-size:0.7rem;color:#b8ecff;margin-top:6px">Tap Host Room to get a code, or enter a friend's Room Code!</div>
+        <div id="mp-status" style="font-size:0.7rem;color:#b8ecff;margin-top:4px">Apna Name se Login karke Host ya Join Room dabao!</div>
       </div>
     </div>
 
@@ -8812,11 +8814,46 @@ window.__initSamoniosModules = function () {
       if (ps) ps.classList.toggle("active", pt === "single");
       if (pm) pm.classList.toggle("active", pt === "multi");
       if (pan) pan.style.display = pt === "multi" ? "block" : "none";
+      if (pt === "multi") this.loadMpName();
       if (pt === "single") {
         if (uiState.mpPeer) { try { uiState.mpPeer.destroy(); } catch (_) {} uiState.mpPeer = null; }
         uiState.mpConns = [];
         uiState.mpRoom = null;
       }
+    },
+    loadMpName() {
+      let saved = "";
+      try { saved = (localStorage.getItem("afterfall_player_name") || "").trim(); } catch (_) {}
+      const inp = document.getElementById("mp-name");
+      if (saved) {
+        uiState.mpName = saved;
+        if (inp && inp.value !== saved) inp.value = saved;
+      } else if (inp && inp.value.trim()) {
+        uiState.mpName = inp.value.trim();
+      }
+      this._updateMpLoginBadge();
+    },
+    _updateMpLoginBadge() {
+      const b = document.getElementById("mp-login-badge");
+      if (!b) return;
+      const n = (uiState.mpName || "").trim();
+      b.textContent = n ? `✅ Logged in as: ${n} (Friends will see this name)` : "👤 Sign Up: Apna Player Name save karo";
+      b.style.color = n ? "#86efac" : "#7dd3fc";
+    },
+    saveMpName(silent = false) {
+      const inp = document.getElementById("mp-name");
+      const raw = (inp ? inp.value : "").replace(/[<>"'&]/g, "").trim().slice(0, 16);
+      if (!raw) {
+        uiState.mpName = "";
+        this._updateMpLoginBadge();
+        if (!silent) { toast("👤 Pehle apna Name daalo (Sign Up)!"); if (inp) inp.focus(); }
+        return false;
+      }
+      uiState.mpName = raw;
+      try { localStorage.setItem("afterfall_player_name", raw); } catch (_) {}
+      this._updateMpLoginBadge();
+      if (!silent) toast(`✅ Welcome ${raw}! Ab multiplayer me tumhara naam dikhega.`);
+      return true;
     },
     _mpPeerConfig() {
       return {
@@ -9128,6 +9165,7 @@ window.__initSamoniosModules = function () {
       toast(uiState.mpSpkMuted ? "🔇 Voice Speaker Muted" : "🔊 Voice Speaker ON");
     },
     hostMultiplayerRoom() {
+      if (!this.saveMpName(false)) return;
       const code = "AF-" + Math.floor(1000 + Math.random() * 9000);
       uiState.mpRoom = code;
       const inp = document.getElementById("mp-room-input"); if (inp) inp.value = code;
@@ -9139,7 +9177,7 @@ window.__initSamoniosModules = function () {
           if (uiState.mpPeer) uiState.mpPeer.destroy();
           const peer = new window.Peer("afterfall-" + code.toLowerCase(), this._mpPeerConfig());
           uiState.mpPeer = peer; uiState.mpConns = [];
-          peer.on("open", () => { if (st) st.textContent = `🟢 Room ${code} LIVE! Share code & tap Start.`; toast(`🏠 Room ${code} LIVE!`); this._updateMpHudStatus(); });
+          peer.on("open", () => { if (st) st.textContent = `🟢 Room ${code} LIVE as ${uiState.mpName}! Share code & tap Start.`; toast(`🏠 Room ${code} LIVE!`); this._updateMpHudStatus(); });
           peer.on("connection", (c) => {
             c.on("open", () => { this._setupMpConn(c); toast(`👥 Friend connected to ${code}!`); });
             c.on("error", () => this._updateMpHudStatus());
@@ -9151,6 +9189,7 @@ window.__initSamoniosModules = function () {
       });
     },
     joinMultiplayerRoom() {
+      if (!this.saveMpName(false)) return;
       const inp = document.getElementById("mp-room-input");
       const code = (inp ? inp.value : "").trim().toUpperCase();
       if (!code) { toast("Enter friend's Room Code first!"); return; }
