@@ -785,13 +785,13 @@
   .b-btn.active { background: rgba(72, 184, 120, 0.28); border-color: var(--emerald); color: #fff; }
   .b-btn.danger.active { background: rgba(223, 82, 72, 0.35); border-color: var(--crimson); }
 
-  /* Touch Controls (Comfort Inward default + Inward / Edge presets) */
+  /* Mobile FPS Smoked-Glass & Gunmetal Touch Controls */
   #joystick-zone {
     position: absolute;
-    left: calc(clamp(34px, 6.8vw, 76px) + var(--safe-left));
-    bottom: calc(clamp(22px, 5.5vh, 46px) + var(--safe-bottom));
-    width: 130px;
-    height: 130px;
+    left: calc(clamp(28px, 6vw, 68px) + var(--safe-left));
+    bottom: calc(clamp(18px, 4.8vh, 42px) + var(--safe-bottom));
+    width: 146px;
+    height: 146px;
     z-index: 11;
     pointer-events: auto;
     display: flex;
@@ -799,53 +799,65 @@
     justify-content: center;
   }
   #joystick-base {
-    width: 114px;
-    height: 114px;
+    width: 132px;
+    height: 132px;
     border-radius: 50%;
-    background: rgba(28, 19, 11, 0.44);
-    border: 2px solid rgba(224, 178, 92, 0.48);
+    background: radial-gradient(circle at 50% 45%, rgba(24, 30, 38, 0.72) 0%, rgba(10, 13, 18, 0.88) 76%, rgba(4, 6, 9, 0.96) 100%);
+    border: 2.5px solid rgba(154, 168, 190, 0.44);
     position: relative;
-    backdrop-filter: blur(5px);
-    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.32);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.78), inset 0 1px 2px rgba(255, 255, 255, 0.16), inset 0 -4px 12px rgba(0, 0, 0, 0.75);
+  }
+  .joy-dial {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
   }
   #joystick-knob {
-    width: 48px;
-    height: 48px;
+    width: 54px;
+    height: 54px;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #f5d282, #b8822e);
-    border: 2px solid rgba(255, 244, 210, 0.56);
+    background:
+      radial-gradient(circle, rgba(235, 184, 78, 0.42) 0%, rgba(235, 184, 78, 0.42) 22%, transparent 25%),
+      radial-gradient(circle at 38% 32%, #4a5360 0%, #232932 54%, #10141a 100%);
+    border: 2.5px solid rgba(182, 196, 218, 0.56);
+    outline: 3px dashed rgba(15, 18, 24, 0.82);
+    outline-offset: -5px;
     position: absolute;
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.85), inset 0 2px 4px rgba(255, 255, 255, 0.22), inset 0 -3px 6px rgba(0, 0, 0, 0.8);
   }
 
   #touch-actions {
     position: absolute;
-    right: calc(clamp(28px, 5.8vw, 68px) + var(--safe-right));
-    bottom: calc(clamp(20px, 5.2vh, 44px) + var(--safe-bottom));
-    width: 212px;
-    height: 184px;
+    right: calc(clamp(22px, 5vw, 60px) + var(--safe-right));
+    bottom: calc(clamp(16px, 4.4vh, 38px) + var(--safe-bottom));
+    width: 244px;
+    height: 204px;
     z-index: 11;
     pointer-events: none;
   }
 
   body.ctrl-inward #joystick-zone {
-    left: calc(clamp(56px, 11.5vw, 120px) + var(--safe-left));
-    bottom: calc(clamp(30px, 7.5vh, 62px) + var(--safe-bottom));
+    left: calc(clamp(48px, 10.5vw, 112px) + var(--safe-left));
+    bottom: calc(clamp(26px, 6.8vh, 56px) + var(--safe-bottom));
   }
   body.ctrl-inward #touch-actions {
-    right: calc(clamp(50px, 10.5vw, 112px) + var(--safe-right));
-    bottom: calc(clamp(28px, 7.2vh, 60px) + var(--safe-bottom));
+    right: calc(clamp(44px, 9.5vw, 104px) + var(--safe-right));
+    bottom: calc(clamp(24px, 6.5vh, 54px) + var(--safe-bottom));
   }
   body.ctrl-edge #joystick-zone {
-    left: calc(12px + var(--safe-left));
-    bottom: calc(12px + var(--safe-bottom));
+    left: calc(10px + var(--safe-left));
+    bottom: calc(10px + var(--safe-bottom));
   }
   body.ctrl-edge #touch-actions {
-    right: calc(10px + var(--safe-right));
-    bottom: calc(12px + var(--safe-bottom));
+    right: calc(8px + var(--safe-right));
+    bottom: calc(10px + var(--safe-bottom));
   }
 
   .act-btn {
@@ -856,31 +868,64 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: rgba(24, 16, 10, 0.78);
+    padding: 0;
+    background: radial-gradient(circle at 34% 28%, rgba(44, 51, 62, 0.90) 0%, rgba(18, 22, 29, 0.93) 62%, rgba(9, 11, 15, 0.97) 100%);
     backdrop-filter: blur(8px);
-    border: 1.6px solid rgba(212, 146, 58, 0.58);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.52);
-    font-weight: 700;
-    color: #f4ebd8;
+    -webkit-backdrop-filter: blur(8px);
+    border: 2px solid rgba(146, 160, 182, 0.44);
+    box-shadow: 0 7px 18px rgba(0, 0, 0, 0.72), inset 0 1px 2px rgba(255, 255, 255, 0.18), inset 0 -4px 7px rgba(0, 0, 0, 0.7);
+    color: #f4f7fb;
   }
-  .act-btn span { font-size: 0.54rem; color: #dfd0b4; margin-top: 1px; }
+  .act-btn:active {
+    transform: scale(0.92);
+    border-color: rgba(255, 212, 110, 0.75);
+  }
+  .act-btn svg {
+    width: 56%;
+    height: 56%;
+    display: block;
+    pointer-events: none;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85));
+  }
+  .act-btn span.fps-sub {
+    position: absolute;
+    bottom: -11px;
+    font-size: 0.48rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: rgba(226, 234, 246, 0.82);
+    text-shadow: 0 1px 3px #000;
+    pointer-events: none;
+  }
 
   #btn-attack {
     right: 6px;
     bottom: 6px;
-    width: 74px;
-    height: 74px;
-    font-size: 1.46rem;
-    background: rgba(42, 24, 14, 0.88);
-    border: 2px solid #d8963c;
+    width: 82px;
+    height: 82px;
+    background: radial-gradient(circle at 34% 28%, rgba(50, 58, 70, 0.92) 0%, rgba(20, 24, 32, 0.95) 60%, rgba(9, 11, 16, 0.98) 100%);
+    border: 2.5px solid rgba(176, 190, 214, 0.56);
   }
-  #btn-dodge { right: 92px; bottom: 8px; width: 52px; height: 52px; font-size: 1.08rem; }
-  #btn-jump { right: 88px; bottom: 70px; width: 50px; height: 50px; font-size: 1.04rem; }
-  #btn-build { right: 14px; bottom: 90px; width: 48px; height: 48px; font-size: 1.02rem; }
-  #btn-craft { right: 152px; bottom: 16px; width: 48px; height: 48px; font-size: 1.02rem; }
-  #btn-swap { right: 148px; bottom: 74px; width: 46px; height: 46px; font-size: 0.94rem; }
-  #btn-reload { right: 16px; bottom: 148px; width: 46px; height: 46px; font-size: 0.92rem; display: none; border-color: #f0c040; }
-  #btn-interact { right: 74px; bottom: 132px; width: 54px; height: 54px; font-size: 1.08rem; display: none; border: 2px solid #5ee284; background: rgba(24, 62, 34, 0.88); }
+  #btn-attack.build-on {
+    border-color: #62e68c;
+    box-shadow: 0 0 14px rgba(98, 230, 140, 0.28), 0 7px 18px rgba(0, 0, 0, 0.72), inset 0 1px 2px rgba(255, 255, 255, 0.2);
+  }
+  #btn-jump { right: 6px; bottom: 104px; width: 52px; height: 52px; }
+  #btn-dodge {
+    right: 68px; bottom: 100px; width: 54px; height: 54px;
+    border: 2.2px solid rgba(218, 168, 66, 0.78);
+    box-shadow: 0 0 14px rgba(218, 168, 66, 0.22), 0 7px 18px rgba(0, 0, 0, 0.72), inset 0 1px 2px rgba(255, 232, 160, 0.22);
+  }
+  #btn-build { right: 126px; bottom: 72px; width: 50px; height: 50px; }
+  #btn-reload { right: 100px; bottom: 10px; width: 50px; height: 50px; display: none; border-color: rgba(216, 176, 84, 0.65); }
+  #btn-swap { right: 164px; bottom: 12px; width: 48px; height: 48px; }
+  #btn-craft { right: 184px; bottom: 70px; width: 48px; height: 48px; }
+  #btn-interact {
+    right: 132px; bottom: 132px; width: 54px; height: 54px; display: none;
+    border: 2.2px solid #5ee284;
+    background: radial-gradient(circle at 34% 28%, rgba(34, 78, 48, 0.92) 0%, rgba(16, 36, 22, 0.96) 100%);
+    box-shadow: 0 0 14px rgba(94, 226, 132, 0.34), 0 6px 16px rgba(0, 0, 0, 0.72);
+  }
 
   #crosshair {
     position: fixed;
@@ -1251,17 +1296,18 @@
     #goal-card { padding: 4px 7px; max-width: 196px; }
     .hot-slot { width: 38px; height: 38px; }
     #joystick-zone {
-      width: 114px;
-      height: 114px;
-      left: calc(clamp(26px, 5.5vw, 56px) + var(--safe-left));
-      bottom: calc(clamp(16px, 4.5vh, 34px) + var(--safe-bottom));
+      width: 122px;
+      height: 122px;
+      left: calc(clamp(22px, 5vw, 52px) + var(--safe-left));
+      bottom: calc(clamp(14px, 4.2vh, 30px) + var(--safe-bottom));
     }
-    #joystick-base { width: 98px; height: 98px; }
+    #joystick-base { width: 110px; height: 110px; }
+    #joystick-knob { width: 46px; height: 46px; }
     #touch-actions {
-      transform: scale(0.86);
+      transform: scale(0.84);
       transform-origin: bottom right;
-      right: calc(clamp(22px, 4.8vw, 52px) + var(--safe-right));
-      bottom: calc(clamp(14px, 4.2vh, 32px) + var(--safe-bottom));
+      right: calc(clamp(18px, 4.5vw, 48px) + var(--safe-right));
+      bottom: calc(clamp(12px, 4vh, 28px) + var(--safe-bottom));
     }
     body.ctrl-inward #joystick-zone { left: calc(clamp(46px, 9.5vw, 96px) + var(--safe-left)); bottom: calc(clamp(22px, 6vh, 46px) + var(--safe-bottom)); }
     body.ctrl-inward #touch-actions { right: calc(clamp(42px, 9vw, 92px) + var(--safe-right)); bottom: calc(clamp(20px, 5.5vh, 44px) + var(--safe-bottom)); }
@@ -1363,11 +1409,42 @@
   }
   .ph-gal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
   .ph-thumb { width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255,210,74,0.45); cursor: pointer; }
+  .ph-app { position: relative; }
+  .ph-badge {
+    position: absolute; top: 4px; right: 5px; min-width: 15px; height: 15px; padding: 0 4px;
+    border-radius: 99px; background: #ef4444; color: #fff; font-size: 0.52rem; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.6);
+  }
+  .ph-badge.ok { background: #16a34a; }
+  .ph-card {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px; padding: 7px 8px;
+  }
+  .ph-chips { display: flex; gap: 4px; flex-wrap: wrap; }
+  .ph-chip {
+    background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16);
+    color: #dbeafe; border-radius: 99px; padding: 2px 7px; font-size: 0.55rem; font-weight: 700; cursor: pointer;
+  }
+  .ph-chip.active { background: rgba(245,158,11,0.34); border-color: rgba(251,191,36,0.75); color: #fef3c7; }
+  .ph-bar { height: 5px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; margin-top: 2px; }
+  .ph-bar > i { display: block; height: 100%; border-radius: 99px; background: #38bdf8; }
   .ph-nav {
     height: 32px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-around;
     background: rgba(0, 0, 0, 0.65); border-top: 1px solid rgba(255, 255, 255, 0.12);
   }
   .ph-nav button { background: none; border: none; color: #dbe6f6; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+  #fish-hud {
+    position: fixed; left: 50%; bottom: 118px; transform: translateX(-50%); z-index: 32;
+    display: none; align-items: center; gap: 8px; padding: 6px 11px; border-radius: 14px;
+    background: linear-gradient(155deg, rgba(16, 28, 42, 0.92), rgba(8, 16, 26, 0.95));
+    border: 1.5px solid rgba(56, 189, 248, 0.55); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    color: #e0f2fe; font-size: 0.74rem; font-weight: 800; pointer-events: auto;
+  }
+  #fish-hud.bite { border-color: #fbbf24; background: linear-gradient(155deg, rgba(20, 68, 44, 0.96), rgba(14, 42, 30, 0.98)); color: #fef08a; animation: fishPulse 0.45s ease-in-out infinite alternate; }
+  @keyframes fishPulse { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.05); } }
+  .fh-bar { width: 78px; height: 7px; border-radius: 99px; background: rgba(255,255,255,0.16); overflow: hidden; }
+  .fh-bar > i { display: block; height: 100%; width: 50%; border-radius: 99px; background: linear-gradient(90deg, #38bdf8, #4ade80); transition: width 0.08s linear; }
+  #fish-hud.bite .fh-bar > i { background: linear-gradient(90deg, #f59e0b, #4ade80); }
 </style>
 </head>
 <body class="ctrl-comfort">
@@ -1572,6 +1649,12 @@
     </div>
   </div>
 
+  <div id="fish-hud">
+    <span id="fish-hud-txt">🎣 Fishing...</span>
+    <div class="fh-bar"><i id="fish-hud-bar"></i></div>
+    <button class="b-btn" id="fish-hud-btn" onclick="if(window.game){if(window.game.fishState===2)window.game._reelFishingCatch();else window.game._cancelFishing();}">Pull</button>
+  </div>
+
   <div id="context-prompt" class="glass">
     <span id="context-text">Campfire</span>
     <button id="context-btn1">Use</button>
@@ -1634,18 +1717,35 @@
   <div id="hotbar"></div>
 
   <div id="joystick-zone">
-    <div id="joystick-base"><div id="joystick-knob"></div></div>
+    <div id="joystick-base">
+      <svg class="joy-dial" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="56" fill="none" stroke="rgba(220,232,248,0.22)" stroke-width="1.5" stroke-dasharray="2 4.2"/>
+        <circle cx="60" cy="60" r="36" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+        <circle cx="60" cy="60" r="18" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+        <line x1="60" y1="22" x2="60" y2="98" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+        <line x1="22" y1="60" x2="98" y2="60" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+        <polygon points="60,2 56,7 64,7" fill="rgba(235,242,255,0.68)"/>
+        <polygon points="60,118 56,113 64,113" fill="rgba(235,242,255,0.68)"/>
+        <polygon points="2,60 7,56 7,64" fill="rgba(235,242,255,0.68)"/>
+        <polygon points="118,60 113,56 113,64" fill="rgba(235,242,255,0.68)"/>
+        <path d="M53 23 L60 16 L67 23" fill="none" stroke="#f2f6fc" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M53 97 L60 104 L67 97" fill="none" stroke="#f2f6fc" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M23 53 L16 60 L23 67" fill="none" stroke="#f2f6fc" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M97 53 L104 60 L97 67" fill="none" stroke="#f2f6fc" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div id="joystick-knob"></div>
+    </div>
   </div>
 
   <div id="touch-actions">
-    <button class="act-btn" id="btn-interact">✋<span>Use</span></button>
-    <button class="act-btn" id="btn-reload">🔄<span>Reload</span></button>
-    <button class="act-btn" id="btn-swap">🔁<span>Swap</span></button>
-    <button class="act-btn" id="btn-craft" onclick="window.SamoniosUI.openCraftModal('pack')">🎒<span>Bag</span></button>
-    <button class="act-btn" id="btn-build" onclick="window.SamoniosUI.toggleBuildMode()">🔨<span>Build</span></button>
-    <button class="act-btn" id="btn-jump">⏫<span>Jump</span></button>
-    <button class="act-btn" id="btn-dodge">🏃<span>Dodge</span></button>
-    <button class="act-btn" id="btn-attack">⚔<span>Act</span></button>
+    <button class="act-btn" id="btn-interact" title="Use / Interact" aria-label="Use or Interact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v4"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M6 14v-1a2 2 0 0 0-4 0v2c0 4.4 3.6 7 8 7h2a6 6 0 0 0 6-6v-5a2 2 0 0 0-4 0"/></svg><span class="fps-sub">USE</span></button>
+    <button class="act-btn" id="btn-reload" title="Reload" aria-label="Reload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-15.5-6.3L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.5 6.3L21 16"/><path d="M21 21v-5h-5"/><path d="M12 7l2 3v7h-4v-7l2-3z" fill="currentColor" stroke="none"/></svg></button>
+    <button class="act-btn" id="btn-swap" title="Swap Weapon / Horn" aria-label="Swap Weapon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9a7 7 0 0 0-12-3L4 8"/><path d="M4 4v4h4"/><path d="M5 15a7 7 0 0 0 12 3l3-2"/><path d="M20 20v-4h-4"/><path d="M8 11h7l1 2-3 1-1 3H9l1-3H8z" fill="currentColor" stroke="none"/></svg></button>
+    <button class="act-btn" id="btn-craft" title="Bag &amp; Craft" aria-label="Bag and Craft" onclick="window.SamoniosUI.openCraftModal('pack')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1h2a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h2V4zm2 1h2V4h-2v1zm-4 6v2h10v-2H7zm3-1h4v2h-4v-2z"/></svg></button>
+    <button class="act-btn" id="btn-build" title="Build Mode" aria-label="Build Mode" onclick="window.SamoniosUI.toggleBuildMode()"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.7-3.7a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9l-3.7 3.7z"/></svg></button>
+    <button class="act-btn" id="btn-jump" title="Jump" aria-label="Jump"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="4.8" r="2.1"/><path d="M7.2 7.4L10.5 10.2h3l3.3-2.8 1.5 1.7-3.6 3.2v3.6l2.4 4.6-2 1-2.1-4h-2l-2.1 4-2-1 2.4-4.6v-3.6L5.7 9.1l1.5-1.7z"/></svg></button>
+    <button class="act-btn" id="btn-dodge" title="Dodge / Sprint" aria-label="Dodge or Sprint"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="15.5" cy="4.8" r="2"/><path d="M13 8.2l-3.4 1.6-2.4 3.4 1.8 1.2 1.8-2.4 1.7-.7-1.9 4.5-3.9 1.6.9 1.9 4.4-1.8 1.7-3.1 2.2 2-.6 4.4 2.1.3.7-5.5-2.6-2.6.9-2.2 2.4 1.7 1.3-1.7-3.4-2.5H13z"/><path d="M3 9h4M2 12h4.5M4 15h3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <button class="act-btn" id="btn-attack" title="Fire / Attack" aria-label="Fire or Attack"><svg viewBox="0 0 24 24" fill="currentColor"><g transform="rotate(42 12 12)"><path d="M12 2.6c1.5 2.4 2.3 4.6 2.3 6.8v7.4H9.7V9.4c0-2.2.8-4.4 2.3-6.8zm-2.3 15.5h4.6v2.1H9.7v-2.1zm1 2.8h2.6v1.6h-2.6v-1.6z"/></g></svg></button>
   </div>
 </div>
 
@@ -2744,35 +2844,38 @@ window.__initSamoniosModules = function () {
       this.seedInt = hashSeed(this.seedStr);
       this.rng = mulberry32(this.seedInt);
       this.noise = createNoise(this.seedInt);
-      this.sanctuary = { x: -78, z: 64, r: 16 };
+      this.sanctuary = { x: -115, z: 96, r: 18 };
       this.bigHouse = { x: 0, z: 10, hx: 12.2, hz: 9.2 };
       this.garageZone = { x: 23, z: 10, hx: 10.6, hz: 10.6 };
       this.shop = { x: 24, z: -10, r: 8 };
       this.farmZone = { x: 52, z: 18, hx: 12, hz: 7 };
       this.farmZone2 = { x: -30, z: 24, hx: 10, hz: 7 };
-      this.zooZone = { x: 112, z: 74, hx: 24, hz: 22 };
-      this.forestZone = { x: -124, z: 126, r: 58 };
-      this.iceZone = { x: -24, z: -172, r: 70 };
-      this.boathousePier = { x: 146, z: 142 };
-      this.secretCratesZone = { x: 204, z: 112, r: 18 };
+      this.zooZone = { x: 152, z: 98, hx: 26, hz: 24 };
+      this.forestZone = { x: -195, z: 188, r: 86 };
+      this.iceZone = { x: -36, z: -272, r: 105 };
+      this.boathousePier = { x: 264, z: 264 };
+      this.secretCratesZone = { x: 334, z: 178, r: 22 };
+      this.fishingLagoon = { x: 120, z: 348, r: 28 };
       this.pois = [
         { n: "Afterfall Colony", x: 0, z: 26, r: 30 },
-        { n: "Abandoned Village", x: 96, z: 24, r: 24 },
-        { n: "Industrial Scrapyard", x: 40, z: 162, r: 26 },
-        { n: "Military Ruins", x: -126, z: 48, r: 26 },
-        { n: "Armorican Moors", x: -136, z: -34, r: 34 },
-        { n: "Harbor Docks", x: 222, z: 24, r: 24 },
-        { n: "Arvernian Crater", x: 142, z: -124, r: 32 },
-        { n: "Iceland Polar Bears", x: -24, z: -172, r: 70 },
-        { n: "ZOO", x: 112, z: 74, r: 28 },
-        { n: "Deep Forest", x: -124, z: 126, r: 58 },
-        { n: "Secret Cove", x: 204, z: 112, r: 20 }
+        { n: "Abandoned Village", x: 146, z: 36, r: 26 },
+        { n: "Industrial Scrapyard", x: 64, z: 256, r: 28 },
+        { n: "Military Ruins", x: -196, z: 74, r: 28 },
+        { n: "Armorican Moors", x: -215, z: -52, r: 42 },
+        { n: "Harbor Docks", x: 394, z: 36, r: 26 },
+        { n: "Arvernian Crater", x: 218, z: -196, r: 38 },
+        { n: "Iceland Polar Bears", x: -36, z: -272, r: 105 },
+        { n: "ZOO", x: 152, z: 98, r: 32 },
+        { n: "Deep Forest", x: -195, z: 188, r: 86 },
+        { n: "Secret Cove", x: 334, z: 178, r: 24 },
+        { n: "Fishing Lagoon", x: 120, z: 332, r: 28 },
+        { n: "North Ridge", x: 164, z: -308, r: 26 }
       ];
-      this.roads = [[0, 1], [0, 2], [1, 2], [0, 3], [0, 5], [0, 8], [0, 7], [0, 9], [1, 10]];
+      this.roads = [[0, 1], [0, 2], [1, 2], [0, 3], [0, 5], [0, 8], [0, 7], [0, 9], [1, 10], [2, 11], [6, 12]];
       this.shrines = [
-        { id: "gatekeeper", name: "Gatekeeper of Antumnos", title: "Shrine I • Barrow Gate", x: Math.round(-78 + (this.rng() - 0.5) * 8), z: Math.round(-36 + (this.rng() - 0.5) * 6), r: 8.5, color: 0x4de096 },
-        { id: "bull", name: "Tarvos Trigaranus", title: "Shrine II • Moor Tor", x: Math.round(-136 + (this.rng() - 0.5) * 8), z: Math.round(-34 + (this.rng() - 0.5) * 8), r: 10, color: 0xf2aa4c },
-        { id: "sun", name: "Belenos Crater Sentinel", title: "Shrine III • Great Crater", x: Math.round(142 + (this.rng() - 0.5) * 6), z: Math.round(-124 + (this.rng() - 0.5) * 6), r: 13, color: 0xff5a36 }
+        { id: "gatekeeper", name: "Gatekeeper of Antumnos", title: "Shrine I • Barrow Gate", x: Math.round(-118 + (this.rng() - 0.5) * 8), z: Math.round(-54 + (this.rng() - 0.5) * 6), r: 8.5, color: 0x4de096 },
+        { id: "bull", name: "Tarvos Trigaranus", title: "Shrine II • Moor Tor", x: Math.round(-215 + (this.rng() - 0.5) * 8), z: Math.round(-52 + (this.rng() - 0.5) * 8), r: 10, color: 0xf2aa4c },
+        { id: "sun", name: "Belenos Crater Sentinel", title: "Shrine III • Great Crater", x: Math.round(218 + (this.rng() - 0.5) * 6), z: Math.round(-196 + (this.rng() - 0.5) * 6), r: 13, color: 0xff5a36 }
       ];
       this.colonyY = Math.max(2.6, this._rawHeight(0, 26));
       this.sanctuary.y = Math.max(2.6, this._rawHeight(this.sanctuary.x, this.sanctuary.z));
@@ -2787,14 +2890,14 @@ window.__initSamoniosModules = function () {
     }
 
     getBiomeWeights(x, z) {
-      const warp = (this.noise.fbm(x * 0.02, z * 0.02, 2) - 0.5) * 18;
-      if (Math.hypot(x, z - 26) < 46) return { grove: 1, forest: 0, moors: 0, volcanic: 0, iceland: 0 };
-      if (this.zooZone && Math.hypot(x - this.zooZone.x, z - this.zooZone.z) < 36) return { grove: 1, forest: 0, moors: 0, volcanic: 0, iceland: 0 };
-      const dGrove = Math.max(0, 1 - Math.hypot((x + warp * 0.35) * 0.85, z - 28) / 145);
-      const dForest = Math.max(0, 1 - Math.hypot(x + 124 + warp * 0.3, z - 126) / 68);
-      const dMoors = Math.max(0, 1 - Math.hypot(x + 136 + warp * 0.4, z + 34) / 108);
-      const dVolc = Math.max(0, 1 - Math.hypot(x - 142 + warp * 0.4, z + 124) / 98);
-      const dIce = Math.max(0, 1 - Math.hypot(x + 24 + warp * 0.35, z + 172) / 86);
+      const warp = (this.noise.fbm(x * 0.02, z * 0.02, 2) - 0.5) * 24;
+      if (Math.hypot(x, z - 26) < 48) return { grove: 1, forest: 0, moors: 0, volcanic: 0, iceland: 0 };
+      if (this.zooZone && Math.hypot(x - this.zooZone.x, z - this.zooZone.z) < 40) return { grove: 1, forest: 0, moors: 0, volcanic: 0, iceland: 0 };
+      const dGrove = Math.max(0.18, 1 - Math.hypot((x + warp * 0.35) * 0.85, z - 34) / 440);
+      const dForest = Math.max(0, 1 - Math.hypot(x + 195 + warp * 0.3, z - 188) / 102);
+      const dMoors = Math.max(0, 1 - Math.hypot(x + 215 + warp * 0.4, z + 52) / 168);
+      const dVolc = Math.max(0, 1 - Math.hypot(x - 218 + warp * 0.4, z + 196) / 154);
+      const dIce = Math.max(0, 1 - Math.hypot(x + 36 + warp * 0.35, z + 272) / 128);
       const sum = dGrove + dForest + dMoors + dVolc + dIce + 0.001;
       return { grove: dGrove / sum, forest: dForest / sum, moors: dMoors / sum, volcanic: dVolc / sum, iceland: dIce / sum };
     }
@@ -2822,8 +2925,8 @@ window.__initSamoniosModules = function () {
 
     _rawHeight(x, z) {
       const dist = Math.hypot(x * 0.94, z * 0.96);
-      const edgeNoise = (this.noise.fbm(x * 0.022, z * 0.022, 3) - 0.5) * 24;
-      const islandMask = Math.max(0, Math.min(1, (274 - (dist + edgeNoise)) / 32));
+      const edgeNoise = (this.noise.fbm(x * 0.018, z * 0.018, 3) - 0.5) * 30;
+      const islandMask = Math.max(0, Math.min(1, (425 - (dist + edgeNoise)) / 42));
       if (islandMask <= 0.001) return -4.4;
 
       const w = this.getBiomeWeights(x, z);
@@ -2838,11 +2941,13 @@ window.__initSamoniosModules = function () {
       let h = hGrove * w.grove + hForest * w.forest + hMoors * w.moors + hVolc * w.volcanic + hIce * w.iceland;
       h = -3.8 + (h + 3.8) * Math.pow(islandMask, 0.65);
 
-      // Harbor Boat Marina Cove carved SE so boats sit in accessible water right by the pier!
-      const dBay = Math.hypot(x - 160, z - 160);
-      if (dBay < 26) {
-        const bt = 1 - dBay / 26;
-        h = h * (1 - bt * bt) + (-1.8) * (bt * bt);
+      // Harbor Boat Marina Cove SE, East Harbor Bay, & South Fishing Lagoon carved cleanly to open sea!
+      for (const [bx, bz, br, dep] of [[298, 298, 42, -2.0], [426, 36, 38, -1.9], [120, 368, 30, -1.7]]) {
+        const dBay = Math.hypot(x - bx, z - bz);
+        if (dBay < br) {
+          const bt = 1 - dBay / br;
+          h = h * (1 - bt * bt) + dep * (bt * bt);
+        }
       }
 
       const sSun = this.shrines[2];
@@ -3058,6 +3163,7 @@ window.__initSamoniosModules = function () {
     { id: "bandage", price: 12, qty: 1 }, { id: "medkit", price: 45, qty: 1 }, { id: "antidote", price: 25, qty: 1 },
     { id: "bullet", price: 20, qty: 10 }, { id: "shell", price: 24, qty: 6 }, { id: "fuel", price: 25, qty: 1 },
     { id: "sd_wheat", price: 8, qty: 3 }, { id: "sd_carrot", price: 8, qty: 3 }, { id: "sd_potato", price: 10, qty: 3 }, { id: "sd_corn", price: 12, qty: 3 },
+    { id: "rod", price: 24, qty: 1, label: "🎣 Fishing Rod" },
     { id: "revolver", price: 180, qty: 1 }, { id: "smg", price: 280, qty: 1 }, { id: "sniper", price: 420, qty: 1 },
     { id: "car", price: 320, qty: 1, veh: "car", label: "🚗 Offroad Buggy" },
     { id: "bike", price: 220, qty: 1, veh: "bike", label: "🏍 Scrambler Bike" },
@@ -3900,7 +4006,12 @@ window.__initSamoniosModules = function () {
     autoTool: true,
     snapEnabled: true,
     isPlaying: false,
-    modalOpen: false
+    modalOpen: false,
+    phoneMsgTarget: "All",
+    phoneMissionTarget: "Sharma Ji",
+    phoneUnread: 0,
+    phoneCallLog: [],
+    phoneDailyClaimDay: -1
   };
 
   let game = null;
@@ -3929,7 +4040,7 @@ window.__initSamoniosModules = function () {
         hp: 100, maxHp: 100, stamina: 100, maxStamina: 100,
         hunger: 100, maxHunger: 100, thirst: 100, temp: 82,
         armor: null, equipped: "hand",
-        hotbar: ["hand", null, null, null, null, "berries", "cooked_meat", null, null],
+        hotbar: ["hand", "rod", null, null, null, "berries", "cooked_meat", null, null],
         hotbarIdx: 0, onGround: true,
         dodgeTimer: 0, dodgeCooldown: 0, dodgeDir: { x: 0, z: 1 },
         attackTimer: 0, attackCooldown: 0, comboStep: 0,
@@ -3943,7 +4054,7 @@ window.__initSamoniosModules = function () {
         fuel: 1, canteen: 1, bandage: 2, medkit: 0, antidote: 0, energy: 0,
         raw_meat: 0, cooked_meat: 0, fish: 0, cfish: 0, berries: 3, salve: 0,
         stew: 0, bread: 0, sun_wheel: 0, sd_wheat: 4, sd_carrot: 3, sd_potato: 2,
-        wcan: 1, hoe: 1, hand: 1
+        wcan: 1, hoe: 1, rod: 1, hand: 1
       };
       this.magState = {};
       this.reloadTask = null;
@@ -3999,7 +4110,7 @@ window.__initSamoniosModules = function () {
       this.projectiles = []; this.tracers = []; this.particles = [];
       this.fireZones = []; this.booms = []; this.floatingTexts = [];
       this.lightSources = []; this.grassDecor = []; this.worldColliders = []; this.landmarkGroups = [];
-      this.saveTimer = 0; this.cullTimer = 0; this.minimapTimer = 0; this.dropTimer = 95; this.fishState = 0; this.fishTimer = 0;
+      this.saveTimer = 0; this.cullTimer = 0; this.minimapTimer = 0; this.dropTimer = 95; this.fishState = 0; this.fishTimer = 0; this.fishMaxTimer = 3.0; this.fishPoint = null; this.fishBobber = null; this.fishLine = null;
       this.running = true;
       this.isPreview = !!opts.isPreview;
       this.savedVehIdx = -1;
@@ -4386,10 +4497,10 @@ window.__initSamoniosModules = function () {
       const wc = document.createElement("canvas"); wc.width = wc.height = 64;
       const wq = wc.getContext("2d"); wq.fillStyle = "#fff"; wq.fillRect(0, 0, 64, 64);
       for (let i = 0; i < 28; i++) { wq.fillStyle = "rgba(120,170,210,0.5)"; wq.fillRect(Math.random() * 56, Math.random() * 60, 8 + Math.random() * 10, 2); }
-      this.waterTex = new T.CanvasTexture(wc); this.waterTex.wrapS = this.waterTex.wrapT = T.RepeatWrapping; this.waterTex.repeat.set(70, 70);
+      this.waterTex = new T.CanvasTexture(wc); this.waterTex.wrapS = this.waterTex.wrapT = T.RepeatWrapping; this.waterTex.repeat.set(105, 105);
 
-      // Expanded 104x104 Vertex-Colored Island Terrain (580x580 Bigger Open World!)
-      const seg = 104, size = 580;
+      // Expanded 136x136 Vertex-Colored Island Terrain (880x880 Giant Open World!)
+      const seg = 136, size = 880;
       const geo = new T.PlaneGeometry(size, size, seg, seg); geo.rotateX(-Math.PI / 2);
       const pos = geo.attributes.position, cols = new Float32Array(pos.count * 3);
       for (let i = 0; i < pos.count; i++) {
@@ -4403,7 +4514,7 @@ window.__initSamoniosModules = function () {
       this.terrainMesh.receiveShadow = true;
       this.scene.add(this.terrainMesh);
 
-      const wGeo = new T.PlaneGeometry(1100, 1100, 1, 1); wGeo.rotateX(-Math.PI / 2);
+      const wGeo = new T.PlaneGeometry(1800, 1800, 1, 1); wGeo.rotateX(-Math.PI / 2);
       const wMat = T.__isMiniFallback
         ? new T.MeshLambertMaterial({ color: 0x266c85, transparent: true, opacity: 0.85 })
         : new T.MeshPhongMaterial({ color: 0x2b627d, map: this.waterTex, transparent: true, opacity: 0.86, shininess: 95 });
@@ -4730,31 +4841,31 @@ window.__initSamoniosModules = function () {
       // 6. Accurate Wall Colliders for Ground Floor, Floor 2, Rooftop Railings, and Garage!
       // Ground floor [-0.5..+4.25] & Second floor [+4.35..+8.2]
       for (const [y0, y1] of [[-0.5, 4.25], [4.35, 8.2]]) {
-        addWallCol(0, -7.8, 10.9, 0.25, y0, y1);
-        addWallCol(-10.8, 0, 0.25, 8.0, y0, y1);
-        addWallCol(10.8, 0, 0.25, 8.0, y0, y1);
-        addWallCol(-6.4, 7.8, 4.4, 0.25, y0, y1);
-        addWallCol(6.4, 7.8, 4.4, 0.25, y0, y1);
+        addWallCol(0, -7.8, 11.15, 0.28, y0, y1);
+        addWallCol(-10.8, 0, 0.28, 8.15, y0, y1);
+        addWallCol(10.8, 0, 0.28, 8.15, y0, y1);
+        addWallCol(-6.4, 7.8, 4.55, 0.28, y0, y1);
+        addWallCol(6.4, 7.8, 4.55, 0.28, y0, y1);
       }
       // Balcony glass railings [+4.35..+5.5]
-      addWallCol(0, 10.34, 7.65, 0.14, 4.35, 5.5);
-      addWallCol(-7.55, 9.1, 0.14, 1.35, 4.35, 5.5);
-      addWallCol(7.55, 9.1, 0.14, 1.35, 4.35, 5.5);
+      addWallCol(0, 10.34, 7.75, 0.18, 4.35, 5.5);
+      addWallCol(-7.55, 9.1, 0.18, 1.45, 4.35, 5.5);
+      addWallCol(7.55, 9.1, 0.18, 1.45, 4.35, 5.5);
       // Rooftop sky terrace railings & back roof slope boundary [+8.25..+10.5]
-      addWallCol(0, 7.75, 10.9, 0.16, 8.25, 10.5);
-      addWallCol(-10.75, 3.8, 0.16, 4.0, 8.25, 10.5);
-      addWallCol(10.75, 3.8, 0.16, 4.0, 8.25, 10.5);
-      addWallCol(-2.4, -0.3, 8.5, 0.25, 8.25, 11.5);
-      addWallCol(10.0, -0.3, 0.9, 0.25, 8.25, 11.5);
+      addWallCol(0, 7.75, 11.1, 0.2, 8.25, 10.5);
+      addWallCol(-10.75, 3.8, 0.2, 4.15, 8.25, 10.5);
+      addWallCol(10.75, 3.8, 0.2, 4.15, 8.25, 10.5);
+      addWallCol(-2.4, -0.3, 8.65, 0.28, 8.25, 11.5);
+      addWallCol(10.0, -0.3, 1.05, 0.28, 8.25, 11.5);
       // Portico pillars & planter boxes
-      addWallCol(-2.9, 10.0, 0.24, 0.24, -0.5, 4.2);
-      addWallCol(2.9, 10.0, 0.24, 0.24, -0.5, 4.2);
+      addWallCol(-2.9, 10.0, 0.28, 0.28, -0.5, 4.2);
+      addWallCol(2.9, 10.0, 0.28, 0.28, -0.5, 4.2);
       // Garage walls (wide 11m front bay open)
-      addWallCol(gx, gz - 9.8, 10.1, 0.26, -0.5, 5.4);
-      addWallCol(gx - 9.8, gz, 0.26, 10.1, -0.5, 5.4);
-      addWallCol(gx + 9.8, gz, 0.26, 10.1, -0.5, 5.4);
-      addWallCol(gx - 7.75, gz + 9.8, 2.3, 0.26, -0.5, 5.4);
-      addWallCol(gx + 7.75, gz + 9.8, 2.3, 0.26, -0.5, 5.4);
+      addWallCol(gx, gz - 9.8, 10.25, 0.3, -0.5, 5.4);
+      addWallCol(gx - 9.8, gz, 0.3, 10.25, -0.5, 5.4);
+      addWallCol(gx + 9.8, gz, 0.3, 10.25, -0.5, 5.4);
+      addWallCol(gx - 7.75, gz + 9.8, 2.45, 0.3, -0.5, 5.4);
+      addWallCol(gx + 7.75, gz + 9.8, 2.45, 0.3, -0.5, 5.4);
     }
 
     _buildColonyAndNeighbors() {
@@ -4893,12 +5004,12 @@ window.__initSamoniosModules = function () {
           this.worldColliders.push(col);
           return col;
         };
-        addHouseBox(0, -1.79, 2.15, 0.16);   // Back wall
-        addHouseBox(-1.99, -0.2, 0.16, 1.72); // Left wall
-        addHouseBox(1.99, -0.2, 0.16, 1.72);  // Right wall
-        addHouseBox(-1.325, 1.39, 0.8, 0.16); // Front-left wall
-        addHouseBox(1.325, 1.39, 0.8, 0.16);  // Front-right wall
-        const doorCol = addHouseBox(0, 1.42, 0.52, 0.16, hy + 2.4);
+        addHouseBox(0, -1.79, 2.24, 0.24);   // Back wall
+        addHouseBox(-1.99, -0.2, 0.24, 1.84); // Left wall
+        addHouseBox(1.99, -0.2, 0.24, 1.84);  // Right wall
+        addHouseBox(-1.325, 1.39, 0.86, 0.24); // Front-left wall
+        addHouseBox(1.325, 1.39, 0.86, 0.24);  // Front-right wall
+        const doorCol = addHouseBox(0, 1.42, 0.54, 0.22, hy + 2.4);
         const doorWx = h.x + 1.42 * sinR;
         const doorWz = h.z + 1.42 * cosR;
         this.colonyHouseDoors.push({ label: h.label, x: doorWx, z: doorWz, y: hy, pivot: doorPivot, collider: doorCol, open: false, yMaxClosed: hy + 2.4 });
@@ -5160,9 +5271,19 @@ window.__initSamoniosModules = function () {
     }
 
     _buildBoatPiers() {
+      const snapPier = (sx, sz, bx, bz, yaw, label) => {
+        const dx = bx - sx, dz = bz - sz, len = Math.hypot(dx, dz) || 1;
+        let px = sx, pz = sz;
+        for (let d = 0; d <= len; d += 1.5) {
+          const tx = sx + (dx / len) * d, tz = sz + (dz / len) * d;
+          if (this.world.getHeight(tx, tz) <= 0.65) { px = tx - (dx / len) * 2.0; pz = tz - (dz / len) * 2.0; break; }
+        }
+        return { x: px, z: pz, yaw, label };
+      };
       const piers = [];
-      if (this.world.boathousePier) piers.push({ x: this.world.boathousePier.x, z: this.world.boathousePier.z, yaw: 0.78, label: "HARBOR BOATS" });
-      piers.push({ x: 222, z: 24, yaw: Math.PI / 2, label: "EAST HARBOR" });
+      if (this.world.boathousePier) piers.push(snapPier(260, 260, 298, 298, 0.78, "HARBOR BOATS"));
+      piers.push(snapPier(390, 36, 426, 36, Math.PI / 2, "EAST HARBOR"));
+      if (this.world.fishingLagoon) piers.push(snapPier(120, 330, 120, 368, 0, "FISHING LAGOON"));
       const wd = M.getMat("pier_wd", 0x7c532d), dk = M.getMat("pier_dk", 0x4b311b), lp = M.getMat("pier_lp", 0xffe48c, { emissive: 0xffaa28 });
       piers.forEach(pr => {
         const pg = new T.Group(); pg.position.set(pr.x, 0.55, pr.z); pg.rotation.y = pr.yaw;
@@ -5337,9 +5458,9 @@ window.__initSamoniosModules = function () {
         else addNode("berry", fx, fz, M.createBerryBushMesh(), { berries: 3 }, 12, 0.6);
       }
 
-      // Expanded Island Trees (220), Separate Deep Forest Canopy (+78 dense trees!), Ores (140), Berry Bushes (42)
-      for (let i = 0; i < 220; i++) {
-        const x = (rng() - 0.5) * 510, z = (rng() - 0.5) * 510;
+      // Expanded Island Trees (340), Separate Deep Forest Canopy (+110 dense trees!), Ores (210), Berry Bushes (68)
+      for (let i = 0; i < 340; i++) {
+        const x = (rng() - 0.5) * 790, z = (rng() - 0.5) * 790;
         if (nearLandmark(x, z) || this.world.roadDist(x, z) < 3.6) continue;
         const y = this.world.getHeight(x, z); if (y < 1.1) continue;
         const b = this.world.getBiomeName(x, z);
@@ -5350,7 +5471,7 @@ window.__initSamoniosModules = function () {
       }
       if (this.world.forestZone) {
         const fz = this.world.forestZone;
-        for (let i = 0; i < 78; i++) {
+        for (let i = 0; i < 110; i++) {
           const a = rng() * 6.28, d = 10 + rng() * (fz.r - 12);
           const x = fz.x + Math.cos(a) * d, z = fz.z + Math.sin(a) * d;
           if (nearLandmark(x, z) || this.world.roadDist(x, z) < 3.8) continue;
@@ -5359,8 +5480,8 @@ window.__initSamoniosModules = function () {
           addNode("tree", x, z, M.createTreeMesh("forest", sc), { wood: 4 }, 42, 0.78 * sc);
         }
       }
-      for (let i = 0; i < 140; i++) {
-        const x = (rng() - 0.5) * 515, z = (rng() - 0.5) * 515;
+      for (let i = 0; i < 210; i++) {
+        const x = (rng() - 0.5) * 795, z = (rng() - 0.5) * 795;
         if (nearLandmark(x, z)) continue;
         const y = this.world.getHeight(x, z); if (y < 1.0) continue;
         const b = this.world.getBiomeName(x, z);
@@ -5374,8 +5495,8 @@ window.__initSamoniosModules = function () {
         } else if (rng() < 0.16 && b !== "iceland") { kind = "copper"; ym = { copper_ore: 2, stone: 1 }; hp = 42; }
         addNode(kind, x, z, M.createRockMesh(kind), ym, hp, 0.95);
       }
-      for (let i = 0; i < 42; i++) {
-        const x = (rng() - 0.5) * 340, z = (rng() - 0.3) * 300;
+      for (let i = 0; i < 68; i++) {
+        const x = (rng() - 0.5) * 540, z = (rng() - 0.3) * 500;
         if (this.world.getBiomeName(x, z) !== "iceland" && !nearLandmark(x, z)) addNode("berry", x, z, M.createBerryBushMesh(), { berries: 3 }, 12, 0.6);
       }
       if (this.savedDepletedNodes) {
@@ -5391,8 +5512,8 @@ window.__initSamoniosModules = function () {
       const flCols = [0xf2d14b, 0xf27d98, 0xe8f0ff, 0x3b8a42];
       const decConeGeo = M.getGeo("dec_cone", () => new T.ConeGeometry(0.16, 0.65, 4));
       const decSphGeo = M.getGeo("dec_sph", () => new T.SphereGeometry(0.17, 5, 4));
-      for (let i = 0; i < 110; i++) {
-        const x = (rng() - 0.5) * 360, z = (rng() - 0.25) * 320, y = this.world.getHeight(x, z);
+      for (let i = 0; i < 170; i++) {
+        const x = (rng() - 0.5) * 560, z = (rng() - 0.25) * 510, y = this.world.getHeight(x, z);
         const bn = this.world.getBiomeName(x, z);
         if (y < 1.0 || (bn !== "grove" && bn !== "forest") || nearLandmark(x, z)) continue;
         const isGrass = i % 2 === 0;
@@ -5419,12 +5540,12 @@ window.__initSamoniosModules = function () {
         spawnVeh("tractor", this.world.farmZone.x - this.world.farmZone.hx - 4.0, this.world.farmZone.z + 5.2);
         spawnVeh("car", this.world.pois[1].x + 6, this.world.pois[1].z);
         spawnVeh("bike", this.world.pois[3].x + 8, this.world.pois[3].z);
-        // Spawn Boats right at South-East Marina Pier, Harbor Docks, and West Coast Bay!
+        // Spawn Boats right at South-East Marina Pier, Harbor Docks, Fishing Lagoon, & West Coast Bay!
         if (this.world.boathousePier) {
-          spawnVeh("boat", this.world.boathousePier.x + 4.5, this.world.boathousePier.z + 4.5, -0.75);
-          spawnVeh("boat", this.world.boathousePier.x + 9.5, this.world.boathousePier.z + 8.0, -0.75);
+          spawnVeh("boat", this.world.boathousePier.x + 8.5, this.world.boathousePier.z + 8.5, -0.75);
+          spawnVeh("boat", this.world.boathousePier.x + 14.5, this.world.boathousePier.z + 12.0, -0.75);
         }
-        const shoreAnchors = [[this.world.pois[5].x, this.world.pois[5].z], [-225, 38], [20, 232]];
+        const shoreAnchors = [[this.world.pois[5].x, this.world.pois[5].z], [-375, 55], [30, 385], [120, 344]];
         shoreAnchors.forEach(([ax, az]) => {
           for (let r = 8; r < 85; r += 4) {
             let placed = false;
@@ -5502,15 +5623,15 @@ window.__initSamoniosModules = function () {
         panther: "🐆 Black Panther", dire_wolf: "🐺 Dire Wolf"
       };
       const wlTypes = ["boar", "stag", "snake", "stag", "rabbit", "fox", "bear", "bison", "monkey", "crocodile"];
-      for (let i = 0; i < 36; i++) {
+      for (let i = 0; i < 52; i++) {
         const kind = wlTypes[i % wlTypes.length];
         let x = 0, z = 0, ok = false;
         for (let t = 0; t < 12; t++) {
           if ((kind === "snake" || kind === "monkey" || kind === "fox") && this.world.forestZone && t < 6) {
-            const a = rng() * 6.28, d = 10 + rng() * 44;
+            const a = rng() * 6.28, d = 12 + rng() * 64;
             x = this.world.forestZone.x + Math.cos(a) * d; z = this.world.forestZone.z + Math.sin(a) * d;
           } else {
-            x = (rng() - 0.5) * 440; z = (rng() - 0.25) * 420;
+            x = (rng() - 0.5) * 680; z = (rng() - 0.25) * 640;
           }
           const b = this.world.getBiomeName(x, z);
           if (this.world.getHeight(x, z) >= 1.2 && b !== "iceland" && !nearLandmark(x, z) && !this._isNearBase(x, z, 8)) { ok = true; break; }
@@ -5525,11 +5646,11 @@ window.__initSamoniosModules = function () {
       if (this.world.forestZone) {
         const fz = this.world.forestZone;
         const dangerKinds = ["panther", "dire_wolf", "snake", "bear", "panther", "boar", "dire_wolf", "crocodile"];
-        for (let i = 0; i < 14; i++) {
+        for (let i = 0; i < 16; i++) {
           const kind = dangerKinds[i % dangerKinds.length];
           let x = fz.x, z = fz.z, ok = false;
           for (let t = 0; t < 10; t++) {
-            const a = (i / 14) * 6.28 + rng() * 0.7, d = 10 + rng() * (fz.r * 0.78);
+            const a = (i / 16) * 6.28 + rng() * 0.7, d = 12 + rng() * (fz.r * 0.78);
             x = fz.x + Math.cos(a) * d; z = fz.z + Math.sin(a) * d;
             if (this.world.getHeight(x, z) >= 1.1 && Math.hypot(x - fz.x, z - fz.z) > 8) { ok = true; break; }
           }
@@ -5542,8 +5663,8 @@ window.__initSamoniosModules = function () {
       }
       if (this.world.iceZone) {
         const iz = this.world.iceZone;
-        for (let i = 0; i < 9; i++) {
-          const a = (i / 9) * 6.28 + rng() * 0.5, d = 14 + rng() * (iz.r * 0.6);
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * 6.28 + rng() * 0.5, d = 16 + rng() * (iz.r * 0.62);
           const x = iz.x + Math.cos(a) * d, z = iz.z + Math.sin(a) * d;
           if (this.world.getHeight(x, z) < 0.8 || nearLandmark(x, z)) continue;
           const mesh = M.createActorMesh("polar_bear");
@@ -5578,10 +5699,10 @@ window.__initSamoniosModules = function () {
       const birdKinds = [
         ["eagle", "🦅 Eagle"], ["parrot", "🦜 Parrot"], ["seagull", "🕊 Seagull"], ["hawk", "🦅 Hawk"]
       ];
-      for (let i = 0; i < 20; i++) {
+      for (let i = 0; i < 26; i++) {
         const [bk, bl] = birdKinds[i % birdKinds.length];
-        const cx = i < 4 ? (rng() - 0.5) * 45 : (rng() - 0.5) * 400;
-        const cz = i < 4 ? 26 + (rng() - 0.5) * 45 : (rng() - 0.5) * 400;
+        const cx = i < 4 ? (rng() - 0.5) * 45 : (rng() - 0.5) * 620;
+        const cz = i < 4 ? 26 + (rng() - 0.5) * 45 : (rng() - 0.5) * 620;
         const r = 18 + rng() * 38, ang = rng() * 6.28, baseH = 12 + rng() * 14;
         const bm = M.createActorMesh(bk);
         bm.position.set(cx + Math.cos(ang) * r, baseH, cz + Math.sin(ang) * r);
@@ -6165,12 +6286,9 @@ window.__initSamoniosModules = function () {
         if (fp) { fp.wet = 95; M.sfx.pickup(); toast("💧 Watered Plot!"); this.player.attackCooldown = 0.35; return; }
       }
       if (eq.kind === "rod") {
-        if (this.fishState === 2) {
-          this.fishState = 0; this.inv.fish = (this.inv.fish || 0) + 1; this.flags.fish = (this.flags.fish || 0) + 1;
-          M.sfx.pickup(); toast("🐟 Caught a Raw Fish!"); this.gainXP(12); this.refreshUI(); return;
-        }
-        const nearSea = [3, 5, 7].some(d => this.world.getHeight(this.player.x + Math.sin(this.player.yaw) * d, this.player.z + Math.cos(this.player.yaw) * d) < 0.1);
-        if (nearSea && this.fishState === 0) { this.fishState = 1; this.fishTimer = 2 + Math.random() * 3; M.sfx.swing(); toast("🎣 Line cast... wait for bite!"); return; }
+        if (this.fishState === 2) { this._reelFishingCatch(); return; }
+        if (this.fishState === 1) { this._cancelFishing("🎣 Pulled line back"); return; }
+        this._startFishingCast(); return;
       }
 
       // 2) Grenade / Molotov
@@ -6197,17 +6315,23 @@ window.__initSamoniosModules = function () {
         const dirX = -Math.sin(this.camYaw), dirZ = -Math.cos(this.camYaw);
         this.player.yaw = Math.atan2(dirX, dirZ);
 
-        // Auto-aim nearest target in front cone or along aim ray
+        // Auto-aim nearest unblocked target in front cone or along aim ray
+        const muzY = this.player.y + 1.45;
         let bestT = null, bestD = eq.range;
         const targets = [...this.enemies.filter(e => e.hp > 0), ...(this.activeBoss && this.activeBoss.hp > 0 ? [this.activeBoss] : []), ...this.animals.filter(a => a.hp > 0), ...(this.ghosts ? this.ghosts.filter(g => g.respawn <= 0 && g.mesh && g.mesh.visible) : [])];
         for (const t of targets) {
           const dx = t.x - this.player.x, dz = t.z - this.player.z, d = Math.hypot(dx, dz);
-          if (d < bestD && (dx * dirX + dz * dirZ) / (d || 1) > 0.72) { bestD = d; bestT = t; }
+          if (d < bestD && (dx * dirX + dz * dirZ) / (d || 1) > 0.72 && this._hasLineOfSight(this.player.x, muzY, this.player.z, t.x, t.y + 1.25, t.z, 0.1)) { bestD = d; bestT = t; }
         }
-        const tx = bestT ? bestT.x : this.player.x + dirX * eq.range * 0.8;
-        const tz = bestT ? bestT.z : this.player.z + dirZ * eq.range * 0.8;
-        const ty = bestT ? bestT.y + 1.4 : this.player.y + 1.3;
-        this._spawnTracer(this.player.x + dirX * 0.8, this.player.y + 1.45, this.player.z + dirZ * 0.8, tx, ty, tz, 0xffe494);
+        let tx = bestT ? bestT.x : this.player.x + dirX * eq.range * 0.8;
+        let tz = bestT ? bestT.z : this.player.z + dirZ * eq.range * 0.8;
+        let ty = bestT ? bestT.y + 1.4 : this.player.y + 1.3;
+        if (!bestT) {
+          const wallHit = this._raycastObstacle(this.player.x, muzY, this.player.z, tx, ty, tz, 0.08, 1.0, 0.22);
+          if (wallHit) { tx = wallHit.x; ty = wallHit.y; tz = wallHit.z; this._spawnBurst(tx, ty, tz, 0xd8c8a8, 4); }
+        }
+        const mOff = Math.min(0.8, Math.hypot(tx - this.player.x, tz - this.player.z) * 0.5);
+        this._spawnTracer(this.player.x + dirX * mOff, muzY, this.player.z + dirZ * mOff, tx, ty, tz, 0xffe494);
         if (bestT) {
           const pels = eq.pel || 1;
           const hs = Math.random() < 0.16 + this.skills.mark * 0.04;
@@ -6620,7 +6744,7 @@ window.__initSamoniosModules = function () {
           const pool = [
             { item: "wood", label: "5 Wood", qty: 5, reward: 120 },
             { item: "stone", label: "5 Stone", qty: 5, reward: 140 },
-            { item: "berry", label: "3 Berries", qty: 3, reward: 100 },
+            { item: "berries", label: "3 Berries", qty: 3, reward: 100 },
             { item: "raw_meat", label: "2 Raw Meat", qty: 2, reward: 160 }
           ];
           npc.simpleMission = pool[Math.floor(Math.random() * pool.length)];
@@ -6736,15 +6860,141 @@ window.__initSamoniosModules = function () {
         if (b.type === "water") return { kind: "water", label: "Water Barrel", btn1: "Drink Clean Water", fn1: () => { p.thirst = 100; this.canteenCharges = 3; this.canteenDirty = false; M.sfx.pickup(); toast("💧 Thirst quenched & Canteen refilled!"); } };
         if (b.type === "turret") return { kind: "turret", label: `Auto Turret (${b.ammo || 0}/30)`, btn1: "Load 10 Bullets", fn1: () => { if ((this.inv.bullet || 0) > 0 || this.mode === "freebuild") { const t = this.mode === "freebuild" ? 10 : Math.min(10, this.inv.bullet); if (this.mode !== "freebuild") this.inv.bullet -= t; b.ammo = Math.min(30, (b.ammo || 0) + t); M.sfx.reload(1); toast(`Loaded Turret (${b.ammo}/30)`); } else toast("Need Bullets!"); } };
       }
+      if (this.fishState === 2) {
+        return { kind: "fish_reel", label: "🐟 FISH BITING!", btn1: "🎣 Reel In Catch!", fn1: () => this._reelFishingCatch() };
+      }
+      if ((this.inv.rod > 0 || this.mode === "freebuild") && this._findOceanSpot()) {
+        return { kind: "fish_cast", label: this.fishState === 1 ? "🎣 Fishing Line Out..." : "🌊 Fishing Waters", btn1: this.fishState === 1 ? "✋ Pull Line" : "🎣 Cast Fishing Rod", fn1: () => this.fishState === 1 ? this._cancelFishing("🎣 Line pulled back") : this._startFishingCast() };
+      }
       return null;
     }
 
+    _findOceanSpot() {
+      const p = this.player; if (!p) return null;
+      const fwdX = -Math.sin(this.camYaw || 0), fwdZ = -Math.cos(this.camYaw || 0);
+      for (const d of [3.5, 5.2, 7.0, 8.8]) {
+        const tx = p.x + fwdX * d, tz = p.z + fwdZ * d;
+        if (this.world.getHeight(tx, tz) < 0.22) return { x: tx, y: 0.05, z: tz };
+      }
+      for (const r of [4.2, 6.4, 8.5]) {
+        for (let a = 0; a < 6.28; a += 0.785) {
+          const tx = p.x + Math.sin(a) * r, tz = p.z + Math.cos(a) * r;
+          if (this.world.getHeight(tx, tz) < 0.22) return { x: tx, y: 0.05, z: tz };
+        }
+      }
+      return null;
+    }
+
+    _ensureFishingVisuals() {
+      if (!this.fishBobber) {
+        const g = new T.Group();
+        const bot = new T.Mesh(new T.SphereGeometry(0.14, 8, 6), M.getMat("fb_w", 0xf8fafc));
+        bot.position.y = -0.02; g.add(bot);
+        const top = new T.Mesh(new T.SphereGeometry(0.135, 8, 6), M.getMat("fb_r", 0xef4444, { emissive: 0x550000 }));
+        top.position.y = 0.08; g.add(top);
+        const tip = new T.Mesh(new T.CylinderGeometry(0.02, 0.02, 0.28, 5), M.getMat("fb_t", 0xfacc15));
+        tip.position.y = 0.22; g.add(tip);
+        const rip = new T.Mesh(new T.RingGeometry(0.24, 0.44, 16), M.getMat("fb_rip", 0x7dd3fc, { transparent: true, opacity: 0.65, side: 2 }));
+        rip.rotation.x = -Math.PI / 2; rip.position.y = 0.02; g.add(rip);
+        g.userData.ripple = rip;
+        this.scene.add(g);
+        this.fishBobber = g;
+      }
+      if (!this.fishLine) {
+        const lm = new T.Mesh(new T.BoxGeometry(0.022, 0.022, 1), M.getMat("fb_ln", 0xe2e8f0, { transparent: true, opacity: 0.78 }));
+        this.scene.add(lm);
+        this.fishLine = lm;
+      }
+    }
+
+    _syncFishHud() {
+      const el = document.getElementById("fish-hud");
+      if (!el) return;
+      if (!this.fishState) { el.style.display = "none"; el.classList.remove("bite"); return; }
+      el.style.display = "flex";
+      const txt = document.getElementById("fish-hud-txt"), bar = document.getElementById("fish-hud-bar"), btn = document.getElementById("fish-hud-btn");
+      if (this.fishState === 2) {
+        el.classList.add("bite");
+        if (txt) txt.textContent = "🐟 BITE! REEL NOW!";
+        if (btn) btn.textContent = "🎣 Reel";
+        if (bar) bar.style.width = `${Math.max(0, Math.min(100, (this.fishTimer / 2.8) * 100))}%`;
+      } else {
+        el.classList.remove("bite");
+        if (txt) txt.textContent = "🎣 Waiting for bite...";
+        if (btn) btn.textContent = "Pull";
+        const pct = 100 - Math.max(0, Math.min(100, (this.fishTimer / (this.fishMaxTimer || 3)) * 100));
+        if (bar) bar.style.width = `${Math.max(12, pct)}%`;
+      }
+    }
+
+    _cancelFishing(msg = "") {
+      this.fishState = 0; this.fishPoint = null;
+      if (this.fishBobber) this.fishBobber.visible = false;
+      if (this.fishLine) this.fishLine.visible = false;
+      this._syncFishHud();
+      if (msg) toast(msg);
+      this.refreshUI();
+    }
+
+    _startFishingCast() {
+      if (this.mode !== "freebuild" && (this.inv.rod || 0) <= 0) {
+        toast("🎣 Craft or buy a Fishing Rod first!"); return;
+      }
+      const spot = this._findOceanSpot();
+      if (!spot) { toast("🌊 Stand near Ocean, Pier, or Fishing Lagoon water!"); return; }
+      if (this.inv.rod > 0 && this.player.equipped !== "rod") {
+        const slot = this.player.hotbar.indexOf("rod");
+        if (slot >= 0) this.selectHotbar(slot); else this.player.equipped = "rod";
+      }
+      this.fishPoint = spot;
+      this.fishState = 1;
+      this.fishMaxTimer = 1.6 + Math.random() * 2.1;
+      this.fishTimer = this.fishMaxTimer;
+      this._ensureFishingVisuals();
+      this.fishBobber.visible = true;
+      this.fishBobber.position.set(spot.x, 0.05, spot.z);
+      if (this.fishLine) this.fishLine.visible = true;
+      this._spawnBurst(spot.x, 0.12, spot.z, 0x93c5fd, 7);
+      M.sfx.swing();
+      this._syncFishHud();
+      toast("🎣 Line cast! Wait for splash bite...");
+      this.refreshUI();
+    }
+
+    _reelFishingCatch() {
+      const sp = this.fishPoint || this.player;
+      const r = Math.random();
+      let fishQty = 1, bonusCoins = 10, xpGain = 15, label = "🐟 Raw Fish (+1)";
+      if (r < 0.10) {
+        fishQty = 1; bonusCoins = 55; xpGain = 35;
+        this.inv.metal = (this.inv.metal || 0) + 2;
+        this.inv.iron_ore = (this.inv.iron_ore || 0) + 1;
+        label = "📦 Sunken Sea Chest! (+1 Fish, +2 Metal, +55🪙)";
+      } else if (r < 0.25) {
+        fishQty = 2; bonusCoins = 38; xpGain = 30;
+        label = "🐡 Golden Coral Snapper! (+2 Fish, +38🪙)";
+      } else if (r < 0.45) {
+        fishQty = 2; bonusCoins = 22; xpGain = 24;
+        label = "🐟 Twin Sea Bass! (+2 Fish, +22🪙)";
+      }
+      this.inv.fish = (this.inv.fish || 0) + fishQty;
+      this.flags.fish = (this.flags.fish || 0) + fishQty;
+      this.cash = (this.cash || 0) + bonusCoins;
+      this.flags.earnedCoins = (this.flags.earnedCoins || 0) + bonusCoins;
+      this._spawnBurst(sp.x, 0.25, sp.z, 0x7dd3fc, 12);
+      this._spawnFloatText(sp.x, 1.5, sp.z, `+${fishQty} 🐟 +${bonusCoins}🪙`, "#7dd3fc");
+      M.sfx.pickup();
+      this.gainXP(xpGain);
+      this._cancelFishing(label);
+      this.saveNow(true);
+    }
+
     spawnBoatAtNearestShore() {
-      let bestX = this.world.boathousePier ? this.world.boathousePier.x + 8 : 154;
-      let bestZ = this.world.boathousePier ? this.world.boathousePier.z + 8 : 150;
+      let bestX = this.world.boathousePier ? this.world.boathousePier.x + 8 : 272;
+      let bestZ = this.world.boathousePier ? this.world.boathousePier.z + 8 : 272;
       let bestD = 99999;
       for (let a = 0; a < 6.28; a += 0.2) {
-        for (let r = 8; r < 290; r += 6) {
+        for (let r = 8; r < 445; r += 6) {
           const tx = this.player.x + Math.cos(a) * r, tz = this.player.z + Math.sin(a) * r;
           const h = this.world.getHeight(tx, tz);
           if (h < -0.5 && h > -3.8) {
@@ -6766,12 +7016,27 @@ window.__initSamoniosModules = function () {
         let found = false;
         for (let r = 2; r <= 14 && !found; r++) for (let a = 0; a < 6.28; a += 0.5) {
           const x = v.x + Math.cos(a) * r, z = v.z + Math.sin(a) * r;
-          if (this.world.getHeight(x, z) > 0.5) { this.player.x = x; this.player.z = z; found = true; break; }
+          if (this.world.getHeight(x, z) > 0.5 && !this._pointHitsObstacle(x, this.world.getHeight(x, z) + 1.0, z, 0.24)) {
+            [this.player.x, this.player.z] = this._resolveAllCollisions(x, this.world.getHeight(x, z), z, 0.46);
+            found = true; break;
+          }
         }
         if (!found) { toast("Steer closer to pier/shore to disembark!"); return; }
       } else {
-        this.player.x += 2.1;
-        [this.player.x, this.player.z] = this._resolveAllCollisions(this.player.x, this.player.y, this.player.z, 0.46);
+        const sy = Math.max(v.y, this.world.getHeight(v.x, v.z));
+        const dirs = [v.yaw + Math.PI * 0.5, v.yaw - Math.PI * 0.5, v.yaw + Math.PI, v.yaw, 0, Math.PI * 0.5, Math.PI, Math.PI * 1.5];
+        let placed = false;
+        for (const r of [2.0, 1.55, 1.2]) {
+          for (const ang of dirs) {
+            const tx = v.x + Math.sin(ang) * r, tz = v.z + Math.cos(ang) * r;
+            const [cx, cz] = this._resolveAllCollisions(tx, sy, tz, 0.46);
+            if (Math.hypot(cx - v.x, cz - v.z) >= 0.8 && !this._pointHitsObstacle(cx, sy + 1.0, cz, 0.22) && this._hasLineOfSight(v.x, sy + 1.1, v.z, cx, sy + 1.1, cz, 0.14)) {
+              this.player.x = cx; this.player.z = cz; placed = true; break;
+            }
+          }
+          if (placed) break;
+        }
+        if (!placed) [this.player.x, this.player.z] = this._resolveAllCollisions(v.x, sy, v.z, 0.46);
       }
       this.player.veh = null; M.sfx.engineOff(); this.refreshUI();
     }
@@ -7297,13 +7562,13 @@ window.__initSamoniosModules = function () {
           if (this.world.getHeight(tx, tz) < 0.28) { nx = tx; nz = tz; }
           else if (this.world.getHeight(tx, nz) < 0.28) { nx = tx; }
           else if (this.world.getHeight(nx, tz) < 0.28) { nz = tz; }
-          const bLim = Math.hypot(nx, nz); if (bLim > 350) { nx *= 350 / bLim; nz *= 350 / bLim; }
+          const bLim = Math.hypot(nx, nz); if (bLim > 560) { nx *= 560 / bLim; nz *= 560 / bLim; }
         } else {
-          const steps = Math.max(1, Math.ceil(Math.hypot(moveX, moveZ) / 0.22));
+          const steps = Math.max(1, Math.ceil(Math.hypot(moveX, moveZ) / 0.10));
           const rCol = v ? Math.max(0.8, v.rad || 1.1) : 0.46;
           for (let st = 0; st < steps; st++) {
             nx += moveX / steps; nz += moveZ / steps;
-            const dE = Math.hypot(nx, nz); if (dE > 270) { nx *= 270 / dE; nz *= 270 / dE; }
+            const dE = Math.hypot(nx, nz); if (dE > 420) { nx *= 420 / dE; nz *= 420 / dE; }
             [nx, nz] = this._resolveAllCollisions(nx, p.y, nz, rCol);
           }
         }
@@ -7409,8 +7674,12 @@ window.__initSamoniosModules = function () {
     _updateProjectilesAndZones(dt) {
       for (let i = this.projectiles.length - 1; i >= 0; i--) {
         const pr = this.projectiles[i]; pr.life -= dt; pr.vy -= (pr.isAoE ? 1.5 : pr.throwKind ? 12 : 5.5) * dt;
-        pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.z += pr.vz * dt; pr.mesh.position.set(pr.x, pr.y, pr.z);
-        let hit = pr.life <= 0 || pr.y <= this.world.getHeight(pr.x, pr.z);
+        const ox = pr.x, oy = pr.y, oz = pr.z;
+        pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.z += pr.vz * dt;
+        const obsHit = this._raycastObstacle(ox, oy, oz, pr.x, pr.y, pr.z, 0.1, 1.0, 0.16);
+        if (obsHit) { pr.x = obsHit.x; pr.y = obsHit.y; pr.z = obsHit.z; }
+        pr.mesh.position.set(pr.x, pr.y, pr.z);
+        let hit = !!obsHit || pr.life <= 0 || pr.y <= this.world.getHeight(pr.x, pr.z);
         if (!hit && pr.fromPlayer && !pr.throwKind) {
           if (this.activeBoss && Math.hypot(pr.x - this.activeBoss.x, pr.z - this.activeBoss.z) < 2.4 && Math.abs(pr.y - (this.activeBoss.y + 1.8)) < 2.8) { this._damageBoss(this.activeBoss, pr.dmg); hit = true; }
           if (!hit) for (const en of this.enemies) if (en.hp > 0 && Math.hypot(pr.x - en.x, pr.z - en.z) < 1.3) { this._damageEnemy(en, pr.dmg); hit = true; break; }
@@ -7453,7 +7722,7 @@ window.__initSamoniosModules = function () {
 
     _resolveAllCollisions(nx, y, nz, rCol = 0.46) {
       let x = nx, z = nz;
-      for (let pass = 0; pass < 2; pass++) {
+      for (let pass = 0; pass < 4; pass++) {
         for (const b of this.buildings) {
           if (y >= b.y + WALL_H - 0.12 || y + 1.65 < b.y + 0.08) continue;
           const bdx = x - b.x, bdz = z - b.z;
@@ -7516,22 +7785,65 @@ window.__initSamoniosModules = function () {
       return [x, z];
     }
 
-    _pointHitsObstacle(wx, wy, wz) {
-      const pad = 0.28;
+    _pointHitsObstacle(wx, wy, wz, pad = 0.18) {
       for (const b of this.buildings) {
+        const dx = wx - b.x, dz = wz - b.z;
+        if (dx * dx + dz * dz > 14.5) continue;
+        const c = Math.cos(-(b.rot || 0)), s = Math.sin(-(b.rot || 0));
+        const lx = dx * c - dz * s, lz = dx * s + dz * c;
         if (b.type === "wall" || b.type === "window" || (b.type === "door" && !b.open)) {
-          if (wy >= b.y - 0.1 && wy <= b.y + WALL_H + 0.15) {
-            const dx = wx - b.x, dz = wz - b.z, c = Math.cos(-b.rot), s = Math.sin(-b.rot);
+          if (wy >= b.y - 0.08 && wy <= b.y + WALL_H + 0.12 && Math.abs(lx) < 1.54 + pad && Math.abs(lz) < 0.22 + pad) return true;
+        } else if (b.type === "door" && b.open) {
+          if (wy >= b.y - 0.08 && wy <= b.y + WALL_H + 0.12 && Math.abs(lz) < 0.22 + pad) {
+            if (Math.abs(Math.abs(lx) - 1.075) < 0.44 + pad) return true;
+            if (wy >= b.y + 1.98 && Math.abs(lx) < 1.54 + pad) return true;
+          }
+        } else if (b.type === "fence") {
+          if (wy >= b.y - 0.08 && wy <= b.y + 1.18 + 0.08 && Math.abs(lx) < 1.52 + pad && Math.abs(lz) < 0.18 + pad) return true;
+        } else if (b.type === "floor") {
+          if (wy >= b.y - 0.08 && wy <= b.y + 0.30 + 0.06 && Math.abs(lx) < 1.52 + pad && Math.abs(lz) < 1.52 + pad) return true;
+        } else if (b.type === "roof") {
+          if (wy >= b.y - 0.05 && wy <= b.y + 1.32 + 0.08 && Math.abs(lx) < 1.65 + pad && Math.abs(lz) < 1.6 + pad) return true;
+        }
+      }
+      if (this.worldColliders) {
+        for (const col of this.worldColliders) {
+          if (wy < col.yMin - 0.08 || wy > col.yMax + 0.08) continue;
+          const dx = wx - col.x, dz = wz - col.z;
+          if (col.type === "circle") {
+            const rr = col.r + pad;
+            if (dx * dx + dz * dz < rr * rr) return true;
+          } else {
+            const rot = col.rot || 0, c = Math.cos(-rot), s = Math.sin(-rot);
             const lx = dx * c - dz * s, lz = dx * s + dz * c;
-            if (Math.abs(lx) < 1.55 + pad && Math.abs(lz) < 0.24 + pad) return true;
+            if (Math.abs(lx) < col.hx + pad && Math.abs(lz) < col.hz + pad) return true;
           }
         }
       }
       for (const n of this.nodes) {
         if (n.respawn > 0 || n.kind !== "tree") continue;
-        if (wy >= n.y && wy <= n.y + 3.2 && Math.hypot(wx - n.x, wz - n.z) < 0.58) return true;
+        if (wy >= n.y && wy <= n.y + 3.4 && Math.hypot(wx - n.x, wz - n.z) < 0.56 + pad * 0.5) return true;
       }
       return false;
+    }
+
+    _raycastObstacle(x1, y1, z1, x2, y2, z2, pad = 0.12, maxFrac = 1.0, stepLen = 0.14) {
+      const dist = Math.hypot(x2 - x1, y2 - y1, z2 - z1);
+      if (dist < 0.05) return null;
+      const steps = Math.max(2, Math.ceil((dist * maxFrac) / stepLen));
+      for (let i = 1; i <= steps; i++) {
+        const f = (i / steps) * maxFrac;
+        const wx = x1 + (x2 - x1) * f, wy = y1 + (y2 - y1) * f, wz = z1 + (z2 - z1) * f;
+        if (this._pointHitsObstacle(wx, wy, wz, pad)) {
+          const safeF = Math.max(0.05, ((i - 0.9) / steps) * maxFrac);
+          return { x: x1 + (x2 - x1) * safeF, y: y1 + (y2 - y1) * safeF, z: z1 + (z2 - z1) * safeF, frac: safeF };
+        }
+      }
+      return null;
+    }
+
+    _hasLineOfSight(x1, y1, z1, x2, y2, z2, pad = 0.12) {
+      return !this._raycastObstacle(x1, y1, z1, x2, y2, z2, pad, 0.96, 0.16);
     }
 
     _isNearBase(x, z, pad = 0) {
@@ -7988,8 +8300,40 @@ window.__initSamoniosModules = function () {
         } else f.plant.visible = false;
         f.soil.material = M.getMat(f.wet > 0 ? "soil_w" : "soil_d", f.wet > 0 ? 0x3b2314 : 0x5c3c24);
       }
-      if (this.fishState === 1) { this.fishTimer -= dt; if (this.fishTimer <= 0) { this.fishState = 2; this.fishTimer = 1.6; M.sfx.pickup(); toast("🐟 BITE! Tap Attack now!"); } }
-      else if (this.fishState === 2) { this.fishTimer -= dt; if (this.fishTimer <= 0) { this.fishState = 0; toast("Fish got away"); } }
+      if (this.fishState) {
+        if (!this.fishPoint || Math.hypot(this.player.x - this.fishPoint.x, this.player.z - this.fishPoint.z) > 12.5) {
+          this._cancelFishing("🎣 Moved too far from fishing spot");
+        } else {
+          this.fishTimer -= dt;
+          if (this.fishState === 1 && this.fishTimer <= 0) {
+            this.fishState = 2; this.fishTimer = 2.8;
+            M.sfx.pickup();
+            this._spawnBurst(this.fishPoint.x, 0.2, this.fishPoint.z, 0x93c5fd, 9);
+            toast("🐟 BITE! Tap Reel / Attack NOW!");
+            this.refreshUI();
+          } else if (this.fishState === 2 && this.fishTimer <= 0) {
+            this._cancelFishing("🐟 Fish got away — cast again!");
+          }
+          if (this.fishState && this.fishBobber && this.fishPoint) {
+            const tNow = performance.now() * 0.008;
+            const by = this.fishState === 2 ? (-0.08 + Math.sin(tNow * 3.4) * 0.14) : (0.04 + Math.sin(tNow * 0.8) * 0.04);
+            this.fishBobber.position.set(this.fishPoint.x, by, this.fishPoint.z);
+            const rip = this.fishBobber.userData.ripple;
+            if (rip) {
+              const rs = this.fishState === 2 ? (1.1 + Math.abs(Math.sin(tNow * 2.5)) * 1.4) : (0.9 + Math.sin(tNow * 0.6) * 0.25);
+              rip.scale.setScalar(rs);
+            }
+            if (this.fishLine) {
+              const hx = this.player.x + Math.sin(this.player.yaw) * 0.45, hy = this.player.y + 1.25, hz = this.player.z + Math.cos(this.player.yaw) * 0.45;
+              const distL = Math.hypot(this.fishPoint.x - hx, by - hy, this.fishPoint.z - hz);
+              this.fishLine.position.set((hx + this.fishPoint.x) * 0.5, (hy + by) * 0.5, (hz + this.fishPoint.z) * 0.5);
+              this.fishLine.scale.set(1, 1, Math.max(0.1, distL));
+              this.fishLine.lookAt(this.fishPoint.x, by, this.fishPoint.z);
+            }
+          }
+          this._syncFishHud();
+        }
+      }
 
       this.dropTimer -= dt;
       if (this.dropTimer <= 0 && uiState.isPlaying) {
@@ -8015,10 +8359,10 @@ window.__initSamoniosModules = function () {
       trackZ("ZOO Safari", w.zooZone && Math.abs(x - w.zooZone.x) < w.zooZone.hx + 8 && Math.abs(z - w.zooZone.z) < w.zooZone.hz + 8);
       trackZ("Deep Forest", w.forestZone && Math.hypot(x - w.forestZone.x, z - w.forestZone.z) < w.forestZone.r);
       trackZ("Iceland Tundra", w.iceZone && Math.hypot(x - w.iceZone.x, z - w.iceZone.z) < w.iceZone.r);
-      trackZ("Abandoned Village", Math.hypot(x + 136, z + 34) < 55 || Math.hypot(x + 88, z + 18) < 35);
-      trackZ("Military Ruins", Math.hypot(x + 126, z - 48) < 42 || Math.hypot(x + 115, z + 25) < 42);
-      trackZ("Volcanic Highlands", Math.hypot(x - 142, z + 124) < 58);
-      trackZ("Harbor & Cove", (w.boathousePier && Math.hypot(x - w.boathousePier.x, z - w.boathousePier.z) < 35) || (w.secretCratesZone && Math.hypot(x - w.secretCratesZone.x, z - w.secretCratesZone.z) < 32));
+      trackZ("Abandoned Village", Math.hypot(x - 146, z - 36) < 48 || Math.hypot(x + 215, z + 52) < 62);
+      trackZ("Military Ruins", Math.hypot(x + 196, z - 74) < 52 || Math.hypot(x + 118, z + 54) < 45);
+      trackZ("Volcanic Highlands", Math.hypot(x - 218, z + 196) < 75);
+      trackZ("Harbor & Cove", (w.boathousePier && Math.hypot(x - w.boathousePier.x, z - w.boathousePier.z) < 42) || (w.secretCratesZone && Math.hypot(x - w.secretCratesZone.x, z - w.secretCratesZone.z) < 36) || (w.fishingLagoon && Math.hypot(x - w.fishingLagoon.x, z - w.fishingLagoon.z) < 40));
 
       if (!this.missionsDone) this.missionsDone = {};
       if (typeof AFTERFALL_MISSIONS === "undefined") return;
@@ -8146,20 +8490,26 @@ window.__initSamoniosModules = function () {
 
       let frac = 1.0;
       if (!this.isPreview && this._pointHitsObstacle) {
-        const samples = 8;
+        const cDist = Math.hypot(desX - targetX, desY - targetY, desZ - targetZ);
+        const samples = Math.max(24, Math.ceil(cDist / 0.12));
         for (let i = 1; i <= samples; i++) {
           const f = i / samples;
-          if (this._pointHitsObstacle(targetX + (desX - targetX) * f, targetY + (desY - targetY) * f, targetZ + (desZ - targetZ) * f)) {
-            frac = Math.max(0.24, (i - 0.9) / samples);
+          if (this._pointHitsObstacle(targetX + (desX - targetX) * f, targetY + (desY - targetY) * f, targetZ + (desZ - targetZ) * f, 0.2)) {
+            frac = Math.max(0.05, (i - 1) / samples);
             break;
           }
         }
       }
-      const cx = targetX + (desX - targetX) * frac + (Math.random() - 0.5) * this.shake;
-      const cz = targetZ + (desZ - targetZ) * frac + (Math.random() - 0.5) * this.shake;
+      const sk = this.shake * Math.min(1, frac * 0.65);
+      let cx = targetX + (desX - targetX) * frac + (Math.random() - 0.5) * sk;
+      let cz = targetZ + (desZ - targetZ) * frac + (Math.random() - 0.5) * sk;
       let cy = targetY + (desY - targetY) * frac;
       const minY = this.world.getHeight(cx, cz) + 0.72;
       if (cy < minY) cy = minY;
+      if (!this.isPreview && this._pointHitsObstacle && this._pointHitsObstacle(cx, cy, cz, 0.12)) {
+        cx = targetX + (desX - targetX) * frac;
+        cz = targetZ + (desZ - targetZ) * frac;
+      }
       this.camera.position.set(cx, cy, cz);
       this.camera.lookAt(lookX, lookY, lookZ);
     }
@@ -8178,9 +8528,13 @@ window.__initSamoniosModules = function () {
       const cv = document.getElementById("minimap-canvas"); if (!cv || !uiState.isPlaying) return;
       const ctx = cv.getContext("2d"), s = cv.width; ctx.clearRect(0, 0, s, s);
       ctx.fillStyle = "#16303c"; ctx.fillRect(0, 0, s, s);
-      const sc = 0.36;
+      const sc = 0.23;
       const mp = (wx, wz) => [s / 2 + (wx - this.player.x) * sc, s / 2 + (wz - this.player.z) * sc];
-      const [ix, iy] = mp(0, 0); ctx.fillStyle = "#5b8c2c"; ctx.beginPath(); ctx.arc(ix, iy, 272 * sc, 0, 6.28); ctx.fill();
+      const [ix, iy] = mp(0, 0); ctx.fillStyle = "#5b8c2c"; ctx.beginPath(); ctx.arc(ix, iy, 425 * sc, 0, 6.28); ctx.fill();
+      if (this.world.fishingLagoon) {
+        const fl = this.world.fishingLagoon, [lx, ly] = mp(fl.x, fl.z);
+        ctx.fillStyle = "#22a6c4"; ctx.beginPath(); ctx.arc(lx, ly, fl.r * sc * 0.65, 0, 6.28); ctx.fill();
+      }
       if (this.world.forestZone) {
         const fz = this.world.forestZone, [fx, fy] = mp(fz.x, fz.z);
         ctx.fillStyle = "#1e5c2c"; ctx.beginPath(); ctx.arc(fx, fy, fz.r * sc * 0.85, 0, 6.28); ctx.fill();
@@ -8316,8 +8670,33 @@ window.__initSamoniosModules = function () {
       const eq = M.ITEMS[this.player.equipped] || M.ITEMS.hand;
       document.getElementById("crosshair").style.display = (this.buildMode || this.camMode === 1 || this.camMode === 2 || eq.kind === "bow" || eq.kind === "staff" || eq.kind === "gun") ? "block" : "none";
       document.getElementById("btn-reload").style.display = eq.kind === "gun" ? "flex" : "none";
-      document.getElementById("btn-dodge").innerHTML = this.player.veh ? (this.player.veh.kind === "tractor" ? "🚜<span>Mode</span>" : "⚡<span>Nitro</span>") : "🏃<span>Dodge</span>";
-      document.getElementById("btn-swap").innerHTML = this.player.veh ? "📢<span>Horn</span>" : "🔁<span>Swap</span>";
+      const bd = document.getElementById("btn-dodge"), bs = document.getElementById("btn-swap"), ba = document.getElementById("btn-attack");
+      const dMode = this.player.veh ? (this.player.veh.kind === "tractor" ? "tractor" : "nitro") : "dodge";
+      if (bd && bd.dataset.svgMode !== dMode) {
+        bd.dataset.svgMode = dMode;
+        bd.innerHTML = dMode === "tractor"
+          ? `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 10h6l2 4h3a3 3 0 0 1 3 3v1h-2a2 2 0 0 1-4 0H9a3 3 0 0 1-6 0V12a2 2 0 0 1 2-2zm2-4h4v4H7V6z"/></svg><span class="fps-sub">MODE</span>`
+          : dMode === "nitro"
+            ? `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4.5 13.5H11l-1 8.5 8.5-11.5H12L13 2z"/></svg><span class="fps-sub">NOS</span>`
+            : `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="15.5" cy="4.8" r="2"/><path d="M13 8.2l-3.4 1.6-2.4 3.4 1.8 1.2 1.8-2.4 1.7-.7-1.9 4.5-3.9 1.6.9 1.9 4.4-1.8 1.7-3.1 2.2 2-.6 4.4 2.1.3.7-5.5-2.6-2.6.9-2.2 2.4 1.7 1.3-1.7-3.4-2.5H13z"/><path d="M3 9h4M2 12h4.5M4 15h3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+      }
+      const sMode = this.player.veh ? "horn" : "swap";
+      if (bs && bs.dataset.svgMode !== sMode) {
+        bs.dataset.svgMode = sMode;
+        bs.innerHTML = sMode === "horn"
+          ? `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 10v4h3l5 4V6L7 10H4zm11.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zm2-6.5l-1 1.7A6.5 6.5 0 0 1 19 12a6.5 6.5 0 0 1-2.5 4.8l1 1.7A8.5 8.5 0 0 0 21 12a8.5 8.5 0 0 0-3.5-6.5z"/></svg><span class="fps-sub">HORN</span>`
+          : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9a7 7 0 0 0-12-3L4 8"/><path d="M4 4v4h4"/><path d="M5 15a7 7 0 0 0 12 3l3-2"/><path d="M20 20v-4h-4"/><path d="M8 11h7l1 2-3 1-1 3H9l1-3H8z" fill="currentColor" stroke="none"/></svg>`;
+      }
+      const aMode = this.buildMode ? "place" : "fire";
+      if (ba) {
+        ba.classList.toggle("build-on", !!this.buildMode);
+        if (ba.dataset.svgMode !== aMode) {
+          ba.dataset.svgMode = aMode;
+          ba.innerHTML = this.buildMode
+            ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span class="fps-sub">PLACE</span>`
+            : `<svg viewBox="0 0 24 24" fill="currentColor"><g transform="rotate(42 12 12)"><path d="M12 2.6c1.5 2.4 2.3 4.6 2.3 6.8v7.4H9.7V9.4c0-2.2.8-4.4 2.3-6.8zm-2.3 15.5h4.6v2.1H9.7v-2.1zm1 2.8h2.6v1.6h-2.6v-1.6z"/></g></svg>`;
+        }
+      }
     }
 
     destroy() {
@@ -8516,61 +8895,95 @@ window.__initSamoniosModules = function () {
       if (best.mesh && best.mesh.userData && best.mesh.userData.doorPivot) best.mesh.userData.doorPivot.rotation.y = 0;
       M.sfx.build(); toast("🔒 Door Locked with your 4-PIN!"); game.saveNow(true);
     },
-    _appendMpChat(name, text) {
+    _phEsc(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    },
+    _appendMpChat(name, text, to = null) {
       if (!uiState.mpChatHistory) uiState.mpChatHistory = [];
-      uiState.mpChatHistory.push({ name, text, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
-      if (uiState.mpChatHistory.length > 50) uiState.mpChatHistory.shift();
+      uiState.mpChatHistory.push({ name, text, to, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+      if (uiState.mpChatHistory.length > 60) uiState.mpChatHistory.shift();
+      const me = uiState.mpName || "Player";
+      if (name !== me && (!uiState.phoneOpen || uiState.phoneApp !== "messages")) {
+        uiState.phoneUnread = (uiState.phoneUnread || 0) + 1;
+      }
       const log = document.getElementById("mp-chat-log");
       if (log && text) {
         const div = document.createElement("div");
-        div.innerHTML = `<b style="color:#ffe488">${String(name).replace(/</g, "&lt;")}:</b> ${String(text).replace(/</g, "&lt;")}`;
+        const toTag = to ? ` <span style="color:#93c5fd">[to ${this._phEsc(to)}]</span>` : "";
+        div.innerHTML = `<b style="color:#ffe488">${this._phEsc(name)}:</b>${toTag} ${this._phEsc(text)}`;
         log.appendChild(div);
         log.scrollTop = log.scrollHeight;
       }
-      if (uiState.phoneOpen && uiState.phoneApp === "messages") this._renderPhone();
+      if (uiState.phoneOpen && (uiState.phoneApp === "messages" || uiState.phoneApp === "missions" || uiState.phoneApp === "home")) {
+        const act = document.activeElement;
+        const actId = act && (act.id === "ph-msg-input" || act.id === "ph-mis-msg-in") ? act.id : null;
+        const draft = actId ? act.value : "";
+        this._renderPhone();
+        if (actId) {
+          const el = document.getElementById(actId);
+          if (el) { el.value = draft; el.focus(); }
+        }
+      }
     },
-    _replySoloNpcChat(text) {
+    _replySoloNpcChat(text, targetNpc = null) {
       if (uiState.mpConns && uiState.mpConns.length) return;
       const t = (text || "").toLowerCase();
-      const npcs = ["Raju", "Bholu", "Chintu", "Guddu", "Meera"];
-      const npc = npcs.find(n => t.includes(n.toLowerCase())) || npcs[Math.floor(Math.random() * npcs.length)];
+      const npcs = ["Sharma Ji", "Meera Aunty", "Raju Bhai", "Babloo", "Kisan Kaka", "Monty"];
+      let npc = (targetNpc && targetNpc !== "All" && npcs.includes(targetNpc)) ? targetNpc : "";
+      if (!npc) npc = npcs.find(n => t.includes(n.split(" ")[0].toLowerCase())) || npcs[Math.floor(Math.random() * npcs.length)];
+      const pend = (window._phoneMissions || []).filter(m => m.sender === npc);
       let reply = "";
-      if (/hello|hi|hey|namaste/i.test(t)) reply = "Hello bhai! Kaise ho? Sab badhiya chal raha hai na? 😄";
-      else if (/kaise ho|kya haal|thik|theek/i.test(t)) reply = "Haan bhai bilkul thik hu! Aur tum kaise ho? Naya 3-floor Mahal dekha kya? 🏰";
-      else if (/joke|hasao|funny|mazak|chutkula/i.test(t)) {
+      if (/mission|saman|saaman|kya chahiye|chahiye|la raha|la rha|bhej|deliver|de raha|de rha|abhi|order|list/i.test(t) && pend.length) {
+        const needStr = pend.map(p => `${p.text} (+${p.reward} Coins)`).join(", ");
+        reply = `Haan bhai, mujhe ${needStr} chahiye! Ready ho toh Missions me "Deliver All" ya "Give" daba do, turant Coins bhej dunga! 📦🪙`;
+      } else if (/hello|hi|hey|namaste|ram|pranam/i.test(t)) {
+        reply = pend.length ? `Namaste ji! Kaise ho? Waise ${pend[0].text} mil jae toh bada upkaar hoga! 😄` : `Namaste bhai! Colony me sab badhiya chal raha hai, kabhi chai pe aao! ☕`;
+      } else if (/kaise ho|kya haal|thik|theek|hal/i.test(t)) {
+        reply = `Bilkul first class hu bhai! ${pend.length ? `Bas ${pend[0].text} ka intezaar hai 😅` : "Naye 3-floor Mahal me party kab de rahe ho?"}`;
+      } else if (/joke|hasao|funny|mazak|chutkula/i.test(t)) {
         const jokes = [
           "Teacher: Tum late kyu aaye? Pappu: Sir rasta lamba tha aur neend aa gayi! 😂",
           "Dost: Bhai tu itna smart kaise hai? Main: Kyunki main Afterfall khelta hu! 😎",
-          "Biwi: Suno ji, main kaisi lag rahi hu? Pati: Ekdum Mahal ki rani! 😂",
-          "Mummy: Beta padhai kar lo. Beta: Maa abhi 3rd floor pe sofa laga raha hu! 🤣"
+          "Raju: Zombie aaya! Babloo: Dar mat, Beatnest pe gaana bajake bhangra karte hain! 🤣"
         ];
         reply = jokes[Math.floor(Math.random() * jokes.length)];
-      } else if (/naam|name/i.test(t)) reply = `Mera naam ${npc} hai bhai, tumhara padosi! Kabhi chai peene aao ☕`;
-      else if (/khana|bhukh|bhookh/i.test(t)) reply = "Arey bhai campfire pe meat paka lo, warna bhookh se pet bajne lagega! 🍖";
-      else {
+      } else if (/music|song|beatnest|gaana/i.test(t)) {
+        reply = "Beatnest app me mast real gaane bajte hain yaar, chalake colony me mahaul banao! 🎧🎶";
+      } else if (/naam|name|ghar|kahan/i.test(t)) {
+        const houses = { "Sharma Ji": "Sharma Niwas", "Meera Aunty": "Meera Villa", "Raju Bhai": "Raju Bhavan", "Babloo": "Babloo Cottage", "Kisan Kaka": "Kisan Sadan", "Monty": "Monty House" };
+        reply = `Main ${npc} bol raha hu (${houses[npc] || "Colony"}) se! Kuch chahiye ho toh seedha message ya call kar dena! 🏠`;
+      } else if (/khana|bhukh|bhookh/i.test(t)) {
+        reply = "Campfire pe garma-garam meat ya fish paka lo dost, energy full ho jaegi! 🍖🔥";
+      } else if (/ruk|wait|time|thoda|der/i.test(t)) {
+        reply = "Koi baat nahi bhai, aaram se le aao! Main yahin colony me intazaar kar raha hu 👍";
+      } else {
         const casual = [
           "Haan bhai bilkul sahi bola! 😄",
           "Arey waah, kabhi mere ghar bhi aao chai peene! ☕",
-          "Bhai raat ko jungle me mat jana, bhoot ghoomte hain! 👻",
-          "Haha mast baat ki bhai! Aur sunao kya chal raha hai? 😂"
+          pend.length ? `Waise bhai mera ${pend[0].text} mat bhulna (+${pend[0].reward} Coins)! 😉` : "Garage se gaadi nikaal ke poore island ka chakkar laga ke aao! 🚗",
+          "Bhai raat ko jungle me mat jana, torch ON rakhna! 🔦"
         ];
         reply = casual[Math.floor(Math.random() * casual.length)];
       }
       setTimeout(() => {
-        this._appendMpChat(npc, reply);
+        this._appendMpChat(npc, reply, uiState.mpName || "Player");
         if (M.sfx && M.sfx.speakHumanVoice) M.sfx.speakHumanVoice(reply, 1.0, 0.98);
-      }, 450);
+      }, 380);
     },
-    sendPhoneMessage() {
+    selectPhoneChatTarget(who) {
+      uiState.phoneMsgTarget = who || "All";
+      this._renderPhone(false);
+    },
+    sendPhoneMessage(presetText = null) {
       const inp = document.getElementById("ph-msg-input");
-      if (!inp) return;
-      const text = inp.value.trim();
+      const text = (presetText !== null ? String(presetText) : (inp ? inp.value : "")).trim();
       if (!text) return;
-      inp.value = "";
+      if (inp && presetText === null) inp.value = "";
       const name = uiState.mpName || "Player";
-      this._appendMpChat(name, text);
+      const target = uiState.phoneMsgTarget && uiState.phoneMsgTarget !== "All" ? uiState.phoneMsgTarget : null;
+      this._appendMpChat(name, text, target);
       (uiState.mpConns || []).forEach(c => { try { if (c.open) c.send({ type: "chat", name, text }); } catch (_) {} });
-      this._replySoloNpcChat(text);
+      this._replySoloNpcChat(text, target);
     },
     sendMpChat() {
       const inp = document.getElementById("mp-chat-input");
@@ -8782,7 +9195,14 @@ window.__initSamoniosModules = function () {
       game.buildMode = !game.buildMode; game.demolishMode = false;
       document.getElementById("build-bar").style.display = game.buildMode ? "flex" : "none";
       document.getElementById("btn-demolish").classList.remove("active");
-      document.getElementById("btn-attack").innerHTML = game.buildMode ? "✅<span>Place</span>" : "⚔<span>Act</span>";
+      const ba = document.getElementById("btn-attack");
+      if (ba) {
+        ba.classList.toggle("build-on", !!game.buildMode);
+        ba.dataset.svgMode = game.buildMode ? "place" : "fire";
+        ba.innerHTML = game.buildMode
+          ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span class="fps-sub">PLACE</span>`
+          : `<svg viewBox="0 0 24 24" fill="currentColor"><g transform="rotate(42 12 12)"><path d="M12 2.6c1.5 2.4 2.3 4.6 2.3 6.8v7.4H9.7V9.4c0-2.2.8-4.4 2.3-6.8zm-2.3 15.5h4.6v2.1H9.7v-2.1zm1 2.8h2.6v1.6h-2.6v-1.6z"/></g></svg>`;
+      }
       game._renderSnapSuggestions(); game._refreshGhostMesh(); game.refreshUI();
     },
     selectBuildPiece(piece) {
@@ -8968,9 +9388,14 @@ window.__initSamoniosModules = function () {
       }
       if (tab === "shop") {
         const coinsNow = (game && !game.isPreview) ? game.cash : (this._getVip().coinsBank || 0);
+        const rawF = (game && game.inv && game.inv.fish) || 0, grlF = (game && game.inv && game.inv.cfish) || 0;
+        const fishVal = rawF * 22 + grlF * 45;
         box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;font-size:0.86rem">
             <div>Coins: <b style="color:var(--gold-bright)">₹${coinsNow.toLocaleString()}</b> • Earn coins or top-up via UPI!</div>
-            <button class="craft-action" style="padding:5px 10px;font-size:0.74rem" onclick="window.SamoniosUI.setCraftTab('vip')">🪙 ₹50 UPI = +10,000 Coins / 👑 VIP →</button>
+            <div style="display:flex;gap:5px;flex-wrap:wrap">
+              <button class="craft-action" style="padding:5px 10px;font-size:0.74rem;background:#166534" ${fishVal > 0 ? "" : "disabled"} onclick="window.SamoniosUI.sellAllFish()">🐟 Sell Fish (${rawF + grlF} · +₹${fishVal})</button>
+              <button class="craft-action" style="padding:5px 10px;font-size:0.74rem" onclick="window.SamoniosUI.setCraftTab('vip')">🪙 ₹50 UPI = +10,000 Coins / 👑 VIP →</button>
+            </div>
           </div>
           <div class="recipe-grid">${M.SHOP_ITEMS.map((s, i) => {
             const lbl = s.label || `${M.ITEMS[s.id].icon} ${M.ITEMS[s.id].name}${s.qty > 1 ? " x" + s.qty : ""}`;
@@ -8995,36 +9420,42 @@ window.__initSamoniosModules = function () {
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;justify-content:center">
           <canvas id="full-map-cv" width="360" height="270" style="width:100%;max-width:390px;aspect-ratio:4/3;height:auto;max-height:60vh;border-radius:10px;border:1.5px solid #d4882e;background:#193340"></canvas>
           ${showKey ? `<div class="inspector-pane" style="width:170px;min-height:auto;font-size:0.71rem;gap:4px">
-            <div style="font-weight:800;color:#ffe08a;border-bottom:1px solid rgba(212,136,46,0.3);padding-bottom:3px">BIG WORLD (${sLbl})</div>
+            <div style="font-weight:800;color:#ffe08a;border-bottom:1px solid rgba(212,136,46,0.3);padding-bottom:3px">GIANT WORLD 850m (${sLbl})</div>
             <div>🔺 <b>You</b> • 🐕 <b>Pet</b></div>
             <div>🏠 <b>Big HOUSE</b> • 🏘 <b>Colony</b></div>
             <div>🌾 <b>East &amp; Side Farms</b></div>
             <div>🦁 <b>ZOO (${game.zooAnimals ? game.zooAnimals.length : 0})</b> • 🌲 <b>Forest</b></div>
             <div>🐻‍❄ <b>Iceland Polar Zone</b></div>
+            <div>🎣 <b>Fishing Lagoon &amp; Piers</b></div>
             <div>🏪 <b>Shop</b> • 🚤 <b>Boats (${boatCnt})</b></div>
             <div>🛏 <b>Bed Spawn</b> • 💀 <b>Bosses (3)</b></div>
           </div>` : ""}
         </div>`;
         const cv = document.getElementById("full-map-cv"), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
-        const mp = (wx, wz) => [W / 2 + wx * 0.48 * z, H / 2 + wz * 0.42 * z];
+        const mp = (wx, wz) => [W / 2 + wx * 0.30 * z, H / 2 + wz * 0.27 * z];
         ctx.fillStyle = "#193340"; ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = "#628b30"; ctx.beginPath(); ctx.ellipse(W / 2, H / 2, 136 * z, 118 * z, 0, 0, 6.28); ctx.fill();
-        ctx.fillStyle = "#4d7827"; ctx.beginPath(); ctx.arc(...mp(0, 26), 34 * z, 0, 6.28); ctx.fill();
-        ctx.fillStyle = "#524654"; ctx.beginPath(); ctx.arc(...mp(-136, -34), 38 * z, 0, 6.28); ctx.fill();
-        ctx.fillStyle = "#4c2c24"; ctx.beginPath(); ctx.arc(...mp(142, -124), 36 * z, 0, 6.28); ctx.fill();
+        ctx.fillStyle = "#628b30"; ctx.beginPath(); ctx.ellipse(W / 2, H / 2, 132 * z, 118 * z, 0, 0, 6.28); ctx.fill();
+        ctx.fillStyle = "#4d7827"; ctx.beginPath(); ctx.arc(...mp(0, 26), 24 * z, 0, 6.28); ctx.fill();
+        ctx.fillStyle = "#524654"; ctx.beginPath(); ctx.arc(...mp(-215, -52), 40 * z, 0, 6.28); ctx.fill();
+        ctx.fillStyle = "#4c2c24"; ctx.beginPath(); ctx.arc(...mp(218, -196), 38 * z, 0, 6.28); ctx.fill();
+        if (game.world.fishingLagoon) {
+          const fl = game.world.fishingLagoon;
+          ctx.fillStyle = "#22a6c4"; ctx.beginPath(); ctx.arc(...mp(fl.x, fl.z), 11 * z, 0, 6.28); ctx.fill();
+          ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 1.2; ctx.stroke();
+        }
         if (game.world.forestZone) {
           const fz = game.world.forestZone;
-          ctx.fillStyle = "#1d5c2a"; ctx.beginPath(); ctx.arc(...mp(fz.x, fz.z), fz.r * 0.46 * z, 0, 6.28); ctx.fill();
+          ctx.fillStyle = "#1d5c2a"; ctx.beginPath(); ctx.arc(...mp(fz.x, fz.z), fz.r * 0.30 * z, 0, 6.28); ctx.fill();
           ctx.strokeStyle = "#5cd67d"; ctx.lineWidth = 1.4; ctx.stroke();
         }
         if (game.world.iceZone) {
           const iz = game.world.iceZone;
-          ctx.fillStyle = "#dceef8"; ctx.beginPath(); ctx.arc(...mp(iz.x, iz.z), iz.r * 0.45 * z, 0, 6.28); ctx.fill();
+          ctx.fillStyle = "#dceef8"; ctx.beginPath(); ctx.arc(...mp(iz.x, iz.z), iz.r * 0.29 * z, 0, 6.28); ctx.fill();
           ctx.strokeStyle = "#8fd6ff"; ctx.lineWidth = 1.5; ctx.stroke();
         }
         if (game.world.zooZone) {
           const zz = game.world.zooZone, [zx, zy] = mp(zz.x, zz.z);
-          const zw = zz.hx * 2 * 0.48 * z, zh = zz.hz * 2 * 0.42 * z;
+          const zw = zz.hx * 2 * 0.30 * z, zh = zz.hz * 2 * 0.27 * z;
           ctx.fillStyle = "rgba(44, 130, 72, 0.78)"; ctx.strokeStyle = "#70e890"; ctx.lineWidth = 1.6;
           ctx.fillRect(zx - zw / 2, zy - zh / 2, zw, zh); ctx.strokeRect(zx - zw / 2, zy - zh / 2, zw, zh);
           ctx.fillStyle = "#baffcf"; ctx.font = "bold 8px sans-serif"; ctx.textAlign = "center";
@@ -9034,7 +9465,7 @@ window.__initSamoniosModules = function () {
           if (!fz) return;
           const [fx, fy] = mp(fz.x, fz.z);
           ctx.strokeStyle = "#f2c14e"; ctx.lineWidth = 1.6; ctx.fillStyle = "rgba(124,84,38,0.65)";
-          const fw = fz.hx * 2 * 0.48 * z, fh = fz.hz * 2 * 0.42 * z;
+          const fw = fz.hx * 2 * 0.30 * z, fh = fz.hz * 2 * 0.27 * z;
           ctx.fillRect(fx - fw / 2, fy - fh / 2, fw, fh); ctx.strokeRect(fx - fw / 2, fy - fh / 2, fw, fh);
           ctx.fillStyle = "#ffe8a0"; ctx.font = "bold 8px sans-serif"; ctx.textAlign = "center";
           ctx.fillText(idx === 0 ? "East Farm" : "Side Farm", fx, fy - fh / 2 - 3);
@@ -9257,6 +9688,20 @@ window.__initSamoniosModules = function () {
           <button class="craft-action" ${selCan ? "" : "disabled"} onclick="window.SamoniosUI.craftItem('${selR.id}')">Craft / Forge</button>` : `<div style="color:var(--text-dim);margin:auto">Tap a recipe to inspect.</div>`}
         </div>
       </div>`;
+    },
+    sellAllFish() {
+      if (!game) return;
+      const raw = game.inv.fish || 0, grl = game.inv.cfish || 0;
+      if (raw + grl <= 0) { toast("🎣 Pehle fish pakdo!"); return; }
+      const earn = raw * 22 + grl * 45;
+      game.inv.fish = 0; game.inv.cfish = 0;
+      game.cash = (game.cash || 0) + earn;
+      game.flags.earnedCoins = (game.flags.earnedCoins || 0) + earn;
+      if (M.sfx && M.sfx.pickup) M.sfx.pickup();
+      toast(`🐟 Sold ${raw + grl} Fish for +₹${earn}!`);
+      game.refreshUI();
+      game.saveNow(true);
+      this._renderCraftModal();
     },
     buyShop(idx) {
       const s = M.SHOP_ITEMS[idx]; if (!s || !game) return;
@@ -9639,6 +10084,7 @@ window.__initSamoniosModules = function () {
       const changed = uiState.phoneApp !== app;
       uiState.phoneApp = app;
       uiState.phoneViewIdx = null;
+      if (app === "messages") uiState.phoneUnread = 0;
       this._renderPhone(changed);
     },
     openBeatnestFromHud() {
@@ -9742,22 +10188,208 @@ window.__initSamoniosModules = function () {
       toast(game.phoneTorchOn ? "🔦 Phone Torch ON" : "🔦 Phone Torch OFF");
       this._renderPhone();
     },
+    _ensurePhoneMissions(forceRefresh = false) {
+      const houses = {
+        "Sharma Ji": "Sharma Niwas", "Meera Aunty": "Meera Villa",
+        "Raju Bhai": "Raju Bhavan", "Babloo": "Babloo Cottage",
+        "Kisan Kaka": "Kisan Sadan", "Monty": "Monty House"
+      };
+      const senders = Object.keys(houses);
+      if (!forceRefresh && window._phoneMissions && window._phoneMissions.length) {
+        for (const m of window._phoneMissions) {
+          if (m.item === "berry") m.item = "berries";
+          if (!m.house) m.house = houses[m.sender] || "Colony";
+        }
+        return window._phoneMissions;
+      }
+      const tasks = [
+        { item: "stone", verb: "Patthar lao", min: 5, max: 18, rate: 18 },
+        { item: "wood", verb: "Lakdi lao", min: 5, max: 22, rate: 15 },
+        { item: "berries", verb: "Berries lao", min: 3, max: 12, rate: 20 },
+        { item: "raw_meat", verb: "Raw Meat lao", min: 2, max: 8, rate: 30 },
+        { item: "cooked_meat", verb: "Cooked Meat lao", min: 1, max: 5, rate: 45 },
+        { item: "iron_ore", verb: "Iron Ore lao", min: 2, max: 8, rate: 40 },
+        { item: "fish", verb: "Fresh Fish lao", min: 2, max: 8, rate: 26 },
+        { item: "metal", verb: "Scrap Metal lao", min: 2, max: 10, rate: 24 }
+      ];
+      window._phoneMissions = [];
+      const count = 6 + Math.floor(Math.random() * 4);
+      for (let i = 0; i < count; i++) {
+        const s = i < senders.length ? senders[i] : senders[Math.floor(Math.random() * senders.length)];
+        const t = tasks[Math.floor(Math.random() * tasks.length)];
+        const qty = t.min + Math.floor(Math.random() * (t.max - t.min + 1));
+        window._phoneMissions.push({
+          sender: s, house: houses[s] || "Colony", item: t.item,
+          qty, reward: qty * t.rate, text: `${qty} ${t.verb}`
+        });
+      }
+      return window._phoneMissions;
+    },
+    refreshPhoneMissions() {
+      this._ensurePhoneMissions(true);
+      this._renderPhone(false);
+      toast("🔄 Naye Neighbour orders aa gaye!");
+    },
     completePhoneMission(idx) {
       if (!game || !window._phoneMissions || !window._phoneMissions[idx]) return;
       const m = window._phoneMissions[idx];
-      const have = (game.inv && game.inv[m.item]) || 0;
+      const itemKey = m.item === "berry" ? "berries" : m.item;
+      const have = (game.inv && game.inv[itemKey]) || 0;
       if (have < m.qty) {
-        toast(`⏳ ${m.sender}: Abhi ${m.qty - have} aur ${m.item.replace("_", " ")} chahiye!`);
+        toast(`⏳ ${m.sender}: Abhi ${m.qty - have} aur ${itemKey.replace("_", " ")} chahiye!`);
         return;
       }
-      game.inv[m.item] -= m.qty;
+      game.inv[itemKey] -= m.qty;
       game.cash = (game.cash || 0) + m.reward;
       window._phoneMissions.splice(idx, 1);
       if (M.sfx && M.sfx.victory) M.sfx.victory();
+      this._appendMpChat(m.sender, `Bahut shukriya dost! ${m.text} mil gaya, +${m.reward} Coins bhej diye! 🙏🪙`, uiState.mpName || "Player");
       toast(`🎉 ${m.sender}: Shukriya! +${m.reward} Coins mile!`);
       game.refreshUI();
       game.saveNow(true);
       this._renderPhone();
+    },
+    deliverAllPhoneMissions() {
+      if (!game) return;
+      const list = this._ensurePhoneMissions(false);
+      if (!list.length) { toast("📋 Koi pending order nahi hai — Refresh dabao!"); return; }
+      const kept = [];
+      const done = [];
+      let totalReward = 0;
+      for (const m of list) {
+        const itemKey = m.item === "berry" ? "berries" : m.item;
+        const have = (game.inv && game.inv[itemKey]) || 0;
+        if (have >= m.qty) {
+          game.inv[itemKey] -= m.qty;
+          totalReward += m.reward;
+          done.push(m);
+        } else {
+          kept.push(m);
+        }
+      }
+      if (!done.length) {
+        toast("⏳ Abhi koi order ready nahi hai — pehle saman collect karo!");
+        return;
+      }
+      window._phoneMissions = kept;
+      game.cash = (game.cash || 0) + totalReward;
+      if (M.sfx && M.sfx.victory) M.sfx.victory();
+      const names = [...new Set(done.map(d => d.sender))].join(", ");
+      this._appendMpChat(done[0].sender, `Sabko saman mil gaya (${done.length} orders)! Colony taraf se +${totalReward} Coins! 🎉🪙`, uiState.mpName || "Player");
+      toast(`⚡ ${done.length} Neighbours (${names}) ko deliver! +${totalReward} Coins!`);
+      game.refreshUI();
+      game.saveNow(true);
+      this._renderPhone();
+    },
+    messageNeighbourFromMission(sender) {
+      uiState.phoneMissionTarget = sender || "Sharma Ji";
+      uiState.phoneMsgTarget = uiState.phoneMissionTarget;
+      this._renderPhone(false);
+      setTimeout(() => {
+        const el = document.getElementById("ph-mis-msg-in");
+        if (el) {
+          if (el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          el.focus();
+        }
+      }, 25);
+    },
+    sendMissionDirectMsg(presetText = null) {
+      const sel = document.getElementById("ph-mis-target");
+      const target = (sel && sel.value) || uiState.phoneMissionTarget || "Sharma Ji";
+      uiState.phoneMissionTarget = target;
+      uiState.phoneMsgTarget = target;
+      const inp = document.getElementById("ph-mis-msg-in");
+      const text = (presetText !== null ? String(presetText) : (inp ? inp.value : "")).trim();
+      if (!text) return;
+      if (inp && presetText === null) inp.value = "";
+      const me = uiState.mpName || "Player";
+      this._appendMpChat(me, text, target);
+      (uiState.mpConns || []).forEach(c => { try { if (c.open) c.send({ type: "chat", name: me, text }); } catch (_) {} });
+      this._replySoloNpcChat(text, target);
+      toast(`💬 Message sent to ${target}`);
+      this._renderPhone(false);
+    },
+    callPhoneContact(target) {
+      if (!uiState.phoneCallLog) uiState.phoneCallLog = [];
+      const tm = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      if (target === "dispatch_car" && game && game.player) {
+        if (game.player.veh) { toast("🚗 Aap pehle se vehicle chala rahe ho!"); return; }
+        const landVehs = (game.vehicles || []).filter(v => v.kind !== "boat");
+        if (!landVehs.length) { toast("🚗 Island par koi land vehicle nahi mila!"); return; }
+        let near = landVehs[0], bestD = Infinity;
+        for (const v of landVehs) {
+          const d = Math.hypot(v.x - game.player.x, v.z - game.player.z);
+          if (d < bestD) { bestD = d; near = v; }
+        }
+        const fwdX = -Math.sin(game.camYaw || 0), fwdZ = -Math.cos(game.camYaw || 0);
+        let placed = false;
+        for (const r of [5.5, 7.5, 4.0]) {
+          for (const aOff of [0, 0.7, -0.7, 1.5, -1.5, 3.14]) {
+            const ang = Math.atan2(fwdX, fwdZ) + aOff;
+            const tx = game.player.x + Math.sin(ang) * r, tz = game.player.z + Math.cos(ang) * r;
+            const h = game.world.getHeight(tx, tz);
+            if (h > 0.6 && !game._pointHitsObstacle(tx, h + 1.1, tz, 0.85)) {
+              const [sx, sz] = game._resolveAllCollisions(tx, h, tz, near.rad || 1.1);
+              near.x = sx; near.z = sz; near.y = game.world.getHeight(sx, sz); near.vx = 0; near.vz = 0;
+              if (near.mesh) near.mesh.position.set(near.x, near.y, near.z);
+              placed = true; break;
+            }
+          }
+          if (placed) break;
+        }
+        const msg = placed ? `${near.name || near.kind} paas me bhej di gayi hai!` : `${near.name || near.kind} ${Math.round(bestD)}m door khadi hai!`;
+        uiState.phoneCallLog.unshift({ who: "Garage Valet", msg, tm });
+        uiState.phoneCallLog = uiState.phoneCallLog.slice(0, 8);
+        if (M.sfx && M.sfx.pickup) M.sfx.pickup();
+        toast(`📞 ${msg}`);
+        this._renderPhone(false);
+        return;
+      }
+      if (target === "patrol_tip" && game && game.player) {
+        const b = game.getBiome ? game.getBiome(game.player.x, game.player.z) : "colony";
+        const msg = `Area: ${b.toUpperCase()} · Night Zombies & Ghosts se bachke raho, Torch & Gun ready rakho!`;
+        uiState.phoneCallLog.unshift({ who: "Colony Scout", msg, tm });
+        uiState.phoneCallLog = uiState.phoneCallLog.slice(0, 8);
+        if (M.sfx && M.sfx.speakHumanVoice) M.sfx.speakHumanVoice("Colony scout online. Stay alert and keep supplies ready!", 1.0, 1.0);
+        toast(`📞 Scout: ${msg}`);
+        this._renderPhone(false);
+        return;
+      }
+      const pend = (window._phoneMissions || []).filter(m => m.sender === target);
+      const quote = pend.length
+        ? `Hello dost! Mera ${pend[0].text} le aao toh +${pend[0].reward} Coins turant dunga!`
+        : `Namaste bhai! Sab badhiya chal raha hai, Colony me zaroor milna!`;
+      uiState.phoneCallLog.unshift({ who: target, msg: quote, tm });
+      uiState.phoneCallLog = uiState.phoneCallLog.slice(0, 8);
+      if (M.sfx && M.sfx.speakHumanVoice) M.sfx.speakHumanVoice(quote, 1.0, 0.98);
+      toast(`📞 ${target}: ${quote}`);
+      this._renderPhone(false);
+    },
+    claimDailyWalletBonus() {
+      if (!game) return;
+      const day = Math.max(1, game.dayCount || 1);
+      if (uiState.phoneDailyClaimDay === day) {
+        toast(`🪙 Day ${day} ka bonus pehle hi claim ho chuka hai!`);
+        return;
+      }
+      uiState.phoneDailyClaimDay = day;
+      game.cash = (game.cash || 0) + 75;
+      if (M.sfx && M.sfx.victory) M.sfx.victory();
+      toast(`🏦 Day ${day} Bonus +75 Coins Wallet me aaye!`);
+      game.refreshUI();
+      game.saveNow(true);
+      this._renderPhone(false);
+    },
+    sendNeighbourTip(who) {
+      if (!game) return;
+      if ((game.cash || 0) < 20) { toast("🪙 Tip bhejne ke liye 20 Coins chahiye!"); return; }
+      game.cash -= 20;
+      this._appendMpChat(who, `Arey waah! +20 Coins gift ke liye dil se shukriya bhai! 🙏😊`, uiState.mpName || "Player");
+      if (M.sfx && M.sfx.pickup) M.sfx.pickup();
+      toast(`💸 ${who} ko 20 Coins gift bheje!`);
+      game.refreshUI();
+      game.saveNow(true);
+      this._renderPhone(false);
     },
     _renderPhone(resetScroll = false) {
       const body = document.getElementById("ph-body");
@@ -9772,8 +10404,17 @@ window.__initSamoniosModules = function () {
       const app = uiState.phoneApp || "home";
       const photos = this._getPhonePhotos();
       const bn = window.BeatnestEngine;
+      const missions = this._ensurePhoneMissions(false);
+      const readyList = missions.filter(m => {
+        const ik = m.item === "berry" ? "berries" : m.item;
+        return ((game && game.inv && game.inv[ik]) || 0) >= m.qty;
+      });
+      const unread = uiState.phoneUnread || 0;
       if (app === "home") {
         const torchOn = !!(game && game.phoneTorchOn);
+        const coins = Math.round((game && game.cash) || 0);
+        const dayN = (game && game.dayCount) || 1;
+        const bio = (game && game.player && game.getBiome) ? game.getBiome(game.player.x, game.player.z).toUpperCase() : "COLONY";
         const curTr = bn && bn.getCurrent ? bn.getCurrent() : null;
         const bnPlaying = bn && bn.isPlaying && bn.isPlaying();
         const bnMini = curTr ? `<div class="bn-glass" style="display:flex;align-items:center;gap:7px;margin-bottom:6px;cursor:pointer" onclick="window.SamoniosUI.openPhoneApp('beatnest')">
@@ -9785,24 +10426,32 @@ window.__initSamoniosModules = function () {
           <button class="b-btn" style="padding:3px 7px;font-size:0.64rem" onclick="event.stopPropagation();window.BeatnestEngine&&window.BeatnestEngine.toggle()">${bnPlaying ? "⏸" : "▶"}</button>
         </div>` : "";
         body.innerHTML = `<div style="text-align:center;margin-bottom:5px">
-          <div style="font-size:0.74rem;font-weight:800;color:#ffe488">AFTERFALL OS 6</div>
-          <div style="font-size:0.58rem;color:#9bb0cc">${photos.length} Photos · ${torchOn ? "🔦 Torch ON" : "↕ Swipe / Scroll Apps"}</div>
+          <div style="font-size:0.74rem;font-weight:800;color:#ffe488">AFTERFALL OS 6.5</div>
+          <div style="font-size:0.56rem;color:#9bb0cc">Day ${dayN} · ${bio} · 🪙 ${coins}</div>
+        </div>
+        <div class="ph-card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:0.56rem;color:#dbeafe">
+          <span>📩 <b>${readyList.length}/${missions.length}</b> Ready</span>
+          <span>💬 <b>${unread}</b> Unread</span>
+          <button class="ph-chip" onclick="window.SamoniosUI.togglePhoneTorch()">${torchOn ? "🔦 ON" : "🔦 Off"}</button>
         </div>
         ${bnMini}
         <div class="ph-apps">
           <button class="ph-app bn-tile" id="ph-app-bn" onclick="window.SamoniosUI.openPhoneApp('beatnest')"><span>🎧</span><span>Beatnest</span></button>
+          <button class="ph-app" id="ph-app-call" onclick="window.SamoniosUI.openPhoneApp('phonecall')"><span>📞</span><span>Phone</span></button>
+          <button class="ph-app" id="ph-app-msg" onclick="window.SamoniosUI.openPhoneApp('messages')">${unread ? `<span class="ph-badge">${unread}</span>` : ""}<span>💬</span><span>Messages</span></button>
+          <button class="ph-app" id="ph-app-missions" onclick="window.SamoniosUI.openPhoneApp('missions')">${readyList.length ? `<span class="ph-badge ok">${readyList.length}</span>` : ""}<span>📩</span><span>Missions</span></button>
           <button class="ph-app" id="ph-app-cam" onclick="window.SamoniosUI.openPhoneApp('camera')"><span>📷</span><span>Camera</span></button>
           <button class="ph-app" id="ph-app-gal" onclick="window.SamoniosUI.openPhoneApp('gallery')"><span>🖼</span><span>Album</span></button>
-          <button class="ph-app" id="ph-app-msg" onclick="window.SamoniosUI.openPhoneApp('messages')"><span>💬</span><span>Messages</span></button>
+          <button class="ph-app" id="ph-app-gps" onclick="window.SamoniosUI.openPhoneApp('gps')"><span>🧭</span><span>GPS</span></button>
+          <button class="ph-app" id="ph-app-wallet" onclick="window.SamoniosUI.openPhoneApp('wallet')"><span>🏦</span><span>Wallet</span></button>
           <button class="ph-app" id="ph-app-torch" onclick="window.SamoniosUI.togglePhoneTorch()"><span>🔦</span><span>${torchOn ? "Torch ON" : "Torch"}</span></button>
           <button class="ph-app" id="ph-app-rad" onclick="window.SamoniosUI.openPhoneApp('radio')"><span>📻</span><span>Radio</span></button>
-          <button class="ph-app" id="ph-app-missions" onclick="window.SamoniosUI.openPhoneApp('missions')"><span>📩</span><span>Missions</span></button>
           <button class="ph-app" id="ph-app-note" onclick="window.SamoniosUI.openPhoneApp('notepad')"><span>📝</span><span>Notepad</span></button>
           <button class="ph-app" id="ph-app-wx" onclick="window.SamoniosUI.openPhoneApp('weather')"><span>🌤</span><span>Weather</span></button>
           <button class="ph-app" id="ph-app-vip" onclick="window.SamoniosUI.openCraftModal('vip')"><span>👑</span><span>Membership</span></button>
           <button class="ph-app" id="ph-app-rul" onclick="window.SamoniosUI.openPhoneApp('rules')"><span>📖</span><span>Rules</span></button>
           <button class="ph-app" id="ph-app-bag" onclick="window.SamoniosUI.openCraftModal('all')"><span>🎒</span><span>Bag/Craft</span></button>
-          <button class="ph-app" id="ph-app-bld" onclick="if(window.game)window.game.toggleBuildMode();window.SamoniosUI.togglePhone(false);"><span>🏗</span><span>Build</span></button>
+          <button class="ph-app" id="ph-app-bld" onclick="window.SamoniosUI.toggleBuildMode();window.SamoniosUI.togglePhone(false);"><span>🏗</span><span>Build</span></button>
           <button class="ph-app" onclick="window.SamoniosUI.openCraftModal('map')"><span>🗺</span><span>Map</span></button>
           <button class="ph-app" id="ph-app-quests" onclick="window.SamoniosUI.openCraftModal('mis')"><span>📜</span><span>Quests</span></button>
           <button class="ph-app" onclick="window.SamoniosUI.openCraftModal('shop')"><span>🏪</span><span>Shop</span></button>
@@ -9818,27 +10467,53 @@ window.__initSamoniosModules = function () {
       } else if (app === "rules") {
         body.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;padding:4px;font-size:0.64rem;color:#d6e6ff">
           <div style="font-size:0.72rem;font-weight:800;color:#ffe488">📖 GAME RULES &amp; GUIDE</div>
-          <div style="background:rgba(255,255,255,0.06);padding:8px;border-radius:10px;line-height:1.5">
-            1. <b>Survival:</b> Wood, Stone, Food collect karo aur Campfire pe meat pakao.<br/>
-            2. <b>🎧 Beatnest Music:</b> Kisi bhi Hindi/Punjabi/Global song ko search karke real full songs play karo!<br/>
-            3. <b>4-PIN Door Lock:</b> Build me 🔐 Lock dabake apna 4-digit PIN set &amp; confirm karo.<br/>
-            4. <b>Multiplayer:</b> Room code share karke dosto ke saath Voice &amp; Text chat karo.<br/>
-            5. <b>Membership:</b> 👑 Membership app se VIP maps, skins &amp; coins unlock karo!
+          <div class="ph-card" style="line-height:1.5">
+            1. <b>Survival:</b> Wood, Stone, Berries, Fish &amp; Meat collect karo.<br/>
+            2. <b>🎧 Beatnest Music:</b> Real online gaane search &amp; background play karo.<br/>
+            3. <b>📩 Neighbour Missions:</b> Sabhi ready orders ek button <b>⚡ Deliver All</b> se deke turant Coins kamao aur wahin se DM bhejo!<br/>
+            4. <b>📞 Phone &amp; GPS:</b> Neighbors ko call/msg karo, car dispatch mango, &amp; GPS se har island spot dhundo.<br/>
+            5. <b>🎣 Fishing:</b> Rod use karke shore pe fish pakdo &amp; Cook/Sell karo!
           </div>
         </div>`;
       } else if (app === "messages") {
-        const msgs = uiState.mpChatHistory || [];
+        uiState.phoneUnread = 0;
+        const contacts = ["All", "Sharma Ji", "Meera Aunty", "Raju Bhai", "Babloo", "Kisan Kaka", "Monty"];
+        const activeT = uiState.phoneMsgTarget || "All";
+        const allMsgs = uiState.mpChatHistory || [];
+        const me = uiState.mpName || "Player";
+        const msgs = activeT === "All"
+          ? allMsgs
+          : allMsgs.filter(m => m.name === activeT || m.to === activeT);
         const online = (uiState.mpConns || []).length;
-        body.innerHTML = `<div style="display:flex;flex-direction:column;height:100%;gap:6px">
-          <div style="font-size:0.7rem;font-weight:800;color:#ffe488;display:flex;justify-content:space-between">
+        const contactBar = contacts.map(c => `<button class="ph-chip${activeT === c ? " active" : ""}" onclick="window.SamoniosUI.selectPhoneChatTarget('${this._phEsc(c)}')">${this._phEsc(c.split(" ")[0])}</button>`).join("");
+        const msgHtml = msgs.length ? msgs.map(m => {
+          const isMe = m.name === me;
+          const toLabel = m.to && m.to !== me ? ` → ${this._phEsc(m.to.split(" ")[0])}` : "";
+          return `<div style="margin-bottom:5px;padding:5px 7px;border-radius:8px;${isMe ? "background:rgba(14,165,233,0.22);margin-left:14px;border:1px solid rgba(56,189,248,0.3)" : "background:rgba(255,255,255,0.07);margin-right:10px"}">
+            <div style="display:flex;justify-content:space-between;font-size:0.54rem;margin-bottom:1px">
+              <b style="color:${isMe ? "#7dd3fc" : "#ffe488"}">${this._phEsc(m.name)}${toLabel}</b>
+              <span style="color:#7f96b8">${this._phEsc(m.time || "")}</span>
+            </div>
+            <div style="font-size:0.61rem;color:#eaf2ff;word-break:break-word">${this._phEsc(m.text)}</div>
+          </div>`;
+        }).join("") : `<div style="color:#8ea6c8;text-align:center;margin-top:20px;font-size:0.62rem">Abhi koi message nahi.<br/>Neeche chip ya type karke hi bolo!</div>`;
+        body.innerHTML = `<div style="display:flex;flex-direction:column;height:100%;gap:5px">
+          <div style="font-size:0.68rem;font-weight:800;color:#ffe488;display:flex;justify-content:space-between;align-items:center">
             <span>💬 MESSAGES</span>
-            <span style="color:#8ce8a8">${online} Online</span>
+            <span style="color:#8ce8a8;font-size:0.56rem">${online ? `${online} P2P` : "Colony Chat"}</span>
           </div>
-          <div style="flex:1;overflow-y:auto;background:rgba(0,0,0,0.32);border-radius:10px;padding:6px;font-size:0.64rem;line-height:1.4;color:#d6e6ff">
-            ${msgs.length ? msgs.map(m => `<div style="margin-bottom:4px"><b style="color:#ffe488">${String(m.name).replace(/</g,"&lt;")}</b> <span style="color:#7f96b8;font-size:0.56rem">${m.time||""}</span><br/>${String(m.text).replace(/</g,"&lt;")}</div>`).join("") : `<div style="color:#8ea6c8;text-align:center;margin-top:24px">No messages yet.<br/>Say hi to your friends!</div>`}
+          <div class="ph-chips">${contactBar}</div>
+          <div id="ph-msg-list" style="flex:1;min-height:95px;overflow-y:auto;background:rgba(0,0,0,0.32);border-radius:10px;padding:6px">
+            ${msgHtml}
+          </div>
+          <div class="ph-chips">
+            <button class="ph-chip" onclick="window.SamoniosUI.sendPhoneMessage('Namaste!')">🙏 Namaste</button>
+            <button class="ph-chip" onclick="window.SamoniosUI.sendPhoneMessage('Saman la raha hu!')">📦 La raha</button>
+            <button class="ph-chip" onclick="window.SamoniosUI.sendPhoneMessage('Kya chahiye?')">❓ Chahiye</button>
+            <button class="ph-chip" onclick="window.SamoniosUI.sendPhoneMessage('Joke sunao!')">😂 Joke</button>
           </div>
           <div style="display:flex;gap:4px">
-            <input id="ph-msg-input" type="text" placeholder="Type message..." style="flex:1;min-width:0;padding:5px 7px;border-radius:8px;border:1px solid rgba(255,255,255,0.22);background:rgba(0,0,0,0.5);color:#fff;font-size:0.66rem" onkeydown="if(event.key==='Enter')window.SamoniosUI.sendPhoneMessage()" />
+            <input id="ph-msg-input" type="text" placeholder="Msg ${this._phEsc(activeT === "All" ? "Neighbours" : activeT)}..." style="flex:1;min-width:0;padding:5px 7px;border-radius:8px;border:1px solid rgba(255,255,255,0.22);background:rgba(0,0,0,0.5);color:#fff;font-size:0.64rem" onkeydown="if(event.key==='Enter')window.SamoniosUI.sendPhoneMessage()" />
             <button class="b-btn" style="padding:4px 9px" onclick="window.SamoniosUI.sendPhoneMessage()">➤</button>
           </div>
         </div>`;
@@ -9850,41 +10525,141 @@ window.__initSamoniosModules = function () {
           <button class="b-btn" style="justify-content:center" onclick="localStorage.setItem('afterfall_notepad',document.getElementById('ph-note-input').value);window.toast('📝 Note Saved!');">💾 Save Note</button>
         </div>`;
       } else if (app === "missions") {
-        if (!window._phoneMissions || !window._phoneMissions.length) {
-          const senders = ["Sharma Ji", "Meera Aunty", "Raju Bhai", "Babloo", "Kisan Kaka", "Monty"];
-          const tasks = [
-            { item: "stone", verb: "Patthar lao", min: 5, max: 20, rate: 18 },
-            { item: "wood", verb: "Lakdi lao", min: 5, max: 25, rate: 15 },
-            { item: "berry", verb: "Berries lao", min: 3, max: 15, rate: 20 },
-            { item: "raw_meat", verb: "Raw Meat lao", min: 2, max: 10, rate: 30 },
-            { item: "iron_ore", verb: "Iron Ore lao", min: 2, max: 10, rate: 40 }
-          ];
-          window._phoneMissions = [];
-          const count = 6 + Math.floor(Math.random() * 5);
-          for (let i = 0; i < count; i++) {
-            const s = senders[Math.floor(Math.random() * senders.length)];
-            const t = tasks[Math.floor(Math.random() * tasks.length)];
-            const qty = t.min + Math.floor(Math.random() * (t.max - t.min + 1));
-            window._phoneMissions.push({ sender: s, item: t.item, qty, reward: qty * t.rate, text: `${qty} ${t.verb}` });
-          }
-        }
-        const rows = window._phoneMissions.map((m, i) => {
-          const have = (game && game.inv ? (game.inv[m.item] || 0) : 0);
+        const readyCash = readyList.reduce((acc, m) => acc + m.reward, 0);
+        const misTarget = uiState.phoneMissionTarget || (missions[0] ? missions[0].sender : "Sharma Ji");
+        const allSenders = ["Sharma Ji", "Meera Aunty", "Raju Bhai", "Babloo", "Kisan Kaka", "Monty"];
+        const rows = missions.length ? missions.map((m, i) => {
+          const ik = m.item === "berry" ? "berries" : m.item;
+          const have = (game && game.inv ? (game.inv[ik] || 0) : 0);
           const ok = have >= m.qty;
-          return `<div style="background:rgba(255,255,255,0.06);padding:6px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:6px">
-            <div style="font-size:0.62rem;color:#dce8f8"><b>${m.sender}:</b> ${m.text}<br/><span style="color:#ffd24a">Reward: +${m.reward}🪙</span> (${have}/${m.qty})</div>
-            <button class="b-btn" style="padding:4px 7px;font-size:0.6rem;${ok ? "background:#2c8a4b;color:#fff" : "opacity:0.6"}" onclick="window.SamoniosUI.completePhoneMission(${i})">${ok ? "✅ Claim" : "⏳"}</button>
+          return `<div class="ph-card" style="display:flex;justify-content:space-between;align-items:center;gap:5px">
+            <div style="flex:1;min-width:0;font-size:0.59rem;color:#dce8f8;line-height:1.35">
+              <div><b style="color:#fff">${this._phEsc(m.sender)}</b> <span style="color:#93c5fd;font-size:0.51rem">(${this._phEsc(m.house)})</span></div>
+              <div>${this._phEsc(m.text)} · <span style="color:${ok ? "#4ade80" : "#fbbf24"};font-weight:700">${have}/${m.qty}</span></div>
+              <div style="color:#ffd24a;font-size:0.54rem">+${m.reward}🪙 Coins</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:3px;flex-shrink:0">
+              <button class="b-btn" style="padding:3px 7px;font-size:0.56rem;${ok ? "background:#16a34a;color:#fff;border-color:#4ade80" : "opacity:0.58"}" onclick="window.SamoniosUI.completePhoneMission(${i})">${ok ? "✅ Give" : "⏳ Wait"}</button>
+              <button class="b-btn" style="padding:2px 7px;font-size:0.54rem" onclick="window.SamoniosUI.messageNeighbourFromMission('${this._phEsc(m.sender)}')">💬 Msg</button>
+            </div>
           </div>`;
-        }).join("");
-        body.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;padding:4px">
-          <div style="font-size:0.7rem;font-weight:800;color:#ffe488">📩 NEIGHBOUR MISSIONS (${window._phoneMissions.length})</div>
+        }).join("") : `<div class="ph-card" style="text-align:center;color:#86efac;font-size:0.64rem;padding:12px">🎉 Sabhi Neighbour orders deliver ho gaye!<br/><button class="b-btn" style="margin-top:6px" onclick="window.SamoniosUI.refreshPhoneMissions()">🔄 Naye Orders Mangao</button></div>`;
+        const recentDM = (uiState.mpChatHistory || []).filter(m => m.name === misTarget || m.to === misTarget).slice(-2);
+        const dmPreview = recentDM.length ? recentDM.map(m => `<div style="font-size:0.54rem;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b style="color:#ffe488">${this._phEsc(m.name)}:</b> ${this._phEsc(m.text)}</div>`).join("") : `<div style="font-size:0.53rem;color:#94a3b8">${this._phEsc(misTarget)} ko seedha yahan se message bhejo!</div>`;
+        body.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;padding:3px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:0.68rem;font-weight:800;color:#ffe488">📩 NEIGHBOURS (${missions.length})</span>
+            <button class="ph-chip" onclick="window.SamoniosUI.refreshPhoneMissions()">🔄 Refresh</button>
+          </div>
+          <button class="b-btn" style="width:100%;justify-content:center;padding:6px;font-size:0.63rem;${readyList.length ? "background:linear-gradient(135deg,#15803d,#16a34a);color:#fff;border-color:#4ade80;font-weight:800" : "opacity:0.65"}" onclick="window.SamoniosUI.deliverAllPhoneMissions()">
+            ${readyList.length ? `⚡ Deliver All Ready (${readyList.length}) · +${readyCash}🪙` : `⏳ 0 Ready Orders (Collect Items First)`}
+          </button>
           ${rows}
+          <div class="ph-card" style="display:flex;flex-direction:column;gap:4px;border-color:rgba(56,189,248,0.35)">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
+              <span style="font-size:0.58rem;font-weight:800;color:#7dd3fc">💬 Direct Msg</span>
+              <select id="ph-mis-target" onchange="window.SamoniosUI.messageNeighbourFromMission(this.value)" style="background:#0f172a;color:#ffe488;border:1px solid rgba(255,255,255,0.2);border-radius:6px;padding:1px 4px;font-size:0.55rem">
+                ${allSenders.map(s => `<option value="${this._phEsc(s)}"${s === misTarget ? " selected" : ""}>${this._phEsc(s)}</option>`).join("")}
+              </select>
+              <button class="ph-chip" onclick="window.SamoniosUI.selectPhoneChatTarget('${this._phEsc(misTarget)}');window.SamoniosUI.openPhoneApp('messages')">Inbox ↗</button>
+            </div>
+            ${dmPreview}
+            <div class="ph-chips">
+              <button class="ph-chip" onclick="window.SamoniosUI.sendMissionDirectMsg('Abhi la raha hu!')">📦 La raha</button>
+              <button class="ph-chip" onclick="window.SamoniosUI.sendMissionDirectMsg('Kya saman chahiye?')">❓ Order</button>
+              <button class="ph-chip" onclick="window.SamoniosUI.sendMissionDirectMsg('Thoda ruk jao bhai')">⏳ Ruko</button>
+            </div>
+            <div style="display:flex;gap:4px">
+              <input id="ph-mis-msg-in" type="text" placeholder="Message ${this._phEsc(misTarget)}..." style="flex:1;min-width:0;padding:4px 7px;border-radius:8px;border:1px solid rgba(255,255,255,0.22);background:rgba(0,0,0,0.5);color:#fff;font-size:0.62rem" onkeydown="if(event.key==='Enter')window.SamoniosUI.sendMissionDirectMsg()" />
+              <button class="b-btn" style="padding:4px 8px;font-size:0.64rem" onclick="window.SamoniosUI.sendMissionDirectMsg()">➤</button>
+            </div>
+          </div>
+        </div>`;
+      } else if (app === "phonecall") {
+        const contacts = ["Sharma Ji", "Meera Aunty", "Raju Bhai", "Babloo", "Kisan Kaka", "Monty"];
+        const logs = uiState.phoneCallLog || [];
+        body.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;padding:3px">
+          <div style="font-size:0.7rem;font-weight:800;color:#ffe488">📞 SPEED DIAL &amp; SERVICES</div>
+          <button class="b-btn" style="justify-content:center;background:rgba(14,165,233,0.22);border-color:#38bdf8" onclick="window.SamoniosUI.callPhoneContact('dispatch_car')">🚗 Call Garage Valet (Bring Nearest Car)</button>
+          <button class="b-btn" style="justify-content:center" onclick="window.SamoniosUI.callPhoneContact('patrol_tip')">🆘 Call Colony Scout (Intel &amp; Safety)</button>
+          <div style="font-size:0.6rem;font-weight:700;color:#93c5fd;margin-top:2px">Colony Neighbours</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+            ${contacts.map(c => `<button class="b-btn" style="padding:5px 6px;font-size:0.57rem;justify-content:space-between" onclick="window.SamoniosUI.callPhoneContact('${this._phEsc(c)}')"><span>📞 ${this._phEsc(c.split(" ")[0])}</span><span style="color:#4ade80">●</span></button>`).join("")}
+          </div>
+          <div style="font-size:0.58rem;font-weight:700;color:#cbd5e1;margin-top:2px">Recent Calls</div>
+          ${logs.length ? logs.map(l => `<div class="ph-card" style="font-size:0.55rem;color:#dce8f8"><b style="color:#ffe488">${this._phEsc(l.who)}</b> <span style="color:#94a3b8">${this._phEsc(l.tm)}</span><br/>${this._phEsc(l.msg)}</div>`).join("") : `<div style="font-size:0.58rem;color:#94a3b8;text-align:center;padding:6px">Tap any contact above to call!</div>`}
+        </div>`;
+      } else if (app === "wallet") {
+        const coins = Math.round((game && game.cash) || 0);
+        const dayN = Math.max(1, (game && game.dayCount) || 1);
+        const claimed = uiState.phoneDailyClaimDay === dayN;
+        body.innerHTML = `<div style="display:flex;flex-direction:column;gap:7px;padding:4px">
+          <div style="font-size:0.7rem;font-weight:800;color:#ffe488">🏦 AFTERFALL PAY WALLET</div>
+          <div class="ph-card" style="background:linear-gradient(145deg,rgba(245,158,11,0.22),rgba(15,23,42,0.75));border-color:rgba(251,191,36,0.45);text-align:center;padding:10px">
+            <div style="font-size:0.56rem;color:#fde68a">Available Balance</div>
+            <div style="font-size:1.25rem;font-weight:900;color:#fff;margin:2px 0">🪙 ${coins}</div>
+            <div style="font-size:0.54rem;color:#cbd5e1">Day ${dayN} Survivor · ${this.isVip() ? "👑 VIP Active" : "Standard Tier"}</div>
+          </div>
+          <button class="b-btn" style="justify-content:center;${claimed ? "opacity:0.6" : "background:#16a34a;color:#fff;border-color:#4ade80"}" onclick="window.SamoniosUI.claimDailyWalletBonus()">
+            ${claimed ? `✅ Day ${dayN} Bonus Claimed` : `🎁 Claim Day ${dayN} Bonus (+75🪙)`}
+          </button>
+          <div style="font-size:0.58rem;color:#93c5fd;font-weight:700">Quick Neighbour Gift (20🪙)</div>
+          <div class="ph-chips">
+            <button class="ph-chip" onclick="window.SamoniosUI.sendNeighbourTip('Sharma Ji')">🎁 Sharma Ji</button>
+            <button class="ph-chip" onclick="window.SamoniosUI.sendNeighbourTip('Meera Aunty')">🎁 Meera Aunty</button>
+            <button class="ph-chip" onclick="window.SamoniosUI.sendNeighbourTip('Raju Bhai')">🎁 Raju Bhai</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+            <button class="b-btn" style="justify-content:center" onclick="window.SamoniosUI.openCraftModal('shop')">🏪 Shop</button>
+            <button class="b-btn" style="justify-content:center" onclick="window.SamoniosUI.openCraftModal('vip')">👑 VIP</button>
+          </div>
+        </div>`;
+      } else if (app === "gps") {
+        const p = game && game.player ? game.player : { x: 0, z: 0 };
+        const yaw = game ? (game.camYaw || 0) : 0;
+        const deg = Math.round(((((-yaw * 180) / Math.PI) % 360) + 360) % 360);
+        const dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+        const head = dirs[Math.round(deg / 45) % 8];
+        const bio = (game && game.getBiome) ? game.getBiome(p.x, p.z).toUpperCase() : "COLONY";
+        const w = game && game.world;
+        const spots = [];
+        if (w) {
+          if (w.bigHouse) spots.push({ n: "🏰 3-Floor Manor", x: w.bigHouse.x, z: w.bigHouse.z });
+          if (w.garageZone) spots.push({ n: "🚗 Main Garage", x: w.garageZone.x, z: w.garageZone.z });
+          if (w.shop) spots.push({ n: "🏪 Island Shop", x: w.shop.x, z: w.shop.z });
+          if (w.farmZone) spots.push({ n: "🌾 East Farm", x: w.farmZone.x, z: w.farmZone.z });
+          if (w.sanctuary) spots.push({ n: "⛩ Sanctuary", x: w.sanctuary.x, z: w.sanctuary.z });
+          if (w.zooZone) spots.push({ n: "🦁 Wildlife Zoo", x: w.zooZone.x, z: w.zooZone.z });
+          if (w.forestZone) spots.push({ n: "🌲 Deep Forest", x: w.forestZone.x, z: w.forestZone.z });
+          if (w.iceZone) spots.push({ n: "❄ Iceland Glacier", x: w.iceZone.x, z: w.iceZone.z });
+          if (w.boathousePier) spots.push({ n: "⛵ Harbor Pier", x: w.boathousePier.x, z: w.boathousePier.z });
+          if (w.secretCratesZone) spots.push({ n: "💎 Secret Crates Cove", x: w.secretCratesZone.x, z: w.secretCratesZone.z });
+          if (w.pois) w.pois.forEach(q => {
+            if (!spots.some(s => Math.hypot(s.x - q.x, s.z - q.z) < 20)) spots.push({ n: "📍 " + q.n, x: q.x, z: q.z });
+          });
+        }
+        const arrows = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
+        const gpsRows = spots.map(sp => {
+          const dx = sp.x - p.x, dz = sp.z - p.z, d = Math.round(Math.hypot(dx, dz));
+          const worldAng = Math.atan2(dx, -dz);
+          const relAng = ((((worldAng - (-yaw)) * 180) / Math.PI) % 360 + 360) % 360;
+          const arr = arrows[Math.round(relAng / 45) % 8];
+          return { ...sp, d, arr };
+        }).sort((a, b) => a.d - b.d).map(sp => `<div class="ph-card" style="display:flex;justify-content:space-between;align-items:center;font-size:0.59rem"><span>${sp.n}</span><span style="color:#7dd3fc;font-weight:800">${sp.arr} ${sp.d}m</span></div>`).join("");
+        body.innerHTML = `<div style="display:flex;flex-direction:column;gap:5px;padding:3px">
+          <div style="font-size:0.7rem;font-weight:800;color:#ffe488">🧭 LIVE GPS &amp; COMPASS</div>
+          <div class="ph-card" style="display:flex;justify-content:space-between;font-size:0.6rem;color:#e2e8f0">
+            <span>Heading: <b style="color:#4ade80">${head} (${deg}°)</b></span>
+            <span>Pos: <b>${Math.round(p.x)}, ${Math.round(p.z)}</b></span>
+          </div>
+          <div style="font-size:0.54rem;color:#93c5fd">Current Biome: <b>${bio}</b></div>
+          ${gpsRows || `<div style="font-size:0.6rem;color:#94a3b8">Start game to scan landmarks.</div>`}
         </div>`;
       } else if (app === "radio") {
         const muted = !!(M.sfx && M.sfx.muted);
         body.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;padding:6px">
           <div style="font-size:0.72rem;font-weight:800;color:#ffe488">📻 AFTERFALL RADIO</div>
-          <div style="font-size:0.64rem;color:#bcd0ea;background:rgba(255,255,255,0.06);padding:8px;border-radius:10px">
+          <div class="ph-card" style="font-size:0.64rem;color:#bcd0ea">
             Now Playing: <b>Island Survival FM</b><br/>Status: ${muted ? "🔇 Muted" : "🔊 Playing"}
           </div>
           <button class="b-btn" onclick="if(window.game)window.game._useRoomRadio({x:0,z:0});">🎵 Play / Pick Song (Radio)</button>
@@ -9893,17 +10668,27 @@ window.__initSamoniosModules = function () {
           <button class="b-btn" onclick="window.SamoniosUI.openCraftModal('vip')">🎵 Open Full BGM List</button>
         </div>`;
       } else if (app === "weather") {
-        const p = game && game.player ? game.player : { x: 0, z: 0, hp: 100, hunger: 100, stamina: 100 };
+        const p = game && game.player ? game.player : { x: 0, z: 0, hp: 100, hunger: 100, stamina: 100, thirst: 100 };
         const b = game && game.getBiome ? game.getBiome(p.x, p.z) : "oak";
         const s = (game && game.season) ? game.season.toUpperCase() : "SUMMER";
-        body.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;padding:6px;font-size:0.66rem;color:#d6e4f5">
-          <div style="font-size:0.72rem;font-weight:800;color:#ffe488">🌤 WEATHER &amp; GPS</div>
-          <div style="background:rgba(255,255,255,0.06);padding:8px;border-radius:10px;line-height:1.55">
-            <div>🌍 Biome: <b>${b.toUpperCase()}</b></div>
-            <div>🌦 Season: <b>${s}</b></div>
+        const tod = game ? (game.timeOfDay || 0.34) : 0.34;
+        const isNight = tod < 0.22 || tod > 0.78;
+        const tempC = b === "ice" || s === "WINTER" ? -4 : (isNight ? 21 : 31);
+        const wxTxt = game && game.weather ? String(game.weather).toUpperCase() : (b === "ice" ? "SNOWY" : "CLEAR");
+        body.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;padding:5px;font-size:0.63rem;color:#d6e4f5">
+          <div style="font-size:0.72rem;font-weight:800;color:#ffe488">🌤 WEATHER &amp; VITALS</div>
+          <div class="ph-card" style="line-height:1.55">
+            <div>${isNight ? "🌙 Night" : "☀ Day"} · <b>${tempC}°C (${wxTxt})</b></div>
+            <div>🌍 Biome: <b>${b.toUpperCase()}</b> · Season: <b>${s}</b></div>
             <div>📍 GPS: <b>X:${Math.round(p.x)} Z:${Math.round(p.z)}</b></div>
-            <div>❤️ HP: <b>${Math.round(p.hp)}</b> | 🍗 ${Math.round(p.hunger)}</div>
           </div>
+          <div class="ph-card" style="display:flex;flex-direction:column;gap:5px">
+            <div>❤️ HP <b>${Math.round(p.hp)}</b><div class="ph-bar"><i style="width:${Math.min(100, Math.round(p.hp))}%;background:#ef4444"></i></div></div>
+            <div>⚡ Stamina <b>${Math.round(p.stamina)}</b><div class="ph-bar"><i style="width:${Math.min(100, Math.round(p.stamina))}%;background:#38bdf8"></i></div></div>
+            <div>🍗 Hunger <b>${Math.round(p.hunger)}</b><div class="ph-bar"><i style="width:${Math.min(100, Math.round(p.hunger))}%;background:#f59e0b"></i></div></div>
+            <div>💧 Thirst <b>${Math.round(p.thirst || 100)}</b><div class="ph-bar"><i style="width:${Math.min(100, Math.round(p.thirst || 100))}%;background:#06b6d4"></i></div></div>
+          </div>
+          <button class="b-btn" style="justify-content:center" onclick="window.SamoniosUI.openPhoneApp('gps')">🧭 Open Live GPS</button>
         </div>`;
       } else if (app === "camera") {
         const facing = uiState.phoneCamFacing || "back";
