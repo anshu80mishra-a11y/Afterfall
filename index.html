@@ -4379,7 +4379,7 @@ window.__initSamoniosModules = function () {
         this.scene.add(gSign);
       }
 
-      // 0b. WAREHOUSE Building near Colony
+      // 0b. WAREHOUSE Building near Colony (with solid wall collisions)
       const whX = 42, whZ = -8, whY = Math.max(0.5, hAt(whX, whZ));
       const wh = new T.Group(); wh.position.set(whX, whY, whZ);
       const whBody = new T.Mesh(new T.BoxGeometry(16, 7.5, 11), new T.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 }));
@@ -4391,15 +4391,19 @@ window.__initSamoniosModules = function () {
       const whSign = makeSign("WAREHOUSE", "#1e293b", "#f59e0b", "#fef08a", 7.2, 1.6);
       whSign.position.set(0, 9.6, 5.4); wh.add(whSign);
       this.scene.add(wh);
+      if (!this.houseWallCols) this.houseWallCols = [];
+      this.houseWallCols.push({ xMin: whX - 8.1, xMax: whX + 8.1, zMin: whZ - 5.6, zMax: whZ + 5.6, yMin: whY - 0.5, yMax: whY + 8.5 });
       this.world.pois.push({ n: "Warehouse", x: whX, z: whZ });
 
-      // 1. Coastal Lighthouse with rotating beacon (easy to spot)
+      // 1. Coastal Lighthouse with rotating beacon, solid core & walkable STAIRS to the top!
       const lhX = -78, lhZ = -68, lhY = Math.max(0.5, hAt(lhX, lhZ));
       const lh = new T.Group(); lh.position.set(lhX, lhY, lhZ);
       const baseM = new T.Mesh(new T.CylinderGeometry(3.2, 4.4, 22, 10), new T.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.7 }));
       baseM.position.y = 11; lh.add(baseM);
       const stripe = new T.Mesh(new T.CylinderGeometry(3.55, 3.85, 5.2, 10), new T.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.6 }));
       stripe.position.y = 14; lh.add(stripe);
+      const deckM = new T.Mesh(new T.CylinderGeometry(4.4, 4.4, 0.45, 12), new T.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 }));
+      deckM.position.y = 21.8; lh.add(deckM);
       const lamp = new T.Mesh(new T.CylinderGeometry(2.1, 2.1, 2.6, 8), new T.MeshBasicMaterial({ color: 0xffe488 }));
       lamp.position.y = 23.2; lh.add(lamp);
       const cap = new T.Mesh(new T.ConeGeometry(2.8, 3.2, 8), new T.MeshStandardMaterial({ color: 0x1e293b }));
@@ -4409,7 +4413,51 @@ window.__initSamoniosModules = function () {
       const beamMat = new T.MeshBasicMaterial({ color: 0xfff3b0, transparent: true, opacity: 0.16, side: T.DoubleSide, depthWrite: false });
       beacon.add(new T.Mesh(beamG, beamMat));
       lh.add(beacon);
+
+      // Exterior Walkable Staircase up to Lighthouse Top Deck (22m tall)
+      const stW = 2.6, stLen = 30.0, stX = 5.4;
+      const stairMat = new T.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 });
+      const stepsCnt = 24;
+      for (let i = 0; i <= stepsCnt; i++) {
+        const t = i / stepsCnt;
+        const step = new T.Mesh(new T.BoxGeometry(stW, 0.35, 1.35), stairMat);
+        step.position.set(stX, t * 21.8, (stLen * 0.5) - t * stLen);
+        lh.add(step);
+      }
+      // Bridge platform from top of stairs onto Lighthouse deck
+      const bridge = new T.Mesh(new T.BoxGeometry(4.2, 0.4, 3.0), stairMat);
+      bridge.position.set(3.4, 21.8, -stLen * 0.5);
+      lh.add(bridge);
+      // Handrails along stairs
+      const railMat = new T.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.3 });
+      const railLen = Math.hypot(stLen, 21.8);
+      const railPitch = Math.atan2(21.8, stLen);
+      for (const side of [-1.2, 1.2]) {
+        const rail = new T.Mesh(new T.BoxGeometry(0.16, 0.16, railLen), railMat);
+        rail.position.set(stX + side, 11.8, 0);
+        rail.rotation.x = railPitch;
+        lh.add(rail);
+      }
+
       this.scene.add(lh);
+      if (!this.houseWalkSurfaces) this.houseWalkSurfaces = [];
+      // Walkable ramp along stairs (ascending toward -Z)
+      this.houseWalkSurfaces.push({
+        kind: "rampZ",
+        xMin: lhX + stX - stW * 0.55,
+        xMax: lhX + stX + stW * 0.55,
+        zMin: lhZ - stLen * 0.5 - 1.0,
+        zMax: lhZ + stLen * 0.5 + 1.0,
+        y0: lhY,
+        y1: lhY + 21.8,
+        dir: -1
+      });
+      // Walkable bridge + top observation deck
+      this.houseWalkSurfaces.push({ xMin: lhX + 1.0, xMax: lhX + stX + 1.4, zMin: lhZ - stLen * 0.5 - 2.0, zMax: lhZ - stLen * 0.5 + 2.0, y: lhY + 21.8 });
+      this.houseWalkSurfaces.push({ xMin: lhX - 4.3, xMax: lhX + 4.3, zMin: lhZ - 4.3, zMax: lhZ + 4.3, y: lhY + 21.8 });
+      // Solid Lighthouse tower collision (prevents clipping inside)
+      this.houseWallCols.push({ xMin: lhX - 3.6, xMax: lhX + 3.6, zMin: lhZ - 3.6, zMax: lhZ + 3.6, yMin: lhY - 0.5, yMax: lhY + 21.6 });
+
       this._lighthouseBeacon = beacon;
       this.world.pois.push({ n: "Coastal Lighthouse", x: lhX, z: lhZ });
 
