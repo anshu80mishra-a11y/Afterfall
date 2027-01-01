@@ -4143,7 +4143,8 @@ window.__initSamoniosModules = function () {
       this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
       const dpr = window.devicePixelRatio || 1;
       const prMap = { low: 0.9, medium: 1.05, high: Math.min(dpr, 1.35), ultra: Math.min(dpr, 1.75) };
-      this.renderer.setPixelRatio(this.isPreview ? 1 : (prMap[this.graphics] || 1.15));
+      const maxPr = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 1.15 : 1.5;
+      this.renderer.setPixelRatio(this.isPreview ? 1 : Math.min(maxPr, prMap[this.graphics] || 1.0));
       this.renderer.setSize(w, h);
     }
 
@@ -4517,15 +4518,54 @@ window.__initSamoniosModules = function () {
       const gPk = M.getGeo("col_pk", () => new T.BoxGeometry(0.16, 0.72, 1.2));
       const gLp = M.getGeo("col_lp", () => new T.BoxGeometry(0.24, 0.28, 0.24));
 
+      this.colonyHouseDoors = [];
+      const gWallBack = M.getGeo("col_wb", () => new T.BoxGeometry(4.2, 2.5, 0.22));
+      const gWallSide = M.getGeo("col_ws", () => new T.BoxGeometry(0.22, 2.5, 3.4));
+      const gWallFrontSide = M.getGeo("col_wfs", () => new T.BoxGeometry(1.55, 2.5, 0.22));
+      const gWallFrontTop = M.getGeo("col_wft", () => new T.BoxGeometry(1.1, 0.65, 0.22));
+      const gFloorIn = M.getGeo("col_fl", () => new T.BoxGeometry(4.0, 0.1, 3.2));
+      const gBedBase = M.getGeo("col_bb", () => new T.BoxGeometry(1.4, 0.35, 0.85));
+      const gBedPillow = M.getGeo("col_bp", () => new T.BoxGeometry(0.35, 0.14, 0.65));
+      const gTblTop = M.getGeo("col_tt", () => new T.BoxGeometry(0.95, 0.08, 0.65));
+      const gTblLeg = M.getGeo("col_tl", () => new T.BoxGeometry(0.08, 0.62, 0.08));
+      const floorMat = M.getMat("col_flm", 0x8b6239);
+      const bedMat = M.getMat("col_bdm", 0xc84b31);
+      const pillowMat = M.getMat("col_plm", 0xf5f0e6);
+
       for (const h of specs) {
         const hy = this.world.getHeight(h.x, h.z);
         const hg = new T.Group(); hg.position.set(h.x, hy, h.z); hg.rotation.y = h.rot;
         const wallM = M.getMat("col_w_" + h.wall, h.wall), roofM = M.getMat("col_r_" + h.roof, h.roof);
         const pl = new T.Mesh(gPl, plinthM); pl.position.set(0, 0.18, 0.25); hg.add(pl);
-        const body = new T.Mesh(gBd, wallM); body.position.set(0, 1.55, -0.2); body.castShadow = true; body.receiveShadow = true; hg.add(body);
+        const flIn = new T.Mesh(gFloorIn, floorMat); flIn.position.set(0, 0.36, -0.2); flIn.receiveShadow = true; hg.add(flIn);
+
+        // Hollow walls (center z = -0.2, width = 4.2, depth = 3.4)
+        const wBack = new T.Mesh(gWallBack, wallM); wBack.position.set(0, 1.55, -1.79); wBack.castShadow = true; wBack.receiveShadow = true; hg.add(wBack);
+        const wLeft = new T.Mesh(gWallSide, wallM); wLeft.position.set(-1.99, 1.55, -0.2); wLeft.castShadow = true; wLeft.receiveShadow = true; hg.add(wLeft);
+        const wRight = new T.Mesh(gWallSide, wallM); wRight.position.set(1.99, 1.55, -0.2); wRight.castShadow = true; wRight.receiveShadow = true; hg.add(wRight);
+        const wFrontL = new T.Mesh(gWallFrontSide, wallM); wFrontL.position.set(-1.325, 1.55, 1.39); wFrontL.castShadow = true; wFrontL.receiveShadow = true; hg.add(wFrontL);
+        const wFrontR = new T.Mesh(gWallFrontSide, wallM); wFrontR.position.set(1.325, 1.55, 1.39); wFrontR.castShadow = true; wFrontR.receiveShadow = true; hg.add(wFrontR);
+        const wFrontTop = new T.Mesh(gWallFrontTop, wallM); wFrontTop.position.set(0, 2.475, 1.39); hg.add(wFrontTop);
+
         const rf = new T.Mesh(gRf, roofM); rf.position.set(0, 3.55, -0.2); rf.rotation.y = Math.PI / 4; hg.add(rf);
         const chim = new T.Mesh(gCh, plinthM); chim.position.set(1.2, 3.65, -0.8); hg.add(chim);
-        const door = new T.Mesh(gDr, darkW); door.position.set(0, 1.25, 1.54); hg.add(door);
+
+        // Hinged working door
+        const doorPivot = new T.Group();
+        doorPivot.position.set(-0.46, 1.25, 1.42);
+        const door = new T.Mesh(gDr, darkW);
+        door.position.set(0.46, 0, 0);
+        doorPivot.add(door);
+        hg.add(doorPivot);
+
+        // Interior furniture (bed + table)
+        const bed = new T.Mesh(gBedBase, bedMat); bed.position.set(-1.15, 0.56, -1.05); hg.add(bed);
+        const pillow = new T.Mesh(gBedPillow, pillowMat); pillow.position.set(-1.62, 0.78, -1.05); hg.add(pillow);
+        const tbl = new T.Mesh(gTblTop, darkW); tbl.position.set(1.15, 0.96, -0.95); hg.add(tbl);
+        [[-0.38, -0.24], [0.38, -0.24], [-0.38, 0.24], [0.38, 0.24]].forEach(([lx, lz]) => {
+          const leg = new T.Mesh(gTblLeg, darkW); leg.position.set(1.15 + lx, 0.65, -0.95 + lz); hg.add(leg);
+        });
+
         [-1.25, 1.25].forEach(wx => {
           const w = new T.Mesh(gWn, winM); w.position.set(wx, 1.65, 1.54); hg.add(w);
         });
@@ -4540,7 +4580,25 @@ window.__initSamoniosModules = function () {
         this.scene.add(hg);
         this.landmarkGroups.push({ group: hg, x: h.x, z: h.z, r: 8 });
         this.colonyHouses.push({ x: h.x, z: h.z, label: h.label });
-        this.worldColliders.push({ type: "box", x: h.x, z: h.z, rot: h.rot, hx: 2.35, hz: 1.95, yMin: hy - 0.5, yMax: hy + 3.8 });
+
+        const cosR = Math.cos(h.rot), sinR = Math.sin(h.rot);
+        const addHouseBox = (lx, lz, hx, hz, yMax = hy + 3.5) => {
+          const wx = h.x + lx * cosR + lz * sinR;
+          const wz = h.z - lx * sinR + lz * cosR;
+          const col = { type: "box", x: wx, z: wz, rot: h.rot, hx, hz, yMin: hy - 0.5, yMax };
+          this.worldColliders.push(col);
+          return col;
+        };
+        addHouseBox(0, -1.79, 2.15, 0.16);   // Back wall
+        addHouseBox(-1.99, -0.2, 0.16, 1.72); // Left wall
+        addHouseBox(1.99, -0.2, 0.16, 1.72);  // Right wall
+        addHouseBox(-1.325, 1.39, 0.8, 0.16); // Front-left wall
+        addHouseBox(1.325, 1.39, 0.8, 0.16);  // Front-right wall
+        const doorCol = addHouseBox(0, 1.42, 0.52, 0.16, hy + 2.4);
+        const doorWx = h.x + 1.42 * sinR;
+        const doorWz = h.z + 1.42 * cosR;
+        this.colonyHouseDoors.push({ label: h.label, x: doorWx, z: doorWz, y: hy, pivot: doorPivot, collider: doorCol, open: false, yMaxClosed: hy + 2.4 });
+
         this.lightSources.push({ x: h.x, y: hy + 2.2, z: h.z, color: 0xffc66e, intensity: 1.0, dist: 14 });
       }
 
@@ -5082,6 +5140,7 @@ window.__initSamoniosModules = function () {
         this.player.veh = sv; this.player.x = sv.x; this.player.z = sv.z; this.player.y = sv.y;
       }
       this.savedVehIdx = -1;
+      this._spawnTrafficCars();
 
       // Starter Farm Plots across BOTH Farms
       if (!this.savedFarms) {
@@ -6064,7 +6123,55 @@ window.__initSamoniosModules = function () {
       this.refreshUI();
     }
 
-    _useRoomRadio(b) {
+    _saveRadioSong(file) {
+      try {
+        localStorage.setItem("afterfall_radio_song_name", file.name || "Saved Song.mp3");
+        const req = indexedDB.open("afterfall_radio_db", 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains("songs")) db.createObjectStore("songs");
+        };
+        req.onsuccess = () => {
+          const db = req.result;
+          const tx = db.transaction("songs", "readwrite");
+          tx.objectStore("songs").put({ blob: file, name: file.name || "Saved Song.mp3" }, "last_song");
+        };
+      } catch (_) {}
+    }
+
+    _loadSavedRadioSong(autoPlay) {
+      return new Promise(resolve => {
+        try {
+          const req = indexedDB.open("afterfall_radio_db", 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains("songs")) db.createObjectStore("songs");
+          };
+          req.onsuccess = () => {
+            const db = req.result;
+            const tx = db.transaction("songs", "readonly");
+            const getReq = tx.objectStore("songs").get("last_song");
+            getReq.onsuccess = () => {
+              const data = getReq.result;
+              if (!data || !data.blob) { resolve(false); return; }
+              if (this._soloRadioAudio) { this._soloRadioAudio.pause(); }
+              this._soloRadioAudio = new Audio(URL.createObjectURL(data.blob));
+              this._soloRadioAudio.loop = true;
+              this._soloRadioAudio.volume = 0.85;
+              this._soloRadioName = data.name || "Saved Song.mp3";
+              if (autoPlay) {
+                this._soloRadioAudio.play().then(() => toast(`🎵 Playing: ${this._soloRadioName}`)).catch(() => toast("Tap again to play audio"));
+              }
+              resolve(true);
+            };
+            getReq.onerror = () => resolve(false);
+          };
+          req.onerror = () => resolve(false);
+        } catch (_) { resolve(false); }
+      });
+    }
+
+    _useRoomRadio(b, forcePick = false) {
       if (uiState.mpConns && uiState.mpConns.length) {
         this._roomRadioOn = !this._roomRadioOn;
         if (M.sfx && M.sfx.ensure) { M.sfx.ensure(); if (this._roomRadioOn && M.sfx.muted) M.sfx.muted = false; }
@@ -6072,9 +6179,20 @@ window.__initSamoniosModules = function () {
         toast(this._roomRadioOn ? "📻 Room Radio ON (Nearby friends can hear!)" : "📻 Room Radio OFF");
         return;
       }
-      if (this._soloRadioAudio && !this._soloRadioAudio.paused) {
-        this._soloRadioAudio.pause();
-        toast("📻 Radio Paused");
+      if (!forcePick && this._soloRadioAudio) {
+        if (!this._soloRadioAudio.paused) {
+          this._soloRadioAudio.pause();
+          toast("📻 Radio Paused");
+        } else {
+          this._soloRadioAudio.play().then(() => toast(`🎵 Resumed: ${this._soloRadioName || "Radio"}`)).catch(() => toast("Tap again to play audio"));
+        }
+        return;
+      }
+      if (!forcePick && !this._soloRadioAudio && !this._checkedSavedRadio) {
+        this._checkedSavedRadio = true;
+        this._loadSavedRadioSong(true).then(found => {
+          if (!found) this._useRoomRadio(b, true);
+        });
         return;
       }
       const inp = document.createElement("input");
@@ -6084,6 +6202,8 @@ window.__initSamoniosModules = function () {
         const f = inp.files && inp.files[0];
         if (inp.parentNode) inp.parentNode.removeChild(inp);
         if (!f) return;
+        this._saveRadioSong(f);
+        this._soloRadioName = f.name;
         if (this._soloRadioAudio) { this._soloRadioAudio.pause(); }
         this._soloRadioAudio = new Audio(URL.createObjectURL(f));
         this._soloRadioAudio.loop = true;
@@ -6125,6 +6245,24 @@ window.__initSamoniosModules = function () {
       if (p.veh) {
         return { kind: "exit_veh", label: `${p.veh.name} (Fuel ${Math.round(p.veh.fuel)}%)`, btn1: "Exit Vehicle", fn1: () => this.exitVehicle() };
       }
+      if (this.colonyHouseDoors && this.colonyHouseDoors.length) {
+        for (const cd of this.colonyHouseDoors) {
+          if (Math.hypot(cd.x - p.x, cd.z - p.z) < 2.4 && Math.abs(cd.y - p.y) < 3.0) {
+            return {
+              kind: "colony_door",
+              label: `${cd.label} Door`,
+              btn1: cd.open ? "🚪 Close Door" : "🚪 Open Door",
+              fn1: () => {
+                cd.open = !cd.open;
+                cd.pivot.rotation.y = cd.open ? Math.PI * 0.52 : 0;
+                cd.collider.yMax = cd.open ? -999 : cd.yMaxClosed;
+                M.sfx.pickup();
+                this.refreshUI();
+              }
+            };
+          }
+        }
+      }
       if (this.pet && !this.pet.dead && Math.hypot(this.pet.x - p.x, this.pet.z - p.z) < 3.2) {
         return { kind: "pet", label: `Buddy (${Math.round(this.pet.hp)} HP • ${this.pet.following ? "Following" : "Staying"})`, btn1: "Feed Meat / Pet", fn1: () => {
           if ((this.inv.raw_meat || 0) > 0 || (this.inv.cooked_meat || 0) > 0) {
@@ -6149,6 +6287,17 @@ window.__initSamoniosModules = function () {
       }
       if (nearNpc && (!nearVeh || dNpc < dVeh)) {
         const npc = nearNpc;
+        if (!npc.simpleMission) {
+          const pool = [
+            { item: "wood", label: "5 Wood", qty: 5, reward: 120 },
+            { item: "stone", label: "5 Stone", qty: 5, reward: 140 },
+            { item: "berry", label: "3 Berries", qty: 3, reward: 100 },
+            { item: "raw_meat", label: "2 Raw Meat", qty: 2, reward: 160 }
+          ];
+          npc.simpleMission = pool[Math.floor(Math.random() * pool.length)];
+        }
+        const sm = npc.simpleMission;
+        const hasQty = (this.inv[sm.item] || 0) >= sm.qty;
         return { kind: "npc", label: `${npc.name} (${npc.role})`, btn1: "💬 Hasi-Majak / Chat", fn1: () => {
           const line = npc.jokes[Math.floor(Math.random() * npc.jokes.length)];
           npc.yaw = Math.atan2(p.x - npc.x, p.z - npc.z);
@@ -6157,6 +6306,18 @@ window.__initSamoniosModules = function () {
           if (M.sfx.chuckle) M.sfx.chuckle(); else M.sfx.pickup();
           const nPitch = /Aunty|Visitor/i.test(npc.name) ? 1.12 : /Chintu/i.test(npc.name) ? 1.24 : 0.84;
           if (M.sfx.speak) M.sfx.speak(line, nPitch, 0.94);
+        }, btn2: hasQty ? `✅ Give ${sm.label} (+${sm.reward}🪙)` : `🎯 Need ${sm.label} (+${sm.reward}🪙)`, fn2: () => {
+          if ((this.inv[sm.item] || 0) >= sm.qty) {
+            this.inv[sm.item] -= sm.qty;
+            this.cash += sm.reward;
+            M.sfx.victory();
+            toast(`🎉 ${npc.name}: Shukriya! +${sm.reward} Coins mile!`);
+            npc.simpleMission = null;
+            this.refreshUI();
+            this.saveNow(true);
+          } else {
+            toast(`🎯 ${npc.name}: Mujhe ${sm.label} laake do, ${sm.reward} Coins dunga!`);
+          }
         }};
       }
       if (nearVeh) {
@@ -6384,10 +6545,103 @@ window.__initSamoniosModules = function () {
       this.floatingTexts.push({ x: wx, y: wy, z: wz, el, life: 0.95 });
     }
 
+    _spawnTrafficCars() {
+      this.trafficCars = [];
+      if (!this.world || !this.world.roads || !this.world.pois) return;
+      const roads = this.world.roads;
+      const pois = this.world.pois;
+      const count = Math.min(6, roads.length);
+      for (let i = 0; i < count; i++) {
+        const r = roads[i % roads.length];
+        const a = pois[r[0]], b = pois[r[1]];
+        if (!a || !b) continue;
+        const t = 0.2 + (i % 3) * 0.25;
+        const x = a.x + (b.x - a.x) * t;
+        const z = a.z + (b.z - a.z) * t;
+        const y = Math.max(0.5, this.world.getHeight(x, z));
+        const yaw = Math.atan2(b.x - a.x, b.z - a.z);
+        const mesh = M.createVehicleMesh ? M.createVehicleMesh("car") : null;
+        if (!mesh) continue;
+        mesh.position.set(x, y, z);
+        mesh.rotation.y = yaw;
+        this.scene.add(mesh);
+        this.trafficCars.push({
+          fromIdx: r[0], toIdx: r[1], x, y, z, yaw,
+          speed: 5.5 + (i % 3) * 1.1,
+          mesh
+        });
+      }
+    }
+
+    _hitsTrafficObstacle(x, z, selfCar) {
+      if (this.world.getHeight(x, z) < 0.28) return true; // avoid water
+      if (this.worldColliders) {
+        for (const c of this.worldColliders) {
+          if (c.yMax < 0.2) continue;
+          if (c.type === "box") {
+            const dx = x - c.x, dz = z - c.z;
+            const cos = Math.cos(-(c.rot || 0)), sin = Math.sin(-(c.rot || 0));
+            const lx = dx * cos - dz * sin, lz = dx * sin + dz * cos;
+            if (Math.abs(lx) < c.hx + 1.25 && Math.abs(lz) < c.hz + 1.25) return true;
+          } else if (c.r && Math.hypot(x - c.x, z - c.z) < c.r + 1.25) {
+            return true;
+          }
+        }
+      }
+      if (this.trafficCars) {
+        for (const other of this.trafficCars) {
+          if (other === selfCar) continue;
+          if (Math.hypot(x - other.x, z - other.z) < 4.0) return true;
+        }
+      }
+      if (this.player && Math.hypot(x - this.player.x, z - this.player.z) < 3.6) return true;
+      return false;
+    }
+
+    _updateTrafficCars(dt) {
+      if (!this.trafficCars || !this.trafficCars.length || !this.world || !this.world.pois) return;
+      const pois = this.world.pois;
+      const roads = this.world.roads;
+      for (const tc of this.trafficCars) {
+        const b = pois[tc.toIdx];
+        if (!b) continue;
+        const dx = b.x - tc.x, dz = b.z - tc.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist < 3.5) {
+          const nextEdges = roads.filter(r => r[0] === tc.toIdx || r[1] === tc.toIdx);
+          if (nextEdges.length) {
+            const pick = nextEdges[Math.floor(Math.random() * nextEdges.length)];
+            const nxt = pick[0] === tc.toIdx ? pick[1] : pick[0];
+            tc.fromIdx = tc.toIdx;
+            tc.toIdx = nxt;
+          } else {
+            const tmp = tc.fromIdx; tc.fromIdx = tc.toIdx; tc.toIdx = tmp;
+          }
+          continue;
+        }
+        const dirX = dx / dist, dirZ = dz / dist;
+        // Keep to right lane (+1.05m perpendicular)
+        const laneX = tc.x + (-dirZ) * 0.0;
+        const step = tc.speed * dt;
+        const nx = laneX + dirX * step;
+        const nz = tc.z + dirZ * step;
+        if (!this._hitsTrafficObstacle(nx, nz, tc)) {
+          tc.x = nx; tc.z = nz;
+          tc.y = Math.max(0.4, this.world.getHeight(tc.x, tc.z));
+          tc.yaw = Math.atan2(dirX, dirZ);
+        }
+        if (tc.mesh) {
+          tc.mesh.position.set(tc.x, tc.y, tc.z);
+          tc.mesh.rotation.y = tc.yaw;
+        }
+      }
+    }
+
     /* ---------- MAIN UPDATE LOOP ---------- */
     update(dt) {
       if (!this.running) return;
       dt = Math.min(dt, 0.05);
+      this._updateTrafficCars(dt);
       this.timeOfDay = (this.timeOfDay + dt / 240) % 1;
       this.totalDayTime = (this.totalDayTime || 0) + dt;
       this.seasonTimer = (this.seasonTimer ?? 95) - dt;
@@ -7296,13 +7550,15 @@ window.__initSamoniosModules = function () {
           });
         } else {
           npc.timer -= dt;
+          const tod = this.timeOfDay || 0.35;
+          const isNight = tod > 0.85 || tod < 0.22;
           if (npc.timer <= 0) {
-            npc.paused = !npc.paused;
-            npc.timer = npc.paused ? (2.5 + Math.random() * 3.5) : (3.5 + Math.random() * 4.0);
-            if (!npc.paused) {
-              const wp = npc.wps[Math.floor(Math.random() * npc.wps.length)];
-              npc.tx = wp[0] + (Math.random() - 0.5) * 2.2;
-              npc.tz = wp[1] + (Math.random() - 0.5) * 2.2;
+            npc.paused = isNight ? true : !npc.paused;
+            npc.timer = npc.paused ? (isNight ? 6.0 : 2.5 + Math.random() * 3.5) : (3.5 + Math.random() * 4.0);
+            if (!npc.paused || isNight) {
+              const wp = isNight ? npc.wps[0] : npc.wps[Math.floor(Math.random() * npc.wps.length)];
+              npc.tx = wp[0] + (Math.random() - 0.5) * 1.8;
+              npc.tz = wp[1] + (Math.random() - 0.5) * 1.8;
             }
           }
           let walking = false;
@@ -7886,6 +8142,22 @@ window.__initSamoniosModules = function () {
           }
           rp.x = d.x; rp.y = d.y; rp.z = d.z; rp.yaw = d.yaw || 0;
           if (rp.mesh) { rp.mesh.position.set(rp.x, rp.y, rp.z); rp.mesh.rotation.y = rp.yaw; }
+        }
+        if (d.type === "door_sync" && game.buildings) {
+          const door = game.buildings.find(b => b.type === "door" && Math.hypot(b.x - d.x, b.z - d.z) < 0.6);
+          if (door) {
+            if (typeof d.open === "boolean") {
+              door.open = d.open;
+              if (door.pivot) door.pivot.rotation.y = d.open ? Math.PI * 0.5 : 0;
+            }
+            if (d.pinHash) door.pinHash = String(d.pinHash);
+          }
+        }
+        if (d.type === "build_sync" && d.b && Number.isFinite(d.b.x) && Number.isFinite(d.b.z) && game.buildings) {
+          const exists = game.buildings.some(b => b.type === d.b.type && Math.hypot(b.x - d.b.x, b.z - d.b.z) < 0.5);
+          if (!exists && game.placeSyncedBuilding) {
+            game.placeSyncedBuilding(d.b);
+          }
         }
       });
       conn.on("close", () => {
@@ -8545,11 +8817,9 @@ window.__initSamoniosModules = function () {
                   <b style="color:#ffd24a">Selected: ${selPk.title} (${promoOn ? "FREE via Code" : "₹" + selPk.price}):</b> ${selPk.desc}
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-                  <button class="craft-action" id="btn-upi-pay" style="background:linear-gradient(180deg,#52c878,#2c8a4b);color:#091a0e;font-weight:800" onclick="window.SamoniosUI.openUpiPay()">📲 Pay ₹${selPk.price} via UPI App</button>
-                  <input id="vip-utr-input" type="text" maxlength="24" placeholder="Enter 12-digit UTR Ref ID" style="flex:1;min-width:140px;padding:6px 8px;border-radius:7px;background:rgba(0,0,0,0.45);border:1px solid rgba(255,210,74,0.45);color:#fff;font-size:0.76rem" />
-                  <button class="craft-action" id="btn-upi-verify" onclick="window.SamoniosUI.verifyUpiUtr()">✅ Verify UTR</button>
+                  <button class="craft-action" id="btn-upi-pay" style="background:linear-gradient(180deg,#52c878,#2c8a4b);color:#091a0e;font-weight:800" onclick="window.SamoniosUI.startRazorpayPayment()">💳 Pay ₹${selPk.price} (Razorpay Verified)</button>
                 </div>
-                <div style="font-size:0.66rem;color:#b8ab92">Niche se koi bhi pack (Coins, Clothes, Food, Weapons) select karke UPI se lein — ya valid Secret VIP Code daalkar FREE Claim karein!</div>
+                <div style="font-size:0.66rem;color:#b8ab92">Server-verified Razorpay payment se VIP/Packs unlock karein — ya valid Secret VIP Code daalkar FREE Claim karein!</div>
               </div>
             </div>
             <div class="recipe-grid" style="margin-top:8px;grid-template-columns:repeat(auto-fill,minmax(175px,1fr))">
@@ -8830,25 +9100,72 @@ window.__initSamoniosModules = function () {
       }
       this._saveVip();
     },
-    verifyUpiUtr() {
-      const inp = document.getElementById("vip-utr-input");
-      const utr = (inp ? inp.value : "").trim().toUpperCase();
-      if (!/^[A-Z0-9]{10,24}$/.test(utr) || !/\d{6,}/.test(utr)) {
-        toast("❌ Enter valid 12-digit UPI UTR / Ref ID after paying 8090238561@fam");
-        return;
-      }
+    async startRazorpayPayment() {
       const v = this._getVip();
-      if (v.usedUtrs.includes(utr)) {
-        toast("⚠ This UTR Ref ID was already redeemed!");
+      const pk = this.getUpiPacks().find(p => p.id === v.pack) || this.getUpiPacks()[0];
+      const apiBase = (window.AFTERFALL_PAYMENT_API || localStorage.getItem("afterfall_payment_api") || "https://your-backend-domain.com/api/razorpay").replace(/\/$/, "");
+      if (apiBase.includes("your-backend-domain.com")) {
+        toast("⚠ Payment server URL set nahi hai! Server deploy karke localStorage.afterfall_payment_api set karein.");
         return;
       }
-      const pk = this.getUpiPacks().find(p => p.id === v.pack) || this.getUpiPacks()[0];
-      v.usedUtrs.push(utr);
-      this._deliverPack(pk);
-      M.sfx.victory();
-      toast(`✅ UPI Confirmed! Unlocked ${pk.title}`);
-      if (inp) inp.value = "";
-      this._renderCraftModal();
+      try {
+        toast("⏳ Payment order ban raha hai...");
+        const orderRes = await fetch(`${apiBase}/create-order`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ packId: pk.id, amountInr: pk.price })
+        });
+        if (!orderRes.ok) throw new Error("Order creation failed");
+        const orderData = await orderRes.json();
+        if (!window.Razorpay) {
+          await new Promise((res, rej) => {
+            const s = document.createElement("script");
+            s.src = "https://checkout.razorpay.com/v1/checkout.js";
+            s.onload = res; s.onerror = rej;
+            document.head.appendChild(s);
+          });
+        }
+        const rzp = new window.Razorpay({
+          key: orderData.keyId,
+          amount: orderData.amount,
+          currency: orderData.currency || "INR",
+          name: "Afterfall Survival",
+          description: pk.title,
+          order_id: orderData.orderId,
+          handler: async (response) => {
+            try {
+              const verRes = await fetch(`${apiBase}/verify-payment`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  packId: pk.id,
+                  razorpay_order_id: response.razorpay_order_id,
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  razorpay_signature: response.razorpay_signature
+                })
+              });
+              const verData = await verRes.json();
+              if (verRes.ok && verData.verified) {
+                this._deliverPack(pk);
+                M.sfx.victory();
+                toast(`✅ Payment Verified! Unlocked ${pk.title}`);
+                this._renderCraftModal();
+              } else {
+                toast("❌ Payment verification failed on server!");
+              }
+            } catch (_) {
+              toast("❌ Server verification error!");
+            }
+          },
+          theme: { color: "#f2b840" }
+        });
+        rzp.open();
+      } catch (e) {
+        toast("❌ Payment start nahi ho paya: " + (e.message || "Network error"));
+      }
+    },
+    verifyUpiUtr() {
+      this.startRazorpayPayment();
     },
     _verifyVipCode(raw) {
       const s = String(raw || "").trim().toLowerCase();
@@ -9053,6 +9370,23 @@ window.__initSamoniosModules = function () {
       toast(game.phoneTorchOn ? "🔦 Phone Torch ON" : "🔦 Phone Torch OFF");
       this._renderPhone();
     },
+    completePhoneMission(idx) {
+      if (!game || !window._phoneMissions || !window._phoneMissions[idx]) return;
+      const m = window._phoneMissions[idx];
+      const have = (game.inv && game.inv[m.item]) || 0;
+      if (have < m.qty) {
+        toast(`⏳ ${m.sender}: Abhi ${m.qty - have} aur ${m.item.replace("_", " ")} chahiye!`);
+        return;
+      }
+      game.inv[m.item] -= m.qty;
+      game.cash = (game.cash || 0) + m.reward;
+      window._phoneMissions.splice(idx, 1);
+      if (M.sfx && M.sfx.victory) M.sfx.victory();
+      toast(`🎉 ${m.sender}: Shukriya! +${m.reward} Coins mile!`);
+      game.refreshUI();
+      game.saveNow(true);
+      this._renderPhone();
+    },
     _renderPhone() {
       const body = document.getElementById("ph-body");
       if (!body) return;
@@ -9075,6 +9409,7 @@ window.__initSamoniosModules = function () {
           <button class="ph-app" id="ph-app-msg" onclick="window.SamoniosUI.openPhoneApp('messages')"><span>💬</span><span>Messages</span></button>
           <button class="ph-app" id="ph-app-torch" onclick="window.SamoniosUI.togglePhoneTorch()"><span>🔦</span><span>${torchOn ? "Torch ON" : "Torch"}</span></button>
           <button class="ph-app" id="ph-app-rad" onclick="window.SamoniosUI.openPhoneApp('radio')"><span>📻</span><span>Radio</span></button>
+          <button class="ph-app" id="ph-app-missions" onclick="window.SamoniosUI.openPhoneApp('missions')"><span>📩</span><span>Missions</span></button>
           <button class="ph-app" id="ph-app-wx" onclick="window.SamoniosUI.openPhoneApp('weather')"><span>🌤</span><span>Weather</span></button>
           <button class="ph-app" id="ph-app-vip" onclick="window.SamoniosUI.openCraftModal('vip')"><span>👑</span><span>Membership</span></button>
           <button class="ph-app" id="ph-app-rul" onclick="window.SamoniosUI.openPhoneApp('rules')"><span>📖</span><span>Rules</span></button>
@@ -9117,6 +9452,37 @@ window.__initSamoniosModules = function () {
           <div style="font-size:0.7rem;font-weight:800;color:#ffe488">📝 NOTEPAD</div>
           <textarea id="ph-note-input" placeholder="Write your notes, PINs, or plans here..." style="flex:1;width:100%;resize:none;border-radius:10px;border:1px solid rgba(255,255,255,0.22);background:rgba(0,0,0,0.45);color:#eaf2ff;padding:8px;font-size:0.66rem;line-height:1.45">${saved.replace(/</g, "&lt;")}</textarea>
           <button class="b-btn" style="justify-content:center" onclick="localStorage.setItem('afterfall_notepad',document.getElementById('ph-note-input').value);window.toast('📝 Note Saved!');">💾 Save Note</button>
+        </div>`;
+      } else if (app === "missions") {
+        if (!window._phoneMissions || !window._phoneMissions.length) {
+          const senders = ["Sharma Ji", "Meera Aunty", "Raju Bhai", "Babloo", "Kisan Kaka", "Monty"];
+          const tasks = [
+            { item: "stone", verb: "Patthar lao", min: 5, max: 20, rate: 18 },
+            { item: "wood", verb: "Lakdi lao", min: 5, max: 25, rate: 15 },
+            { item: "berry", verb: "Berries lao", min: 3, max: 15, rate: 20 },
+            { item: "raw_meat", verb: "Raw Meat lao", min: 2, max: 10, rate: 30 },
+            { item: "iron_ore", verb: "Iron Ore lao", min: 2, max: 10, rate: 40 }
+          ];
+          window._phoneMissions = [];
+          const count = 6 + Math.floor(Math.random() * 5);
+          for (let i = 0; i < count; i++) {
+            const s = senders[Math.floor(Math.random() * senders.length)];
+            const t = tasks[Math.floor(Math.random() * tasks.length)];
+            const qty = t.min + Math.floor(Math.random() * (t.max - t.min + 1));
+            window._phoneMissions.push({ sender: s, item: t.item, qty, reward: qty * t.rate, text: `${qty} ${t.verb}` });
+          }
+        }
+        const rows = window._phoneMissions.map((m, i) => {
+          const have = (game && game.inv ? (game.inv[m.item] || 0) : 0);
+          const ok = have >= m.qty;
+          return `<div style="background:rgba(255,255,255,0.06);padding:6px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:6px">
+            <div style="font-size:0.62rem;color:#dce8f8"><b>${m.sender}:</b> ${m.text}<br/><span style="color:#ffd24a">Reward: +${m.reward}🪙</span> (${have}/${m.qty})</div>
+            <button class="b-btn" style="padding:4px 7px;font-size:0.6rem;${ok ? "background:#2c8a4b;color:#fff" : "opacity:0.6"}" onclick="window.SamoniosUI.completePhoneMission(${i})">${ok ? "✅ Claim" : "⏳"}</button>
+          </div>`;
+        }).join("");
+        body.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;padding:4px">
+          <div style="font-size:0.7rem;font-weight:800;color:#ffe488">📩 NEIGHBOUR MISSIONS (${window._phoneMissions.length})</div>
+          ${rows}
         </div>`;
       } else if (app === "radio") {
         const muted = !!(M.sfx && M.sfx.muted);
@@ -9429,12 +9795,6 @@ window.__initSamoniosModules = function () {
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => window.__bootThreeAndGame());
-  else window.__bootThreeAndGame();
-})();
-</script>
-</body>
-</html>
-aded", () => window.__bootThreeAndGame());
   else window.__bootThreeAndGame();
 })();
 </script>

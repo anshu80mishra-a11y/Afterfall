@@ -1,0 +1,14 @@
+{
+  "name": "afterfall-payment-server",
+  "version": "1.0.0",
+  "description": "Server-side Razorpay order creation and signature verification for Afterfall",
+  "main": "razorpay-server.js",
+  "scripts": {
+    "start": "node razorpay-server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "razorpay": "^2.9.4"
+  }
+}
