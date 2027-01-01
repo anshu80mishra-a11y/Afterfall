@@ -1469,10 +1469,10 @@
       <p class="title-subtitle">3D Open-World Survival • Vehicles • Firearms • Colony &amp; ZOO • Smart Builder</p>
     </div>
 
-    <div class="menu-section">
+    <div class="menu-section" style="display:none">
       <div class="menu-label">Choose Hero (Switchable Anytime In-Game)</div>
       <div class="char-grid" id="title-char-grid"></div>
-      <button class="btn-secondary" id="btn-lobby-vip" style="width:100%;margin-top:8px;border-color:#f2b840;color:#ffe488" onclick="window.SamoniosUI.openCraftModal('vip')">👑 VIP Store (Clothes, Food Packs, 18 BGM, Maps &amp; Coins) • Free Code</button>
+      <button class="btn-secondary" id="btn-lobby-vip" style="width:100%;margin-top:8px;border-color:#f2b840;color:#ffe488" onclick="window.SamoniosUI.openCraftModal('vip')">👑 VIP Store</button>
     </div>
 
     <div class="menu-section">
@@ -1597,7 +1597,7 @@
   <div id="top-left-hud">
     <div id="tl-top-row">
       <canvas id="minimap-canvas" width="96" height="96" onclick="window.SamoniosUI.openCraftModal('map')" title="Open Full Island Map"></canvas>
-      <div id="vitals-panel">
+      <div id="vitals-panel" style="display:none">
         <button id="vtog" title="Collapse Vitals" onclick="document.getElementById('vitals-panel').classList.toggle('mini')">▾</button>
         <div class="stat-row hp-row"><span class="stat-icon">❤</span><div class="stat-track hp-track"><div class="stat-fill" id="bar-hp"></div><span class="hp-center-txt"><span id="txt-hp">100</span> / <span id="txt-maxhp">100</span></span></div></div>
         <div class="stat-row"><span class="stat-icon">⚡</span><div class="stat-track"><div class="stat-fill" id="bar-stamina"></div></div><span class="stat-val" id="txt-stamina">100</span></div>
@@ -11053,6 +11053,7 @@ window.__initSamoniosModules = function () {
         ${bnMini}
         <div class="ph-apps">
           <button class="ph-app bn-tile" id="ph-app-bn" onclick="window.SamoniosUI.openPhoneApp('beatnest')"><span>🎧</span><span>Beatnest</span></button>
+          <button class="ph-app" id="ph-app-health" onclick="window.SamoniosUI.openPhoneApp('health')"><span>❤️</span><span>Your Health</span></button>
           <button class="ph-app" id="ph-app-call" onclick="window.SamoniosUI.openPhoneApp('phonecall')"><span>🎙</span><span>Voice Chat</span></button>
           <button class="ph-app" id="ph-app-msg" onclick="window.SamoniosUI.openPhoneApp('messages')">${unread ? `<span class="ph-badge">${unread}</span>` : ""}<span>💬</span><span>Messages</span></button>
           <button class="ph-app" id="ph-app-missions" onclick="window.SamoniosUI.openPhoneApp('missions')">${readyList.length ? `<span class="ph-badge ok">${readyList.length}</span>` : ""}<span>📩</span><span>Missions</span></button>
@@ -11224,6 +11225,32 @@ window.__initSamoniosModules = function () {
             <button class="b-btn" style="justify-content:center;font-size:0.56rem;padding:5px" onclick="window.SamoniosUI.callPhoneContact('dispatch_car')">🚗 Call Vehicle</button>
             <button class="b-btn" style="justify-content:center;font-size:0.56rem;padding:5px" onclick="window.SamoniosUI.callPhoneContact('patrol_tip')">🆘 Scout Intel</button>
           </div>
+        </div>`;
+      } else if (app === "health") {
+        const pl = (game && game.player) || { hp: 100, maxHp: 100, stamina: 100, maxStamina: 100, hunger: 100, maxHunger: 100, thirst: 100, temp: 75 };
+        const bar = (label, icon, val, max, color) => {
+          const pct = Math.max(0, Math.min(100, Math.round((val / (max || 100)) * 100)));
+          return `<div class="ph-card" style="padding:7px 9px">
+            <div style="display:flex;justify-content:space-between;font-size:0.62rem;font-weight:700;margin-bottom:4px">
+              <span>${icon} ${label}</span>
+              <span style="color:${color}">${Math.round(val)} / ${Math.round(max || 100)}</span>
+            </div>
+            <div style="height:7px;background:rgba(255,255,255,0.12);border-radius:99px;overflow:hidden">
+              <div style="height:100%;width:${pct}%;background:${color};border-radius:99px"></div>
+            </div>
+          </div>`;
+        };
+        body.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;padding:4px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:0.72rem;font-weight:800;color:#fca5a5">❤️ YOUR HEALTH</span>
+            <button class="ph-chip" onclick="window.SamoniosUI._renderPhone(false)">🔄 Refresh</button>
+          </div>
+          ${bar("Health (HP)", "❤️", pl.hp, pl.maxHp, "#ef4444")}
+          ${bar("Stamina", "⚡", pl.stamina, pl.maxStamina, "#38bdf8")}
+          ${bar("Hunger", "🍗", pl.hunger, pl.maxHunger, "#f59e0b")}
+          ${bar("Thirst", "💧", pl.thirst, 100, "#22d3ee")}
+          ${bar("Body Temp", "🌡️", pl.temp, 100, "#a78bfa")}
+          <div style="font-size:0.56rem;color:#94a3b8;text-align:center;margin-top:2px">Rest near a Campfire or eat food to recover faster.</div>
         </div>`;
       } else if (app === "wallet") {
         const coins = Math.round((game && game.cash) || 0);
