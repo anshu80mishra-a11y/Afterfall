@@ -1498,18 +1498,36 @@
           <span>Host or Join a Room Code to play together!</span>
         </button>
       </div>
-      <div id="mp-lobby-panel" style="display:none;margin-top:8px;padding:10px;border-radius:10px;background:rgba(14,24,34,0.82);border:1px solid rgba(104,216,255,0.45)">
+      <div id="mp-lobby-panel" style="display:none;margin-top:8px;padding:10px;border-radius:10px;background:rgba(14,24,34,0.86);border:1px solid rgba(104,216,255,0.45)">
         <div id="mp-login-badge" style="font-size:0.68rem;color:#7dd3fc;font-weight:700;margin-bottom:5px">👤 Sign Up: Apna Player Name save karo</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:7px">
           <input id="mp-name" type="text" maxlength="16" placeholder="Apna Name daalo (Sign Up)..." style="flex:1;min-width:120px;padding:6px 8px;border-radius:7px;background:rgba(0,0,0,0.45);border:1px solid rgba(104,216,255,0.45);color:#fff;font-size:0.78rem" oninput="window.SamoniosUI.saveMpName(true)" onkeydown="if(event.key==='Enter')window.SamoniosUI.saveMpName(false)" />
           <button class="btn-secondary" id="btn-mp-login" style="padding:6px 10px;font-size:0.75rem;border-color:#fbbf24;color:#fde68a" onclick="window.SamoniosUI.saveMpName(false)">✅ Login</button>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
-          <button class="btn-secondary" id="btn-mp-host" style="flex:1;padding:6px 10px;font-size:0.76rem;border-color:#5ee08e;color:#8de6b2" onclick="window.SamoniosUI.hostMultiplayerRoom()">🏠 Host Room</button>
-          <input id="mp-room-input" type="text" maxlength="12" placeholder="Room Code (e.g. AF-1234)" style="flex:1.4;min-width:130px;padding:6px 8px;border-radius:7px;background:rgba(0,0,0,0.45);border:1px solid rgba(255,210,74,0.4);color:#fff;font-size:0.78rem;text-transform:uppercase" />
-          <button class="btn-secondary" id="btn-mp-join" style="padding:6px 10px;font-size:0.76rem;border-color:#68d8ff;color:#b8ecff" onclick="window.SamoniosUI.joinMultiplayerRoom()">🔗 Join</button>
+        <div style="display:flex;gap:6px;margin-bottom:7px">
+          <button class="btn-secondary" id="btn-mp-tab-room" style="flex:1;padding:5px 8px;font-size:0.74rem;border-color:#5ee08e;color:#8de6b2;background:rgba(34,197,94,0.16)" onclick="window.SamoniosUI.switchMpTab('room')">🔑 Room Code</button>
+          <button class="btn-secondary" id="btn-mp-tab-nearby" style="flex:1;padding:5px 8px;font-size:0.74rem;border-color:#38bdf8;color:#bae6fd" onclick="window.SamoniosUI.switchMpTab('nearby')">📡 Nearby Players</button>
         </div>
-        <div id="mp-status" style="font-size:0.7rem;color:#b8ecff;margin-top:4px">Apna Name se Login karke Host ya Join Room dabao!</div>
+        <div id="mp-tab-room">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
+            <button class="btn-secondary" id="btn-mp-host" style="flex:1;padding:6px 10px;font-size:0.76rem;border-color:#5ee08e;color:#8de6b2" onclick="window.SamoniosUI.hostMultiplayerRoom()">🏠 Create Room</button>
+            <input id="mp-room-input" type="text" maxlength="12" placeholder="Room Code (e.g. AF-1234)" style="flex:1.4;min-width:130px;padding:6px 8px;border-radius:7px;background:rgba(0,0,0,0.45);border:1px solid rgba(255,210,74,0.4);color:#fff;font-size:0.78rem;text-transform:uppercase" />
+            <button class="btn-secondary" id="btn-mp-join" style="padding:6px 10px;font-size:0.76rem;border-color:#68d8ff;color:#b8ecff" onclick="window.SamoniosUI.joinMultiplayerRoom()">🔗 Join Room</button>
+          </div>
+          <div id="mp-code-display" style="display:none;align-items:center;justify-content:space-between;gap:6px;background:rgba(0,0,0,0.45);border:1px solid rgba(94,224,142,0.45);border-radius:7px;padding:5px 8px;font-size:0.74rem;color:#86efac;margin-bottom:4px">
+            <span>Room Code: <b id="mp-code-text" style="color:#fef08a;letter-spacing:1px"></b></span>
+            <button class="btn-secondary" style="padding:2px 8px;font-size:0.68rem" onclick="window.SamoniosUI.copyMpCode()">📋 Copy</button>
+          </div>
+        </div>
+        <div id="mp-tab-nearby" style="display:none;margin-bottom:6px">
+          <div style="display:flex;gap:6px;align-items:center;margin-bottom:5px">
+            <button class="btn-secondary" id="btn-mp-scan" style="flex:1;padding:6px 10px;font-size:0.75rem;border-color:#38bdf8;color:#7dd3fc" onclick="window.SamoniosUI.scanNearbyPlayers()">📡 Scan Nearby Players</button>
+          </div>
+          <div id="mp-nearby-list" style="display:flex;flex-direction:column;gap:4px;max-height:110px;overflow-y:auto;font-size:0.7rem;color:#cbd5e1;background:rgba(0,0,0,0.35);border-radius:7px;padding:6px">
+            Tap "Scan Nearby Players" to find friends on the same Wi-Fi / nearby lobby.
+          </div>
+        </div>
+        <div id="mp-status" style="font-size:0.7rem;color:#b8ecff;margin-top:4px">Apna Name se Login karke Create Room, Join Room ya Nearby Players use karo!</div>
       </div>
     </div>
 
@@ -1565,11 +1583,13 @@
 <!-- ==================== IN-GAME HUD ==================== -->
 <div id="hud">
   <button id="btn-hud-radio" class="b-btn" style="position:fixed;right:14px;top:116px;z-index:26;pointer-events:auto;background:rgba(16,24,38,0.85);border:1px solid #4be3ff;color:#ffe488;padding:7px 11px;border-radius:12px;font-weight:700" onclick="if(window.game)window.game._useRoomRadio({x:0,z:0});">📻 Radio</button>
-  <div id="mp-hud" style="display:none;position:fixed;left:12px;top:115px;z-index:26;width:236px;background:rgba(10,16,26,0.78);backdrop-filter:blur(10px);border:1px solid rgba(56,189,248,0.45);border-radius:12px;padding:8px;color:#eaf2ff;font-size:0.72rem;pointer-events:auto">
-    <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.62rem;color:#7dd3fc;font-weight:700;margin-bottom:5px">
+  <div id="mp-hud" style="display:none;position:fixed;left:12px;top:115px;z-index:26;width:244px;background:rgba(10,16,26,0.82);backdrop-filter:blur(10px);border:1px solid rgba(56,189,248,0.45);border-radius:12px;padding:8px;color:#eaf2ff;font-size:0.72rem;pointer-events:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.62rem;color:#7dd3fc;font-weight:700;margin-bottom:4px">
       <span id="mp-hud-status">🟢 1 Friend Online</span>
       <button class="b-btn" style="padding:2px 7px;font-size:0.6rem;background:rgba(14,165,233,0.28);border-color:#38bdf8" onclick="window.SamoniosUI.tpToFriend()">📍 TP Friend</button>
     </div>
+    <div id="mp-player-list" style="max-height:46px;overflow-y:auto;font-size:0.6rem;color:#a5f3fc;background:rgba(0,0,0,0.3);border-radius:6px;padding:3px 6px;margin-bottom:4px;line-height:1.35"></div>
+    <div id="mp-voice-status" style="font-size:0.58rem;color:#cbd5e1;margin-bottom:4px">🎙 Voice: Tap Mic to talk</div>
     <div style="display:flex;gap:5px;align-items:center;margin-bottom:5px">
       <button id="btn-mp-mic" class="b-btn" style="flex:1;justify-content:center;padding:4px 6px;font-size:0.66rem" onclick="window.SamoniosUI.toggleMpMic()">🎙 Mic OFF</button>
       <button id="btn-mp-spk" class="b-btn" style="padding:4px 8px;font-size:0.66rem" onclick="window.SamoniosUI.toggleMpSpeaker()">🔊</button>
@@ -8889,12 +8909,90 @@ window.__initSamoniosModules = function () {
       };
       tryNext();
     },
+    switchMpTab(tab) {
+      const tr = document.getElementById("mp-tab-room"), tn = document.getElementById("mp-tab-nearby");
+      const br = document.getElementById("btn-mp-tab-room"), bn = document.getElementById("btn-mp-tab-nearby");
+      if (tr) tr.style.display = tab === "room" ? "block" : "none";
+      if (tn) tn.style.display = tab === "nearby" ? "block" : "none";
+      if (br) br.style.background = tab === "room" ? "rgba(34,197,94,0.18)" : "";
+      if (bn) bn.style.background = tab === "nearby" ? "rgba(56,189,248,0.22)" : "";
+      if (tab === "nearby") this.scanNearbyPlayers();
+    },
+    copyMpCode() {
+      const code = (uiState.mpRoom || "").trim();
+      if (!code) return;
+      try { navigator.clipboard.writeText(code); toast(`📋 Copied: ${code}`); }
+      catch (_) { toast(`Room Code: ${code}`); }
+    },
+    scanNearbyPlayers() {
+      if (!this.saveMpName(true)) {
+        const listEl = document.getElementById("mp-nearby-list");
+        if (listEl) listEl.textContent = "👤 Pehle upar apna Player Name daalo!";
+        return;
+      }
+      const listEl = document.getElementById("mp-nearby-list");
+      if (listEl) listEl.textContent = "📡 Scanning nearby players / same Wi-Fi lobby...";
+      this._ensurePeerJS((ok) => {
+        if (!ok) {
+          if (listEl) listEl.textContent = "📡 Offline — internet / Wi-Fi discovery unavailable.";
+          return;
+        }
+        try {
+          if (!uiState.mpNearbyFound) uiState.mpNearbyFound = {};
+          if (uiState.mpNearbyPeer) { try { uiState.mpNearbyPeer.destroy(); } catch (_) {} }
+          const beaconId = "afterfall-nb-" + Math.random().toString(36).slice(2, 7);
+          const np = new window.Peer(beaconId, this._mpPeerConfig());
+          uiState.mpNearbyPeer = np;
+          np.on("open", () => {
+            const c = np.connect("afterfall-nearby-hub-v1", { reliable: true });
+            c.on("open", () => {
+              c.send({ type: "announce", name: uiState.mpName || "Player", room: uiState.mpRoom || "", id: beaconId });
+            });
+            c.on("data", (d) => {
+              if (d && d.type === "peers" && Array.isArray(d.list)) {
+                const others = d.list.filter(x => x && x.id !== beaconId && x.room);
+                if (!others.length) {
+                  if (listEl) listEl.textContent = "No nearby hosts found yet. Ask your friend to tap Create Room or Scan Nearby!";
+                  return;
+                }
+                if (listEl) listEl.innerHTML = others.map(o => `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 4px;border-bottom:1px solid rgba(255,255,255,0.08)"><span>🟢 <b>${this._phEsc(o.name)}</b> (${this._phEsc(o.room)})</span><button class="btn-secondary" style="padding:2px 7px;font-size:0.65rem" onclick="window.SamoniosUI.connectNearbyPlayer('${this._phEsc(o.room)}')">Join</button></div>`).join("");
+              }
+            });
+            setTimeout(() => {
+              if (listEl && listEl.textContent.includes("Scanning")) {
+                listEl.textContent = "No nearby hosts active right now. Use Create Room + share the code with your friend!";
+              }
+            }, 3500);
+          });
+          np.on("error", () => {
+            if (listEl) listEl.textContent = "Nearby scan needs internet. Use Create Room / Join Room directly!";
+          });
+        } catch (_) {
+          if (listEl) listEl.textContent = "Nearby scan unavailable — use Room Code!";
+        }
+      });
+    },
+    connectNearbyPlayer(roomCode) {
+      const inp = document.getElementById("mp-room-input");
+      if (inp) inp.value = roomCode;
+      this.switchMpTab("room");
+      this.joinMultiplayerRoom();
+    },
     _updateMpHudStatus() {
       const openCnt = (uiState.mpConns || []).filter(c => c && c.open).length;
       const el = document.getElementById("mp-hud-status");
       if (el) el.textContent = openCnt > 0 ? `🟢 ${openCnt} Friend${openCnt > 1 ? "s" : ""} Online` : `🟡 Waiting (${uiState.mpRoom || "MP"})`;
       const mph = document.getElementById("mp-hud");
       if (mph && openCnt > 0) mph.style.display = "block";
+      const plist = document.getElementById("mp-player-list");
+      if (plist && game && game.player) {
+        const items = [`<div>• <b>${this._phEsc(uiState.mpName || "You")}</b> (You)</div>`];
+        Object.values(game.remotePlayers || {}).forEach(rp => {
+          const dist = Math.round(Math.hypot(rp.x - game.player.x, rp.z - game.player.z));
+          items.push(`<div>• <b>${this._phEsc(rp.name || "Friend")}</b> — ${dist}m</div>`);
+        });
+        plist.innerHTML = items.join("");
+      }
     },
     _startMpSyncLoop() {
       if (uiState._mpSyncTimer) return;
@@ -9139,15 +9237,32 @@ window.__initSamoniosModules = function () {
     },
     async toggleMpMic() {
       const btn = document.getElementById("btn-mp-mic");
+      const vs = document.getElementById("mp-voice-status");
+      if (window.AfterfallAndroid && window.AfterfallAndroid.ensureAudioPermission) {
+        const ok = window.AfterfallAndroid.ensureAudioPermission();
+        if (!ok) {
+          if (vs) vs.textContent = "🎙 Voice: Allow Microphone permission & tap again";
+          toast("🎙 Please allow Microphone permission!");
+          return;
+        }
+      }
       if (!uiState.mpLocalStream) {
         try {
-          const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+          if (vs) vs.textContent = "🎙 Voice: Connecting mic...";
+          const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
           uiState.mpLocalStream = st;
           uiState.mpMicOn = true;
-          (uiState.mpConns || []).forEach(c => { try { if (uiState.mpPeer) uiState.mpPeer.call(c.peer, st); } catch (_) {} });
+          if (window.AfterfallAndroid && window.AfterfallAndroid.setSpeakerphone) {
+            window.AfterfallAndroid.setSpeakerphone(!uiState.mpSpkMuted);
+          }
+          (uiState.mpConns || []).forEach(c => {
+            try { if (uiState.mpPeer) uiState.mpPeer.call(c.peer, st); } catch (_) {}
+          });
           if (btn) btn.textContent = "🎙 Mic ON";
-          toast("🎙 Voice Chat Mic ON!");
+          if (vs) vs.textContent = "🟢 Voice: Live Mic ON";
+          toast("🎙 Live Voice Chat ON!");
         } catch (_) {
+          if (vs) vs.textContent = "❌ Voice: Mic permission denied";
           toast("🎙 Mic permission denied");
         }
         return;
@@ -9155,13 +9270,19 @@ window.__initSamoniosModules = function () {
       uiState.mpMicOn = !uiState.mpMicOn;
       uiState.mpLocalStream.getAudioTracks().forEach(t => { t.enabled = uiState.mpMicOn; });
       if (btn) btn.textContent = uiState.mpMicOn ? "🎙 Mic ON" : "🎙 Mic OFF";
+      if (vs) vs.textContent = uiState.mpMicOn ? "🟢 Voice: Live Mic ON" : "🟡 Voice: Mic Muted";
       toast(uiState.mpMicOn ? "🎙 Mic ON" : "🎙 Mic Muted");
     },
     toggleMpSpeaker() {
       uiState.mpSpkMuted = !uiState.mpSpkMuted;
       (uiState.mpRemoteAudios || []).forEach(a => { a.muted = uiState.mpSpkMuted; });
+      if (window.AfterfallAndroid && window.AfterfallAndroid.setSpeakerphone) {
+        window.AfterfallAndroid.setSpeakerphone(!uiState.mpSpkMuted);
+      }
       const btn = document.getElementById("btn-mp-spk");
       if (btn) btn.textContent = uiState.mpSpkMuted ? "🔇" : "🔊";
+      const vs = document.getElementById("mp-voice-status");
+      if (vs && uiState.mpSpkMuted) vs.textContent = "🔇 Voice: Speaker Muted";
       toast(uiState.mpSpkMuted ? "🔇 Voice Speaker Muted" : "🔊 Voice Speaker ON");
     },
     hostMultiplayerRoom() {
@@ -9169,6 +9290,9 @@ window.__initSamoniosModules = function () {
       const code = "AF-" + Math.floor(1000 + Math.random() * 9000);
       uiState.mpRoom = code;
       const inp = document.getElementById("mp-room-input"); if (inp) inp.value = code;
+      const cd = document.getElementById("mp-code-display"), ct = document.getElementById("mp-code-text");
+      if (cd) cd.style.display = "flex";
+      if (ct) ct.textContent = code;
       const st = document.getElementById("mp-status");
       if (st) st.textContent = `🟡 Creating Room ${code}...`;
       this._ensurePeerJS((ok) => {
