@@ -4573,7 +4573,14 @@ window.__initSamoniosModules = function () {
             if (!m || Array.isArray(m) || m instanceof T.ShaderMaterial) return;
             if (qIdx >= 3 && m.isMeshLambertMaterial) {
               o.userData.lam = m;
-              o.material = new T.MeshStandardMaterial({ color: m.color, map: m.map, vertexColors: m.vertexColors, emissive: m.emissive, emissiveIntensity: m.emissiveIntensity, roughness: 0.85, metalness: 0.06, transparent: m.transparent, opacity: m.opacity });
+              const isTerrain = o === this.terrainMesh;
+              o.material = new T.MeshStandardMaterial({
+                color: m.color, map: m.map, vertexColors: m.vertexColors,
+                emissive: m.emissive, emissiveIntensity: m.emissiveIntensity,
+                roughness: isTerrain ? 0.94 : 0.72,
+                metalness: isTerrain ? 0.02 : 0.14,
+                transparent: m.transparent, opacity: m.opacity
+              });
             } else if (qIdx < 3 && o.userData && o.userData.lam) {
               o.material = o.userData.lam; o.userData.lam = null;
             }
@@ -4680,10 +4687,14 @@ window.__initSamoniosModules = function () {
       for (let i = 0; i < 1200; i++) { const v = (150 + Math.random() * 100) | 0; dq.fillStyle = `rgb(${v},${v},${v})`; dq.fillRect(Math.random() * 128, Math.random() * 128, 2, 2); }
       this.detailTex = new T.CanvasTexture(dtc); this.detailTex.wrapS = this.detailTex.wrapT = T.RepeatWrapping; this.detailTex.repeat.set(90, 90);
 
-      const wc = document.createElement("canvas"); wc.width = wc.height = 64;
-      const wq = wc.getContext("2d"); wq.fillStyle = "#fff"; wq.fillRect(0, 0, 64, 64);
-      for (let i = 0; i < 28; i++) { wq.fillStyle = "rgba(120,170,210,0.5)"; wq.fillRect(Math.random() * 56, Math.random() * 60, 8 + Math.random() * 10, 2); }
-      this.waterTex = new T.CanvasTexture(wc); this.waterTex.wrapS = this.waterTex.wrapT = T.RepeatWrapping; this.waterTex.repeat.set(105, 105);
+      const wc = document.createElement("canvas"); wc.width = wc.height = 256;
+      const wq = wc.getContext("2d"); wq.fillStyle = "#1a4d66"; wq.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 140; i++) {
+        const y = Math.random() * 256, w = 18 + Math.random() * 44;
+        wq.fillStyle = i % 3 === 0 ? "rgba(186,230,253,0.34)" : "rgba(56,189,248,0.22)";
+        wq.fillRect(Math.random() * 256, y, w, 2 + (i % 2));
+      }
+      this.waterTex = new T.CanvasTexture(wc); this.waterTex.wrapS = this.waterTex.wrapT = T.RepeatWrapping; this.waterTex.repeat.set(95, 95);
 
       // Expanded 144x144 Vertex-Colored Island Terrain (960x960 Giant Open World!)
       const seg = 144, size = 960;
@@ -4703,7 +4714,7 @@ window.__initSamoniosModules = function () {
       const wGeo = new T.PlaneGeometry(1800, 1800, 1, 1); wGeo.rotateX(-Math.PI / 2);
       const wMat = T.__isMiniFallback
         ? new T.MeshLambertMaterial({ color: 0x266c85, transparent: true, opacity: 0.85 })
-        : new T.MeshPhongMaterial({ color: 0x2b627d, map: this.waterTex, transparent: true, opacity: 0.86, shininess: 95 });
+        : new T.MeshStandardMaterial({ color: 0x1e607a, map: this.waterTex, roughness: 0.14, metalness: 0.42, transparent: true, opacity: 0.84 });
       this.waterMesh = new T.Mesh(wGeo, wMat);
       this.scene.add(this.waterMesh);
 
