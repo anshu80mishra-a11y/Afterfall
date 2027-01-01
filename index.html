@@ -1274,26 +1274,84 @@
   }
   /* GTA 6 Style Smartphone Overlay */
   #gta-phone {
-    position: fixed; right: 16px; bottom: calc(14px + var(--safe-bottom)); width: 224px; height: 400px;
-    border-radius: 26px; background: linear-gradient(155deg, rgba(16, 20, 30, 0.96), rgba(8, 10, 16, 0.98));
-    border: 3px solid rgba(255, 210, 100, 0.55); box-shadow: 0 18px 42px rgba(0, 0, 0, 0.78), inset 0 0 16px rgba(80, 180, 255, 0.12);
+    position: fixed; right: 14px; bottom: calc(14px + var(--safe-bottom));
+    width: 244px; height: min(444px, calc(100vh - 96px));
+    border-radius: 26px; background: linear-gradient(155deg, rgba(16, 20, 32, 0.96), rgba(8, 10, 18, 0.98));
+    border: 3px solid rgba(255, 210, 100, 0.55); box-shadow: 0 18px 42px rgba(0, 0, 0, 0.78), inset 0 0 16px rgba(80, 180, 255, 0.14);
     z-index: 48; display: none; flex-direction: column; overflow: hidden; pointer-events: auto;
-    backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); touch-action: auto;
   }
   .ph-notch {
-    height: 22px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
+    height: 24px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
     background: rgba(0, 0, 0, 0.55); font-size: 0.62rem; font-weight: 700; color: #e8eef8;
   }
   .ph-pill { width: 46px; height: 7px; border-radius: 6px; background: #05070b; border: 1px solid rgba(255,255,255,0.12); }
-  .ph-body { flex: 1; display: flex; flex-direction: column; padding: 10px; overflow-y: auto; position: relative; }
-  .ph-apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .ph-body {
+    flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 10px 9px 14px;
+    overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+    touch-action: pan-y; position: relative;
+    scrollbar-width: thin; scrollbar-color: rgba(110, 190, 255, 0.55) transparent;
+  }
+  .ph-body * { touch-action: pan-y; }
+  .ph-body input[type="range"] { touch-action: pan-x; cursor: pointer; }
+  .ph-body input[type="text"], .ph-body textarea {
+    user-select: text; -webkit-user-select: text; touch-action: auto;
+  }
+  .ph-body::-webkit-scrollbar { width: 4px; }
+  .ph-body::-webkit-scrollbar-thumb { background: rgba(110, 190, 255, 0.5); border-radius: 4px; }
+  .ph-apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 8px; padding-bottom: 6px; }
   .ph-app {
     display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px;
-    border-radius: 12px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12);
-    color: #fff; font-size: 0.62rem; font-weight: 700; cursor: pointer;
+    border-radius: 13px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #fff; font-size: 0.61rem; font-weight: 700; cursor: pointer;
+  }
+  .ph-app.bn-tile {
+    background: linear-gradient(145deg, rgba(10, 132, 255, 0.36), rgba(139, 77, 255, 0.30));
+    border-color: rgba(120, 200, 255, 0.55); box-shadow: 0 4px 12px rgba(10, 132, 255, 0.22);
   }
   .ph-app:active { transform: scale(0.95); }
-  .ph-app span:first-child { font-size: 1.3rem; }
+  .ph-app span:first-child { font-size: 1.28rem; }
+  @keyframes bnSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .bn-glass {
+    background: linear-gradient(160deg, rgba(24, 36, 62, 0.88), rgba(11, 16, 30, 0.94));
+    border: 1px solid rgba(118, 194, 255, 0.28); border-radius: 14px; padding: 8px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  .bn-disc {
+    width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0; position: relative;
+    background: radial-gradient(circle at 35% 35%, #5fc9ff, #0a84ff 52%, #5e3bff 100%);
+    border: 2px solid rgba(255, 255, 255, 0.35); background-size: cover; background-position: center;
+    animation: bnSpin 7s linear infinite;
+  }
+  .bn-disc.paused { animation-play-state: paused; }
+  .bn-disc::after {
+    content: ""; position: absolute; inset: 12px; border-radius: 50%;
+    background: #0c1220; border: 1.5px solid rgba(255, 255, 255, 0.45);
+  }
+  .bn-chip {
+    border-radius: 999px; padding: 3px 8px; font-size: 0.56rem; font-weight: 700; cursor: pointer;
+    background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); color: #dce9ff;
+  }
+  .bn-chip.active { background: #0a84ff; border-color: #6cc2ff; color: #fff; }
+  .bn-row {
+    display: flex; align-items: center; gap: 7px; padding: 6px 7px; border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08);
+    cursor: pointer; text-align: left; width: 100%;
+  }
+  .bn-row.active {
+    background: linear-gradient(90deg, rgba(10, 132, 255, 0.24), rgba(139, 77, 255, 0.16));
+    border-color: rgba(110, 195, 255, 0.5);
+  }
+  .bn-badge {
+    font-size: 0.5rem; font-weight: 800; padding: 1px 5px; border-radius: 999px;
+    background: rgba(10, 132, 255, 0.22); color: #8ad2ff; border: 1px solid rgba(110, 195, 255, 0.28);
+  }
+  #bn-hud-pill {
+    display: none; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+    background: rgba(12, 20, 38, 0.84); border: 1px solid rgba(104, 216, 255, 0.52);
+    color: #dff4ff; font-size: 0.64rem; font-weight: 700; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  }
   .ph-cam-vf {
     flex: 1; border: 1.5px dashed rgba(255, 224, 120, 0.65); border-radius: 14px;
     display: flex; flex-direction: column; justify-content: space-between; padding: 8px;
@@ -1306,10 +1364,10 @@
   .ph-gal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
   .ph-thumb { width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255,210,74,0.45); cursor: pointer; }
   .ph-nav {
-    height: 30px; display: flex; align-items: center; justify-content: space-around;
-    background: rgba(0, 0, 0, 0.6); border-top: 1px solid rgba(255, 255, 255, 0.1);
+    height: 32px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-around;
+    background: rgba(0, 0, 0, 0.65); border-top: 1px solid rgba(255, 255, 255, 0.12);
   }
-  .ph-nav button { background: none; border: none; color: #dbe6f6; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+  .ph-nav button { background: none; border: none; color: #dbe6f6; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
 </style>
 </head>
 <body class="ctrl-comfort">
@@ -1503,6 +1561,7 @@
       <button class="tb-btn" onclick="window.SamoniosUI.toggleBuildMode()">Build</button>
       <button class="tb-btn" onclick="window.SamoniosUI.openCraftModal('shop')">Shop</button>
       <button class="tb-btn" id="btn-phone-top" style="border-color:#68d8ff;color:#b8ecff" onclick="window.SamoniosUI.togglePhone()">📱 Phone</button>
+      <button id="bn-hud-pill" onclick="window.SamoniosUI.openBeatnestFromHud()" title="Beatnest Music Player"><span id="bn-hud-ico">🎧</span><span id="bn-hud-txt" style="max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Beatnest</span></button>
       <button class="tb-btn" id="btn-vip-top" style="border-color:#ffd24a;color:#ffe47a" onclick="window.SamoniosUI.openCraftModal('vip')">👑 VIP / ₹50</button>
       <button class="tb-btn" onclick="window.SamoniosUI.openCraftModal('chars')">Hero</button>
       <button class="tb-btn" onclick="window.SamoniosUI.openCraftModal('map')">Map</button>
@@ -1525,8 +1584,8 @@
     <div class="ph-body" id="ph-body"></div>
     <div class="ph-nav">
       <button onclick="window.SamoniosUI.openPhoneApp('home')">🏠 Home</button>
+      <button onclick="window.SamoniosUI.openPhoneApp('beatnest')">🎧 Music</button>
       <button onclick="window.SamoniosUI.openPhoneApp('camera')">📷 Cam</button>
-      <button onclick="window.SamoniosUI.openPhoneApp('gallery')">🖼 Album</button>
       <button onclick="window.SamoniosUI.togglePhone()">✖</button>
     </div>
   </div>
@@ -2686,7 +2745,8 @@ window.__initSamoniosModules = function () {
       this.rng = mulberry32(this.seedInt);
       this.noise = createNoise(this.seedInt);
       this.sanctuary = { x: -78, z: 64, r: 16 };
-      this.bigHouse = { x: 0, z: 10, hx: 6.2, hz: 4.8 };
+      this.bigHouse = { x: 0, z: 10, hx: 12.2, hz: 9.2 };
+      this.garageZone = { x: 23, z: 10, hx: 10.6, hz: 10.6 };
       this.shop = { x: 24, z: -10, r: 8 };
       this.farmZone = { x: 52, z: 18, hx: 12, hz: 7 };
       this.farmZone2 = { x: -30, z: 24, hx: 10, hz: 7 };
@@ -2717,6 +2777,7 @@ window.__initSamoniosModules = function () {
       this.colonyY = Math.max(2.6, this._rawHeight(0, 26));
       this.sanctuary.y = Math.max(2.6, this._rawHeight(this.sanctuary.x, this.sanctuary.z));
       this.bigHouse.h = this.colonyY;
+      this.garageZone.h = this.colonyY;
       this.shop.y = this.colonyY;
       this.farmZone.h = this.colonyY;
       this.farmZone2.h = this.colonyY;
@@ -2807,7 +2868,7 @@ window.__initSamoniosModules = function () {
         const t = Math.max(0, Math.min(1, (ds - 12) / 8)), st = t * t * (3 - 2 * t);
         h = this.sanctuary.y * (1 - st) + h * st;
       }
-      for (const fz of [this.farmZone, this.farmZone2, this.bigHouse]) {
+      for (const fz of [this.farmZone, this.farmZone2, this.bigHouse, this.garageZone]) {
         if (!fz) continue;
         const fdx = Math.max(Math.abs(x - fz.x) - fz.hx, 0), fdz = Math.max(Math.abs(z - fz.z) - fz.hz, 0), fd = Math.hypot(fdx, fdz);
         if (fd < 9) { const t = 1 - fd / 9; h += (fz.h - h) * t * t * (3 - 2 * t); }
@@ -3560,36 +3621,58 @@ window.__initSamoniosModules = function () {
 
     if (type === "floor") {
       addBox(3.0, 0.25, 3.0, 0, 0.125, 0, 0xb89670, true, 0, "plank");
+      addBox(3.02, 0.06, 0.18, 0, 0.26, -1.41, 0x624429, false, 0, "plank");
+      addBox(3.02, 0.06, 0.18, 0, 0.26, 1.41, 0x624429, false, 0, "plank");
       if (!isGhost) [[-1.35,-1.35],[1.35,-1.35],[-1.35,1.35],[1.35,1.35]].forEach(p => addBox(0.24, 1.4, 0.24, p[0], -0.68, p[1], 0x4b3523));
     } else if (type === "wall") {
-      addBox(3.0, 2.5, 0.28, 0, 1.25, 0, 0xb08d6c, true, 0, "plank");
-      addBox(3.08, 0.2, 0.34, 0, 2.42, 0, 0x5a3e28, false, 0, "plank");
+      addBox(3.0, 0.42, 0.34, 0, 0.21, 0, 0x73787e, false, 0, "cobble");
+      addBox(3.0, 2.08, 0.28, 0, 1.46, 0, 0xcab08f, true, 0, "plank");
+      addBox(0.2, 2.5, 0.34, -1.4, 1.25, 0, 0x523720, false, 0, "plank");
+      addBox(0.2, 2.5, 0.34, 1.4, 1.25, 0, 0x523720, false, 0, "plank");
+      addBox(3.08, 0.2, 0.35, 0, 2.42, 0, 0x5a3e28, false, 0, "plank");
     } else if (type === "window") {
-      addBox(3.0, 0.92, 0.28, 0, 0.46, 0, 0xb08d6c, true, 0, "plank");
-      addBox(3.0, 0.65, 0.28, 0, 2.175, 0, 0xb08d6c, true, 0, "plank");
-      addBox(0.75, 0.95, 0.28, -1.125, 1.38, 0, 0xb08d6c, true, 0, "plank");
-      addBox(0.75, 0.95, 0.28, 1.125, 1.38, 0, 0xb08d6c, true, 0, "plank");
-      addBox(1.56, 0.08, 0.34, 0, 0.94, 0, 0x4d3420);
-      addBox(1.56, 0.08, 0.34, 0, 1.84, 0, 0x4d3420);
+      addBox(3.0, 0.42, 0.34, 0, 0.21, 0, 0x73787e, false, 0, "cobble");
+      addBox(3.0, 0.5, 0.28, 0, 0.67, 0, 0xcab08f, true, 0, "plank");
+      addBox(3.0, 0.65, 0.28, 0, 2.175, 0, 0xcab08f, true, 0, "plank");
+      addBox(0.75, 0.95, 0.28, -1.125, 1.38, 0, 0xcab08f, true, 0, "plank");
+      addBox(0.75, 0.95, 0.28, 1.125, 1.38, 0, 0xcab08f, true, 0, "plank");
+      addBox(0.2, 2.5, 0.34, -1.4, 1.25, 0, 0x523720, false, 0, "plank");
+      addBox(0.2, 2.5, 0.34, 1.4, 1.25, 0, 0x523720, false, 0, "plank");
+      addBox(1.66, 0.1, 0.42, 0, 0.93, 0, 0x4d3420);
+      addBox(1.62, 0.09, 0.36, 0, 1.85, 0, 0x4d3420);
+      addBox(0.08, 0.86, 0.1, 0, 1.39, 0, 0x4d3420);
+      addBox(1.48, 0.07, 0.1, 0, 1.39, 0, 0x4d3420);
+      if (!isGhost) {
+        const gl = new T.Mesh(new T.BoxGeometry(1.44, 0.84, 0.04), mk("b_win_gl", 0x9bd8f5, { transparent: true, opacity: 0.45, emissive: 0x2c4a58 }));
+        gl.position.set(0, 1.39, 0); g.add(gl);
+      }
     } else if (type === "door") {
-      addBox(0.85, 2.5, 0.28, -1.075, 1.25, 0, 0xb08d6c, true, 0, "plank");
-      addBox(0.85, 2.5, 0.28, 1.075, 1.25, 0, 0xb08d6c, true, 0, "plank");
-      addBox(1.3, 0.52, 0.28, 0, 2.24, 0, 0xb08d6c, true, 0, "plank");
+      addBox(0.85, 0.42, 0.34, -1.075, 0.21, 0, 0x73787e, false, 0, "cobble");
+      addBox(0.85, 0.42, 0.34, 1.075, 0.21, 0, 0x73787e, false, 0, "cobble");
+      addBox(0.85, 2.08, 0.28, -1.075, 1.46, 0, 0xcab08f, true, 0, "plank");
+      addBox(0.85, 2.08, 0.28, 1.075, 1.46, 0, 0xcab08f, true, 0, "plank");
+      addBox(1.3, 0.52, 0.28, 0, 2.24, 0, 0xcab08f, true, 0, "plank");
+      addBox(1.46, 0.14, 0.36, 0, 2.02, 0, 0x4d3420);
+      addBox(0.12, 2.02, 0.34, -0.68, 1.01, 0, 0x4d3420);
+      addBox(0.12, 2.02, 0.34, 0.68, 1.01, 0, 0x4d3420);
       const piv = new T.Group(); piv.position.set(-0.62, 0, 0);
       const leaf = new T.Mesh(new T.BoxGeometry(1.24, 1.96, 0.12), mk("door_lf", 0x6b4a2e, {}, false, "plank"));
-      leaf.position.set(0.62, 0.98, 0); piv.add(leaf); g.add(piv);
+      leaf.position.set(0.62, 0.98, 0); piv.add(leaf);
+      const knob = new T.Mesh(new T.BoxGeometry(0.1, 0.12, 0.18), mk("door_kb", 0xf2c64d));
+      knob.position.set(1.06, 0.95, 0); piv.add(knob);
+      g.add(piv);
       g.userData.doorPivot = piv;
     } else if (type === "stairs") {
       for (let i = 0; i < 6; i++) addBox(2.85, 0.42, 0.54, 0, 0.21 + i * 0.415, 1.22 - i * 0.48, 0xb08d6c, true, 0, "plank");
     } else if (type === "roof") {
-      addBox(3.16, 0.2, 2.04, 0, 0.62, -0.78, 0xc8a45c, false, -0.64, "thatch");
-      addBox(3.16, 0.2, 2.04, 0, 0.62, 0.78, 0xc8a45c, false, 0.64, "thatch");
-      addBox(0.16, 0.16, 3.06, -1.46, 0.08, 0, 0x523621);
-      addBox(0.16, 0.16, 3.06, 1.46, 0.08, 0, 0x523621);
-      addBox(0.16, 1.05, 0.22, -1.46, 0.62, 0, 0x523621);
-      addBox(0.16, 1.05, 0.22, 1.46, 0.62, 0, 0x523621);
-      const ridge = new T.Mesh(new T.CylinderGeometry(0.14, 0.14, 3.24, 6), mk("ridge", 0x523621));
-      ridge.rotation.z = Math.PI / 2; ridge.position.y = 1.24; g.add(ridge);
+      addBox(3.26, 0.2, 2.12, 0, 0.62, -0.8, 0xa84332, false, -0.64, "thatch");
+      addBox(3.26, 0.2, 2.12, 0, 0.62, 0.8, 0xa84332, false, 0.64, "thatch");
+      addBox(0.18, 0.18, 3.16, -1.5, 0.08, 0, 0x523621);
+      addBox(0.18, 0.18, 3.16, 1.5, 0.08, 0, 0x523621);
+      addBox(0.18, 1.05, 0.22, -1.5, 0.62, 0, 0x523621);
+      addBox(0.18, 1.05, 0.22, 1.5, 0.62, 0, 0x523621);
+      const ridge = new T.Mesh(new T.CylinderGeometry(0.15, 0.15, 3.34, 6), mk("ridge", 0x523621));
+      ridge.rotation.z = Math.PI / 2; ridge.position.y = 1.25; g.add(ridge);
     } else if (type === "fence") {
       addBox(3.0, 0.28, 0.24, 0, 0.14, 0, 0x868c90, false, 0, "cobble");
       addBox(2.96, 0.14, 0.14, 0, 0.88, 0, 0x8c623d, true, 0, "plank");
@@ -4418,111 +4501,302 @@ window.__initSamoniosModules = function () {
     _buildBigHouse() {
       const bh = this.world.bigHouse;
       if (!bh) return;
+      this.houseWalkSurfaces = [];
       const by = bh.h, g = new T.Group();
       g.position.set(bh.x, by, bh.z);
       const texPlk = M.getTex ? M.getTex("plank") : null;
       const texCob = M.getTex ? M.getTex("cobble") : null;
-      const stoneM = M.getMat("bh_st", 0x80868b, texCob ? { map: texCob } : {});
-      const wallM = M.getMat("bh_wl", 0xf5ecd8);
-      const trimM = M.getMat("bh_tr", 0x563920, texPlk ? { map: texPlk } : {});
-      const roofM = M.getMat("bh_rf", 0xa8382b);
-      const winM = M.getMat("bh_wn", 0xffe48c, { emissive: 0x88621a });
-      const glowM = M.getMat("bh_gl", 0xffea98, { emissive: 0xffb030 });
+      const texTh = M.getTex ? M.getTex("thatch") : null;
+      const stoneM = M.getMat("bh_st", 0x868c92, texCob ? { map: texCob } : {});
+      const darkStoneM = M.getMat("bh_dst", 0x5c6268, texCob ? { map: texCob } : {});
+      const wallM = M.getMat("bh_wl", 0xf7efe0);
+      const cream2M = M.getMat("bh_wl2", 0xefe3ce);
+      const trimM = M.getMat("bh_tr", 0x56381e, texPlk ? { map: texPlk } : {});
+      const floorM = M.getMat("bh_fl", 0x9b6e42, texPlk ? { map: texPlk } : {});
+      const deckM = M.getMat("bh_dk", 0xb88b5a, texPlk ? { map: texPlk } : {});
+      const roofM = M.getMat("bh_rf", 0xa83b2c, texTh ? { map: texTh } : {});
+      const winM = M.getMat("bh_wn", 0xffe694, { emissive: 0x966b1e });
+      const glassM = M.getMat("bh_gls", 0x8ed6f6, { transparent: true, opacity: 0.44, emissive: 0x1e4c68 });
+      const glowM = M.getMat("bh_gl", 0xffea98, { emissive: 0xffb436 });
+      const bushM = M.getMat("bh_bsh", 0x3b8a42);
+      const flowerM = M.getMat("bh_flr", 0xff7898, { emissive: 0x44121e });
+      const brassM = M.getMat("bh_brs", 0xf0be44);
 
-      const plinth = new T.Mesh(new T.BoxGeometry(23.2, 0.36, 17.2), stoneM); plinth.position.set(0, 0.18, 0.3); plinth.receiveShadow = true; g.add(plinth);
-      const fl = new T.Mesh(new T.BoxGeometry(22.0, 0.12, 16.0), M.getMat("bh_fl", 0x8e643b, texPlk ? { map: texPlk } : {})); fl.position.set(0, 0.36, 0); fl.receiveShadow = true; g.add(fl);
-      const backW = new T.Mesh(new T.BoxGeometry(22.0, 4.4, 0.38), wallM); backW.position.set(0, 2.58, -7.8); backW.castShadow = true; g.add(backW);
-      const leftW = new T.Mesh(new T.BoxGeometry(0.38, 4.4, 16.0), wallM); leftW.position.set(-10.8, 2.58, 0); leftW.castShadow = true; g.add(leftW);
-      const rightW = new T.Mesh(new T.BoxGeometry(0.38, 4.4, 16.0), wallM); rightW.position.set(10.8, 2.58, 0); rightW.castShadow = true; g.add(rightW);
-      const fLeft = new T.Mesh(new T.BoxGeometry(9.2, 4.4, 0.38), wallM); fLeft.position.set(-6.3, 2.58, 7.8); fLeft.castShadow = true; g.add(fLeft);
-      const fRight = new T.Mesh(new T.BoxGeometry(9.2, 4.4, 0.38), wallM); fRight.position.set(6.3, 2.58, 7.8); fRight.castShadow = true; g.add(fRight);
-      const lintel = new T.Mesh(new T.BoxGeometry(3.8, 1.4, 0.4), trimM); lintel.position.set(0, 4.0, 7.8); g.add(lintel);
+      const addP = (w, h, d, lx, ly, lz, mat, cast = false) => {
+        const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat);
+        m.position.set(lx, ly, lz);
+        m.castShadow = cast; m.receiveShadow = true;
+        g.add(m); return m;
+      };
+      const regWalk = (xMin, xMax, zMin, zMax, y) => {
+        this.houseWalkSurfaces.push({ kind: "flat", xMin: bh.x + xMin, xMax: bh.x + xMax, zMin: bh.z + zMin, zMax: bh.z + zMax, y: by + y });
+      };
+      const regRamp = (xMin, xMax, zMin, zMax, y0, y1, dir = -1) => {
+        this.houseWalkSurfaces.push({ kind: "rampZ", xMin: bh.x + xMin, xMax: bh.x + xMax, zMin: bh.z + zMin, zMax: bh.z + zMax, y0: by + y0, y1: by + y1, dir });
+      };
+      const addWallCol = (lx, lz, hx, hz, yMin, yMax) => {
+        this.worldColliders.push({ type: "box", x: bh.x + lx, z: bh.z + lz, rot: 0, hx, hz, yMin: by + yMin, yMax: by + yMax });
+      };
+      const addFramedWin = (lx, ly, lz, rotY = 0, w = 2.2, h = 1.6) => {
+        const wg = new T.Group(); wg.position.set(lx, ly, lz); wg.rotation.y = rotY;
+        const pane = new T.Mesh(new T.BoxGeometry(w, h, 0.44), winM); wg.add(pane);
+        const topBar = new T.Mesh(new T.BoxGeometry(w + 0.34, 0.14, 0.56), trimM); topBar.position.y = h / 2 + 0.06; wg.add(topBar);
+        const sill = new T.Mesh(new T.BoxGeometry(w + 0.42, 0.14, 0.62), darkStoneM); sill.position.y = -h / 2 - 0.06; wg.add(sill);
+        const sL = new T.Mesh(new T.BoxGeometry(0.14, h + 0.1, 0.52), trimM); sL.position.x = -w / 2 - 0.06; wg.add(sL);
+        const sR = new T.Mesh(new T.BoxGeometry(0.14, h + 0.1, 0.52), trimM); sR.position.x = w / 2 + 0.06; wg.add(sR);
+        const mV = new T.Mesh(new T.BoxGeometry(0.08, h, 0.48), trimM); wg.add(mV);
+        const mH = new T.Mesh(new T.BoxGeometry(w, 0.08, 0.48), trimM); wg.add(mH);
+        g.add(wg);
+      };
 
-      [[-6.3, 2.1], [6.3, 2.1]].forEach(([wx, wy]) => {
-        const w = new T.Mesh(new T.BoxGeometry(1.8, 1.25, 0.48), winM); w.position.set(wx, wy, 7.8); g.add(w);
-        const f = new T.Mesh(new T.BoxGeometry(2.0, 1.45, 0.42), trimM); f.position.set(wx, wy, 7.8); g.add(f);
+      // 1. Stone Plinth, Entry Walkway & Stepped Grand Entrance
+      addP(24.0, 0.36, 18.4, 0, 0.18, 0.6, stoneM);
+      addP(22.0, 0.12, 16.0, 0, 0.36, 0, floorM);
+      addP(7.2, 0.08, 4.4, 0, 0.04, 12.2, stoneM);
+      addP(6.6, 0.14, 1.0, 0, 0.07, 10.6, darkStoneM);
+      addP(6.4, 0.28, 0.9, 0, 0.14, 9.75, darkStoneM);
+      addP(6.4, 0.38, 0.85, 0, 0.19, 8.95, stoneM);
+      regWalk(-12.0, 12.0, -8.6, 8.6, 0.42);
+      regRamp(-3.4, 3.4, 8.5, 11.1, 0.04, 0.42);
+
+      // Garden planter hedges + blossoms flanking front portico
+      [-4.6, 4.6].forEach(px => {
+        addP(2.4, 0.55, 1.15, px, 0.64, 9.2, darkStoneM, true);
+        addP(2.1, 0.62, 0.85, px, 1.08, 9.2, bushM, true);
+        [-0.6, 0, 0.6].forEach(bx => addP(0.24, 0.24, 0.24, px + bx, 1.44, 9.2, flowerM));
       });
-      [-3.5, 3.5].forEach(wz => {
-        const wl = new T.Mesh(new T.BoxGeometry(0.48, 1.25, 1.8), winM); wl.position.set(-10.8, 2.1, wz); g.add(wl);
-        const wr = new T.Mesh(new T.BoxGeometry(0.48, 1.25, 1.8), winM); wr.position.set(10.8, 2.1, wz); g.add(wr);
+
+      // 2. Ground Floor Walls (y: 0.42..4.35, opening x in [-2.0, +2.0])
+      addP(22.0, 3.95, 0.38, 0, 2.39, -7.8, wallM, true);
+      addP(0.38, 3.95, 16.0, -10.8, 2.39, 0, wallM, true);
+      addP(0.38, 3.95, 16.0, 10.8, 2.39, 0, wallM, true);
+      addP(8.8, 3.95, 0.38, -6.4, 2.39, 7.8, wallM, true);
+      addP(8.8, 3.95, 0.38, 6.4, 2.39, 7.8, wallM, true);
+      addP(4.4, 1.05, 0.42, 0, 3.82, 7.8, cream2M, true);
+      // Stone wainscot base trim + corner pilasters
+      addP(22.3, 0.72, 0.46, 0, 0.78, -7.82, darkStoneM);
+      addP(0.46, 0.72, 16.3, -10.82, 0.78, 0, darkStoneM);
+      addP(0.46, 0.72, 16.3, 10.82, 0.78, 0, darkStoneM);
+      addP(8.9, 0.72, 0.46, -6.4, 0.78, 7.82, darkStoneM);
+      addP(8.9, 0.72, 0.46, 6.4, 0.78, 7.82, darkStoneM);
+      [[-10.8,-7.8],[10.8,-7.8],[-10.8,7.8],[10.8,7.8],[-2.15,7.8],[2.15,7.8]].forEach(([px, pz]) => {
+        addP(0.56, 8.0, 0.56, px, 4.35, pz, trimM, true);
       });
+      // Grand Front Portico & Illuminated HOUSE Board
+      addP(0.38, 3.8, 0.38, -2.9, 2.32, 10.0, trimM, true);
+      addP(0.38, 3.8, 0.38, 2.9, 2.32, 10.0, trimM, true);
+      addP(6.6, 0.32, 3.0, 0, 4.22, 9.2, trimM, true);
+      addP(6.3, 0.24, 2.8, 0, 4.44, 9.2, roofM);
+      addP(0.28, 0.36, 0.28, -2.9, 3.55, 10.24, glowM);
+      addP(0.28, 0.36, 0.28, 2.9, 3.55, 10.24, glowM);
+      // Warm interior chandelier glow + Fireplace hearth on East lounge
+      addP(1.4, 0.14, 1.4, 0, 4.08, 0.8, trimM);
+      addP(0.65, 0.26, 0.65, 0, 3.92, 0.8, glowM);
+      addP(1.1, 1.5, 2.6, 10.1, 1.15, -3.5, darkStoneM);
+      addP(0.45, 0.45, 1.3, 9.55, 0.85, -3.5, glowM);
 
-      const cornice = new T.Mesh(new T.BoxGeometry(23.2, 0.34, 17.2), trimM); cornice.position.set(0, 4.9, 0); g.add(cornice);
-      const roof = new T.Mesh(new T.BoxGeometry(22.8, 0.45, 16.8), roofM); roof.position.set(0, 5.25, 0); g.add(roof);
-      const chim = new T.Mesh(new T.BoxGeometry(0.95, 2.0, 0.95), stoneM); chim.position.set(6.5, 6.2, -3.5); g.add(chim);
+      // Ground Floor Windows (front, sides, back)
+      addFramedWin(-6.4, 2.3, 7.8, 0, 2.6, 1.65);
+      addFramedWin(6.4, 2.3, 7.8, 0, 2.6, 1.65);
+      addFramedWin(-10.8, 2.3, -4.0, Math.PI / 2, 2.4, 1.65);
+      addFramedWin(-10.8, 2.3, 4.0, Math.PI / 2, 2.4, 1.65);
+      addFramedWin(10.8, 2.3, 4.0, Math.PI / 2, 2.4, 1.65);
+      addFramedWin(-4.8, 2.3, -7.8, 0, 2.6, 1.65);
+      addFramedWin(4.8, 2.3, -7.8, 0, 2.6, 1.65);
 
-      // 20x20 GARAGE right next to Big House
-      const gx = 23.0, gz = 0;
-      const gFl = new T.Mesh(new T.BoxGeometry(20.0, 0.24, 20.0), stoneM); gFl.position.set(gx, 0.12, gz); gFl.receiveShadow = true; g.add(gFl);
-      const gBk = new T.Mesh(new T.BoxGeometry(20.0, 5.2, 0.4), wallM); gBk.position.set(gx, 2.7, gz - 9.8); g.add(gBk);
-      const gLw = new T.Mesh(new T.BoxGeometry(0.4, 5.2, 20.0), wallM); gLw.position.set(gx - 9.8, 2.7, gz); g.add(gLw);
-      const gRw = new T.Mesh(new T.BoxGeometry(0.4, 5.2, 20.0), wallM); gRw.position.set(gx + 9.8, 2.7, gz); g.add(gRw);
-      const gFl1 = new T.Mesh(new T.BoxGeometry(4.5, 5.2, 0.4), wallM); gFl1.position.set(gx - 7.75, 2.7, gz + 9.8); g.add(gFl1);
-      const gFr1 = new T.Mesh(new T.BoxGeometry(4.5, 5.2, 0.4), wallM); gFr1.position.set(gx + 7.75, 2.7, gz + 9.8); g.add(gFr1);
-      const gTop = new T.Mesh(new T.BoxGeometry(11.0, 1.4, 0.45), trimM); gTop.position.set(gx, 4.6, gz + 9.8); g.add(gTop);
-      const gRf = new T.Mesh(new T.BoxGeometry(20.8, 0.36, 20.8), roofM); gRf.position.set(gx, 5.45, gz); g.add(gRf);
-      const gSign = M.makeTextSprite ? M.makeTextSprite("GARAGE", "#ffe488", 1.8) : null;
-      if (gSign) { gSign.position.set(gx, 6.6, gz + 9.8); g.add(gSign); }
-
-      // Front Porch & Big HOUSE Signboard (cleanly visible below roof eave like SHOP)
-      [-1.9, 1.9].forEach(px => {
-        const post = new T.Mesh(new T.BoxGeometry(0.26, 3.8, 0.26), trimM); post.position.set(px, 2.25, 5.75); g.add(post);
-        const bulb = new T.Mesh(new T.BoxGeometry(0.32, 0.34, 0.32), glowM); bulb.position.set(px, 4.18, 5.75); g.add(bulb);
-      });
-      const signB = new T.Mesh(new T.BoxGeometry(4.4, 1.05, 0.22), trimM); signB.position.set(0, 3.98, 5.75); g.add(signB);
+      // Architectural HOUSE Signboard cleanly centered above front portico
+      const signB = addP(4.6, 1.05, 0.24, 0, 4.08, 10.65, trimM);
+      addP(4.78, 0.14, 0.3, 0, 4.64, 10.65, brassM);
       if (!T.__isMiniFallback) {
-        const cv = document.createElement("canvas"); cv.width = 256; cv.height = 96;
-        const cx = cv.getContext("2d"); cx.fillStyle = "#3a2210"; cx.fillRect(0, 0, 256, 96);
-        cx.strokeStyle = "#ffd24a"; cx.lineWidth = 6; cx.strokeRect(4, 4, 248, 88);
-        cx.fillStyle = "#ffe26a"; cx.font = "bold 54px sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle";
-        cx.fillText("HOUSE", 128, 52);
+        const cv = document.createElement("canvas"); cv.width = 280; cv.height = 96;
+        const cx = cv.getContext("2d"); cx.fillStyle = "#341e0d"; cx.fillRect(0, 0, 280, 96);
+        cx.strokeStyle = "#ffd24a"; cx.lineWidth = 6; cx.strokeRect(4, 4, 272, 88);
+        cx.fillStyle = "#ffe888"; cx.font = "bold 50px sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle";
+        cx.fillText("HOUSE", 140, 52);
         const hm = new T.MeshBasicMaterial({ map: new T.CanvasTexture(cv) });
-        const hPl = new T.PlaneGeometry(4.2, 0.94);
-        const hf1 = new T.Mesh(hPl, hm); hf1.position.set(0, 3.98, 5.88); g.add(hf1);
-        const hf2 = new T.Mesh(hPl, hm); hf2.position.set(0, 3.98, 5.62); hf2.rotation.y = Math.PI; g.add(hf2);
+        const hPl = new T.PlaneGeometry(4.4, 0.94);
+        const hf1 = new T.Mesh(hPl, hm); hf1.position.set(0, 4.08, 10.78); g.add(hf1);
+        const hf2 = new T.Mesh(hPl, hm); hf2.position.set(0, 4.08, 10.52); hf2.rotation.y = Math.PI; g.add(hf2);
       }
 
+      // Built-in Grand Oak Staircase 1->2 (West bay x=-8.8..-6.2, z=+3.6 climbing North to -3.6)
+      for (let i = 0; i < 12; i++) {
+        const sy = 0.42 + (i + 0.5) * ((4.35 - 0.42) / 12);
+        const sz = 3.3 - i * (6.6 / 11);
+        addP(2.4, 0.34, 0.68, -7.5, sy - 0.14, sz, deckM, true);
+      }
+      addP(0.16, 4.2, 0.16, -6.2, 2.5, 3.6, trimM);
+      addP(0.16, 4.2, 0.16, -6.2, 6.2, -3.6, trimM);
+      regRamp(-8.9, -6.1, -3.8, 3.8, 0.42, 4.35);
+
+      // 3. Floor 2 Slab (split around West Stairwell x in [-9.4,-5.8], z in [-3.8,+3.8])
+      addP(16.4, 0.24, 16.0, 2.6, 4.23, 0, deckM);       // Main Center/East deck [-5.6..+10.8]
+      addP(5.2, 0.24, 4.2, -8.2, 4.23, -5.8, deckM);    // North landing [-10.8..-5.6, -7.9..-3.7]
+      addP(5.2, 0.24, 4.2, -8.2, 4.23, 5.8, deckM);     // South corridor [-10.8..-5.6, +3.7..+7.9]
+      addP(1.6, 0.24, 7.6, -10.0, 4.23, 0, deckM);      // West wall strip
+      // Floor 2 Front Sky Balcony (x in [-7.6..+7.6], z in [+7.8..+10.4])
+      addP(15.2, 0.24, 2.6, 0, 4.23, 9.1, deckM);
+      addP(15.2, 0.95, 0.1, 0, 4.82, 10.34, glassM);
+      addP(0.1, 0.95, 2.6, -7.55, 4.82, 9.1, glassM);
+      addP(0.1, 0.95, 2.6, 7.55, 4.82, 9.1, glassM);
+      addP(15.3, 0.12, 0.18, 0, 5.34, 10.34, trimM);
+      addP(0.18, 0.12, 2.65, -7.55, 5.34, 9.1, trimM);
+      addP(0.18, 0.12, 2.65, 7.55, 5.34, 9.1, trimM);
+      regWalk(-5.6, 10.8, -7.8, 7.8, 4.35);
+      regWalk(-10.8, -5.6, -7.8, -3.7, 4.35);
+      regWalk(-10.8, -5.6, 3.7, 7.8, 4.35);
+      regWalk(-7.6, 7.6, 7.8, 10.4, 4.35);
+
+      // Floor 2 Walls (y: 4.35..8.25)
+      addP(22.0, 3.9, 0.36, 0, 6.3, -7.8, cream2M, true);
+      addP(0.36, 3.9, 16.0, -10.8, 6.3, 0, cream2M, true);
+      addP(0.36, 3.9, 16.0, 10.8, 6.3, 0, cream2M, true);
+      addP(8.8, 3.9, 0.36, -6.4, 6.3, 7.8, cream2M, true);
+      addP(8.8, 3.9, 0.36, 6.4, 6.3, 7.8, cream2M, true);
+      addP(4.4, 1.0, 0.38, 0, 7.75, 7.8, trimM);
+      addP(23.0, 0.32, 16.8, 0, 8.2, 0, trimM);
+      addFramedWin(-5.8, 6.2, 7.8, 0, 2.8, 1.8);
+      addFramedWin(5.8, 6.2, 7.8, 0, 2.8, 1.8);
+      addFramedWin(-10.8, 6.2, 0, Math.PI / 2, 3.2, 1.8);
+      addFramedWin(10.8, 6.2, -3.5, Math.PI / 2, 2.6, 1.7);
+      addFramedWin(0, 6.2, -7.8, 0, 3.6, 1.7);
+
+      // Second Oak Staircase 2->3 (East bay x=+6.4..+9.0, climbs South from z=-3.2 to +3.2 onto Rooftop Terrace)
+      for (let i = 0; i < 12; i++) {
+        const sy = 4.35 + (i + 0.5) * ((8.25 - 4.35) / 12);
+        const sz = -2.95 + i * (5.9 / 11);
+        addP(2.4, 0.34, 0.62, 7.7, sy - 0.14, sz, deckM, true);
+      }
+      regRamp(6.3, 9.1, -3.4, 3.4, 4.35, 8.25, 1);
+
+      // 4. Floor 3 Rooftop Penthouse Terrace & Iconic Pitched Villa Gable Roof
+      addP(16.8, 0.24, 16.0, -2.4, 8.13, 0, deckM);     // Main center/west roof slab [-10.8..+6.0]
+      addP(4.8, 0.24, 4.4, 8.4, 8.13, -5.6, deckM);     // East North landing
+      addP(4.8, 0.24, 4.4, 8.4, 8.13, 5.6, deckM);      // East South landing
+      addP(1.8, 0.24, 7.2, 10.0, 8.13, 0, deckM);       // East edge strip
+      regWalk(-10.8, 6.2, -0.2, 7.8, 8.25);
+      regWalk(6.0, 10.8, 3.3, 7.8, 8.25);
+
+      // Rooftop Open Terrace Glass Parapet + Illuminated Timber Pergola (z = -0.2..+7.8)
+      addP(21.6, 0.95, 0.1, 0, 8.75, 7.75, glassM);
+      addP(21.8, 0.12, 0.18, 0, 9.25, 7.75, trimM);
+      addP(0.1, 0.95, 8.0, -10.75, 8.75, 3.8, glassM);
+      addP(0.1, 0.95, 8.0, 10.75, 8.75, 3.8, glassM);
+      [-5.2, 5.2].forEach(px => {
+        addP(0.24, 3.0, 0.24, px, 9.75, 6.8, trimM);
+        addP(0.24, 3.0, 0.24, px, 9.75, 1.2, trimM);
+        addP(0.28, 0.3, 0.28, px, 10.8, 6.8, glowM);
+      });
+      for (let zi = 0; zi < 5; zi++) addP(11.6, 0.18, 0.22, 0, 11.25, 1.4 + zi * 1.35, trimM);
+      addP(0.24, 0.22, 6.2, -5.2, 11.15, 4.0, trimM);
+      addP(0.24, 0.22, 6.2, 5.2, 11.15, 4.0, trimM);
+
+      // Pitched Terracotta Gable Roof over Back Penthouse Wing (z = -8.2..+0.2)
+      const rfSlopeF = new T.Mesh(new T.BoxGeometry(23.4, 0.32, 5.4), roofM);
+      rfSlopeF.position.set(0, 9.65, -2.0); rfSlopeF.rotation.x = 0.48; g.add(rfSlopeF);
+      const rfSlopeB = new T.Mesh(new T.BoxGeometry(23.4, 0.32, 5.4), roofM);
+      rfSlopeB.position.set(0, 9.65, -6.4); rfSlopeB.rotation.x = -0.48; g.add(rfSlopeB);
+      addP(23.6, 0.32, 0.36, 0, 10.85, -4.2, trimM);
+      addP(1.1, 3.2, 1.1, 6.5, 10.6, -5.6, darkStoneM);
+      addP(1.35, 0.24, 1.35, 6.5, 12.25, -5.6, stoneM);
+
+      // 5. Luxury 20x20 GARAGE right next to Big House (x: 13..33, z: 0..20 world)
+      const gx = 23.0, gz = 0;
+      addP(20.0, 0.24, 20.0, gx, 0.12, gz, stoneM);
+      addP(11.6, 0.08, 4.0, gx, 0.04, gz + 11.8, darkStoneM);
+      this.houseWalkSurfaces.push({ kind: "flat", xMin: bh.x + 13.0, xMax: bh.x + 33.0, zMin: bh.z - 10.0, zMax: bh.z + 10.0, y: by + 0.24 });
+      addP(20.0, 5.2, 0.4, gx, 2.7, gz - 9.8, wallM, true);
+      addP(0.4, 5.2, 20.0, gx - 9.8, 2.7, gz, wallM, true);
+      addP(0.4, 5.2, 20.0, gx + 9.8, 2.7, gz, wallM, true);
+      addP(4.5, 5.2, 0.4, gx - 7.75, 2.7, gz + 9.8, wallM, true);
+      addP(4.5, 5.2, 0.4, gx + 7.75, 2.7, gz + 9.8, wallM, true);
+      addP(11.2, 1.45, 0.48, gx, 4.6, gz + 9.8, trimM);
+      addP(0.42, 3.9, 0.52, gx - 5.5, 2.05, gz + 9.82, brassM);
+      addP(0.42, 3.9, 0.52, gx + 5.5, 2.05, gz + 9.82, brassM);
+      addP(20.8, 0.36, 20.8, gx, 5.45, gz, trimM);
+      addP(20.0, 0.4, 20.0, gx, 5.8, gz, roofM);
+      addP(8.0, 0.18, 0.4, gx, 5.1, gz + 4.0, glowM);
+      addFramedWin(gx + 9.8, 2.9, gz - 3.5, Math.PI / 2, 3.2, 1.4);
+      addFramedWin(gx + 9.8, 2.9, gz + 3.5, Math.PI / 2, 3.2, 1.4);
+      const gSign = M.makeTextSprite ? M.makeTextSprite("GARAGE", "#ffe488", 1.8) : null;
+      if (gSign) { gSign.position.set(gx, 6.7, gz + 9.8); g.add(gSign); }
+
       this.scene.add(g);
-      this.landmarkGroups.push({ group: g, x: bh.x, z: bh.z, r: 16 });
-      this.lightSources.push({ x: bh.x, y: by + 3.2, z: bh.z, color: 0xffd27a, intensity: 1.45, dist: 19 });
-      // Colliders leaving front entrance (x in [-1.6, +1.6]) completely walkable!
-      this.worldColliders.push({ type: "box", x: bh.x, z: bh.z - 4.65, rot: 0, hx: 6.2, hz: 0.25, yMin: by - 0.5, yMax: by + 4.5 });
-      this.worldColliders.push({ type: "box", x: bh.x - 6.05, z: bh.z, rot: 0, hx: 0.25, hz: 4.8, yMin: by - 0.5, yMax: by + 4.5 });
-      this.worldColliders.push({ type: "box", x: bh.x + 6.05, z: bh.z, rot: 0, hx: 0.25, hz: 4.8, yMin: by - 0.5, yMax: by + 4.5 });
-      this.worldColliders.push({ type: "box", x: bh.x - 3.9, z: bh.z + 4.65, rot: 0, hx: 2.25, hz: 0.25, yMin: by - 0.5, yMax: by + 4.5 });
-      this.worldColliders.push({ type: "box", x: bh.x + 3.9, z: bh.z + 4.65, rot: 0, hx: 2.25, hz: 0.25, yMin: by - 0.5, yMax: by + 4.5 });
+      this.landmarkGroups.push({ group: g, x: bh.x, z: bh.z, r: 24 });
+      this.lightSources.push({ x: bh.x, y: by + 3.4, z: bh.z, color: 0xffd27a, intensity: 1.55, dist: 22 });
+      this.lightSources.push({ x: bh.x, y: by + 7.2, z: bh.z + 2.0, color: 0xffcf78, intensity: 1.15, dist: 18 });
+      this.lightSources.push({ x: bh.x + gx, y: by + 4.2, z: bh.z + 2.0, color: 0xffeeb0, intensity: 1.1, dist: 18 });
+
+      // 6. Accurate Wall Colliders for Ground Floor, Floor 2, Rooftop Railings, and Garage!
+      // Ground floor [-0.5..+4.25] & Second floor [+4.35..+8.2]
+      for (const [y0, y1] of [[-0.5, 4.25], [4.35, 8.2]]) {
+        addWallCol(0, -7.8, 10.9, 0.25, y0, y1);
+        addWallCol(-10.8, 0, 0.25, 8.0, y0, y1);
+        addWallCol(10.8, 0, 0.25, 8.0, y0, y1);
+        addWallCol(-6.4, 7.8, 4.4, 0.25, y0, y1);
+        addWallCol(6.4, 7.8, 4.4, 0.25, y0, y1);
+      }
+      // Balcony glass railings [+4.35..+5.5]
+      addWallCol(0, 10.34, 7.65, 0.14, 4.35, 5.5);
+      addWallCol(-7.55, 9.1, 0.14, 1.35, 4.35, 5.5);
+      addWallCol(7.55, 9.1, 0.14, 1.35, 4.35, 5.5);
+      // Rooftop sky terrace railings & back roof slope boundary [+8.25..+10.5]
+      addWallCol(0, 7.75, 10.9, 0.16, 8.25, 10.5);
+      addWallCol(-10.75, 3.8, 0.16, 4.0, 8.25, 10.5);
+      addWallCol(10.75, 3.8, 0.16, 4.0, 8.25, 10.5);
+      addWallCol(-2.4, -0.3, 8.5, 0.25, 8.25, 11.5);
+      addWallCol(10.0, -0.3, 0.9, 0.25, 8.25, 11.5);
+      // Portico pillars & planter boxes
+      addWallCol(-2.9, 10.0, 0.24, 0.24, -0.5, 4.2);
+      addWallCol(2.9, 10.0, 0.24, 0.24, -0.5, 4.2);
+      // Garage walls (wide 11m front bay open)
+      addWallCol(gx, gz - 9.8, 10.1, 0.26, -0.5, 5.4);
+      addWallCol(gx - 9.8, gz, 0.26, 10.1, -0.5, 5.4);
+      addWallCol(gx + 9.8, gz, 0.26, 10.1, -0.5, 5.4);
+      addWallCol(gx - 7.75, gz + 9.8, 2.3, 0.26, -0.5, 5.4);
+      addWallCol(gx + 7.75, gz + 9.8, 2.3, 0.26, -0.5, 5.4);
     }
 
     _buildColonyAndNeighbors() {
       this.colonyHouses = [];
       this.npcs = [];
       const specs = [
-        { x: -16, z: 12, rot: 0, roof: 0xb94a38, wall: 0xf4ead8, label: "Sharma Niwas" },
-        { x: 16,  z: 10, rot: 0, roof: 0x2a7a8c, wall: 0xeaf2f6, label: "Meera Villa" },
-        { x: -11, z: 45, rot: Math.PI, roof: 0xd68c2a, wall: 0xf7efe0, label: "Raju Bhavan" },
-        { x: 14,  z: 41, rot: Math.PI, roof: 0x2f8a52, wall: 0xeef5ea, label: "Babloo Cottage" },
-        { x: 30,  z: 36, rot: Math.PI, roof: 0x9c5a38, wall: 0xf5ebe0, label: "Kisan Sadan" },
-        { x: -40, z: 8,  rot: 0, roof: 0x625792, wall: 0xf0eef8, label: "Monty House" }
+        { x: -17.5, z: 10, rot: 0, roof: 0xb94a38, wall: 0xf6ede0, label: "Sharma Niwas" },
+        { x: -26,   z: 42, rot: Math.PI, roof: 0x2a7a8c, wall: 0xecf4f8, label: "Meera Villa" },
+        { x: -11,   z: 45, rot: Math.PI, roof: 0xd68c2a, wall: 0xf8f0e2, label: "Raju Bhavan" },
+        { x: 14,    z: 41, rot: Math.PI, roof: 0x2f8a52, wall: 0xf0f7ec, label: "Babloo Cottage" },
+        { x: 30,    z: 36, rot: Math.PI, roof: 0x9c5a38, wall: 0xf6ece0, label: "Kisan Sadan" },
+        { x: -40,   z: 8,  rot: 0, roof: 0x625792, wall: 0xf2f0f9, label: "Monty House" }
       ];
-      const darkW = M.getMat("col_dw", 0x4b311b), winM = M.getMat("col_win", 0xffe08a, { emissive: 0x775214 });
-      const plinthM = M.getMat("col_pl", 0x7d8084), picketM = M.getMat("col_pk", 0xf2eee4), lampGlow = M.getMat("col_lg", 0xffea96, { emissive: 0xffaa22 });
-      const gPl = M.getGeo("col_pl", () => new T.BoxGeometry(4.8, 0.36, 4.4));
-      const gBd = M.getGeo("col_bd", () => new T.BoxGeometry(4.2, 2.5, 3.4));
-      const gRf = M.getGeo("col_rf", () => new T.ConeGeometry(3.25, 1.55, 4));
-      const gCh = M.getGeo("col_ch", () => new T.BoxGeometry(0.45, 1.0, 0.45));
+      const darkW = M.getMat("col_dw", 0x4b311b), winM = M.getMat("col_win", 0xffe496, { emissive: 0x865d18 });
+      const plinthM = M.getMat("col_pl", 0x7d8288), picketM = M.getMat("col_pk", 0xf2eee4), lampGlow = M.getMat("col_lg", 0xffea96, { emissive: 0xffaa22 });
+      const gPl = M.getGeo("col_pl", () => new T.BoxGeometry(5.0, 0.38, 4.8));
+      const gStep = M.getGeo("col_stp", () => new T.BoxGeometry(1.5, 0.2, 0.55));
+      const gRf = M.getGeo("col_rf", () => new T.ConeGeometry(3.55, 1.75, 4));
+      const gCh = M.getGeo("col_ch", () => new T.BoxGeometry(0.48, 1.15, 0.48));
+      const gChCap = M.getGeo("col_chc", () => new T.BoxGeometry(0.62, 0.14, 0.62));
       const gDr = M.getGeo("col_dr", () => new T.BoxGeometry(0.92, 1.82, 0.14));
-      const gWn = M.getGeo("col_wn", () => new T.BoxGeometry(0.75, 0.68, 0.12));
-      const gAw = M.getGeo("col_aw", () => new T.BoxGeometry(3.8, 0.14, 1.3));
-      const gPs = M.getGeo("col_ps", () => new T.BoxGeometry(0.16, 2.0, 0.16));
+      const gDrKnob = M.getGeo("col_drk", () => new T.BoxGeometry(0.08, 0.1, 0.18));
+      const gWn = M.getGeo("col_wn", () => new T.BoxGeometry(0.84, 0.78, 0.12));
+      const gWnFr = M.getGeo("col_wnf", () => new T.BoxGeometry(0.96, 0.9, 0.08));
+      const gShut = M.getGeo("col_sht", () => new T.BoxGeometry(0.24, 0.78, 0.1));
+      const gFlBox = M.getGeo("col_flb", () => new T.BoxGeometry(0.96, 0.18, 0.26));
+      const gAw = M.getGeo("col_aw", () => new T.BoxGeometry(4.4, 0.16, 1.55));
+      const gPs = M.getGeo("col_ps", () => new T.BoxGeometry(0.18, 2.05, 0.18));
+      const gRailH = M.getGeo("col_rlh", () => new T.BoxGeometry(1.5, 0.09, 0.1));
+      const gBal = M.getGeo("col_bal", () => new T.BoxGeometry(0.08, 0.62, 0.08));
       const gBs = M.getGeo("col_bs", () => new T.BoxGeometry(1.3, 0.12, 0.45));
-      const gPk = M.getGeo("col_pk", () => new T.BoxGeometry(0.16, 0.72, 1.2));
-      const gLp = M.getGeo("col_lp", () => new T.BoxGeometry(0.24, 0.28, 0.24));
+      const gPk = M.getGeo("col_pk", () => new T.BoxGeometry(0.16, 0.72, 1.35));
+      const gLp = M.getGeo("col_lp", () => new T.BoxGeometry(0.26, 0.3, 0.26));
+      const gRug = M.getGeo("col_rug", () => new T.BoxGeometry(1.8, 0.04, 1.4));
 
       this.colonyHouseDoors = [];
       const gWallBack = M.getGeo("col_wb", () => new T.BoxGeometry(4.2, 2.5, 0.22));
       const gWallSide = M.getGeo("col_ws", () => new T.BoxGeometry(0.22, 2.5, 3.4));
       const gWallFrontSide = M.getGeo("col_wfs", () => new T.BoxGeometry(1.55, 2.5, 0.22));
       const gWallFrontTop = M.getGeo("col_wft", () => new T.BoxGeometry(1.1, 0.65, 0.22));
+      const gCornice = M.getGeo("col_crn", () => new T.BoxGeometry(4.48, 0.18, 3.68));
+      const gPilaster = M.getGeo("col_pil", () => new T.BoxGeometry(0.26, 2.52, 0.26));
       const gFloorIn = M.getGeo("col_fl", () => new T.BoxGeometry(4.0, 0.1, 3.2));
       const gBedBase = M.getGeo("col_bb", () => new T.BoxGeometry(1.4, 0.35, 0.85));
       const gBedPillow = M.getGeo("col_bp", () => new T.BoxGeometry(0.35, 0.14, 0.65));
@@ -4530,35 +4804,48 @@ window.__initSamoniosModules = function () {
       const gTblLeg = M.getGeo("col_tl", () => new T.BoxGeometry(0.08, 0.62, 0.08));
       const floorMat = M.getMat("col_flm", 0x8b6239);
       const bedMat = M.getMat("col_bdm", 0xc84b31);
+      const rugMat = M.getMat("col_rgm", 0xa83232);
       const pillowMat = M.getMat("col_plm", 0xf5f0e6);
+      const flBushMat = M.getMat("col_flbm", 0x3b8c45);
+      const brassM = M.getMat("col_brs", 0xf2c64d);
 
       for (const h of specs) {
         const hy = this.world.getHeight(h.x, h.z);
         const hg = new T.Group(); hg.position.set(h.x, hy, h.z); hg.rotation.y = h.rot;
         const wallM = M.getMat("col_w_" + h.wall, h.wall), roofM = M.getMat("col_r_" + h.roof, h.roof);
-        const pl = new T.Mesh(gPl, plinthM); pl.position.set(0, 0.18, 0.25); hg.add(pl);
-        const flIn = new T.Mesh(gFloorIn, floorMat); flIn.position.set(0, 0.36, -0.2); flIn.receiveShadow = true; hg.add(flIn);
+        const pl = new T.Mesh(gPl, plinthM); pl.position.set(0, 0.19, 0.35); hg.add(pl);
+        const step = new T.Mesh(gStep, plinthM); step.position.set(0, 0.1, 2.85); hg.add(step);
+        const flIn = new T.Mesh(gFloorIn, floorMat); flIn.position.set(0, 0.37, -0.2); flIn.receiveShadow = true; hg.add(flIn);
+        const rug = new T.Mesh(gRug, rugMat); rug.position.set(0, 0.43, -0.15); hg.add(rug);
 
-        // Hollow walls (center z = -0.2, width = 4.2, depth = 3.4)
+        // Hollow walls + corner pilasters + cornice molding
         const wBack = new T.Mesh(gWallBack, wallM); wBack.position.set(0, 1.55, -1.79); wBack.castShadow = true; wBack.receiveShadow = true; hg.add(wBack);
         const wLeft = new T.Mesh(gWallSide, wallM); wLeft.position.set(-1.99, 1.55, -0.2); wLeft.castShadow = true; wLeft.receiveShadow = true; hg.add(wLeft);
         const wRight = new T.Mesh(gWallSide, wallM); wRight.position.set(1.99, 1.55, -0.2); wRight.castShadow = true; wRight.receiveShadow = true; hg.add(wRight);
         const wFrontL = new T.Mesh(gWallFrontSide, wallM); wFrontL.position.set(-1.325, 1.55, 1.39); wFrontL.castShadow = true; wFrontL.receiveShadow = true; hg.add(wFrontL);
         const wFrontR = new T.Mesh(gWallFrontSide, wallM); wFrontR.position.set(1.325, 1.55, 1.39); wFrontR.castShadow = true; wFrontR.receiveShadow = true; hg.add(wFrontR);
         const wFrontTop = new T.Mesh(gWallFrontTop, wallM); wFrontTop.position.set(0, 2.475, 1.39); hg.add(wFrontTop);
+        const crn = new T.Mesh(gCornice, darkW); crn.position.set(0, 2.79, -0.2); hg.add(crn);
+        [[-2.02,-1.82],[2.02,-1.82],[-2.02,1.42],[2.02,1.42]].forEach(([px, pz]) => {
+          const pil = new T.Mesh(gPilaster, darkW); pil.position.set(px, 1.55, pz); hg.add(pil);
+        });
 
-        const rf = new T.Mesh(gRf, roofM); rf.position.set(0, 3.55, -0.2); rf.rotation.y = Math.PI / 4; hg.add(rf);
-        const chim = new T.Mesh(gCh, plinthM); chim.position.set(1.2, 3.65, -0.8); hg.add(chim);
+        const rf = new T.Mesh(gRf, roofM); rf.position.set(0, 3.68, -0.2); rf.rotation.y = Math.PI / 4; hg.add(rf);
+        const chim = new T.Mesh(gCh, plinthM); chim.position.set(1.25, 3.72, -0.8); hg.add(chim);
+        const chCap = new T.Mesh(gChCap, darkW); chCap.position.set(1.25, 4.32, -0.8); hg.add(chCap);
 
-        // Hinged working door
+        // Hinged working door + brass handle + architrave frame
         const doorPivot = new T.Group();
         doorPivot.position.set(-0.46, 1.25, 1.42);
         const door = new T.Mesh(gDr, darkW);
         door.position.set(0.46, 0, 0);
         doorPivot.add(door);
+        const knob = new T.Mesh(gDrKnob, brassM);
+        knob.position.set(0.8, 0.0, 0.02);
+        doorPivot.add(knob);
         hg.add(doorPivot);
 
-        // Interior furniture (bed + table)
+        // Interior furniture (bed + table + rug)
         const bed = new T.Mesh(gBedBase, bedMat); bed.position.set(-1.15, 0.56, -1.05); hg.add(bed);
         const pillow = new T.Mesh(gBedPillow, pillowMat); pillow.position.set(-1.62, 0.78, -1.05); hg.add(pillow);
         const tbl = new T.Mesh(gTblTop, darkW); tbl.position.set(1.15, 0.96, -0.95); hg.add(tbl);
@@ -4566,20 +4853,37 @@ window.__initSamoniosModules = function () {
           const leg = new T.Mesh(gTblLeg, darkW); leg.position.set(1.15 + lx, 0.65, -0.95 + lz); hg.add(leg);
         });
 
-        [-1.25, 1.25].forEach(wx => {
-          const w = new T.Mesh(gWn, winM); w.position.set(wx, 1.65, 1.54); hg.add(w);
+        // Framed Windows + Painted Shutters + Flower Window Boxes
+        [-1.32, 1.32].forEach(wx => {
+          const wf = new T.Mesh(gWnFr, darkW); wf.position.set(wx, 1.65, 1.5); hg.add(wf);
+          const w = new T.Mesh(gWn, winM); w.position.set(wx, 1.65, 1.53); hg.add(w);
+          const shL = new T.Mesh(gShut, roofM); shL.position.set(wx - 0.56, 1.65, 1.51); hg.add(shL);
+          const shR = new T.Mesh(gShut, roofM); shR.position.set(wx + 0.56, 1.65, 1.51); hg.add(shR);
+          const fb = new T.Mesh(gFlBox, flBushMat); fb.position.set(wx, 1.15, 1.6); hg.add(fb);
         });
-        const aw = new T.Mesh(gAw, darkW); aw.position.set(0, 2.25, 2.0); hg.add(aw);
-        [-1.7, 1.7].forEach(px => { const ps = new T.Mesh(gPs, darkW); ps.position.set(px, 1.25, 2.5); hg.add(ps); });
-        const bSeat = new T.Mesh(gBs, M.getMat("col_bn", 0xa66e38)); bSeat.position.set(-1.1, 0.55, 2.15); hg.add(bSeat);
-        [-2.2, 2.2].forEach(fx => {
+        // Sloped Front Porch Awning, Verandah Posts & Balustrade Railings
+        const aw = new T.Mesh(gAw, roofM); aw.position.set(0, 2.38, 2.1); aw.rotation.x = 0.22; hg.add(aw);
+        [-1.85, 1.85].forEach(px => { const ps = new T.Mesh(gPs, darkW); ps.position.set(px, 1.35, 2.65); hg.add(ps); });
+        [-1.35, 1.35].forEach(rx => {
+          const rh = new T.Mesh(gRailH, darkW); rh.position.set(rx, 0.98, 2.65); hg.add(rh);
+          [-0.45, 0, 0.45].forEach(bx => {
+            const bl = new T.Mesh(gBal, picketM); bl.position.set(rx + bx, 0.68, 2.65); hg.add(bl);
+          });
+        });
+        const bSeat = new T.Mesh(gBs, M.getMat("col_bn", 0xa66e38)); bSeat.position.set(-1.15, 0.55, 2.15); hg.add(bSeat);
+        [-2.3, 2.3].forEach(fx => {
           const pk = new T.Mesh(gPk, picketM); pk.position.set(fx, 0.55, 2.15); hg.add(pk);
         });
-        const lp = new T.Mesh(gLp, lampGlow); lp.position.set(0.75, 2.08, 2.55); hg.add(lp);
+        const lp = new T.Mesh(gLp, lampGlow); lp.position.set(0.85, 2.12, 2.7); hg.add(lp);
 
         this.scene.add(hg);
         this.landmarkGroups.push({ group: hg, x: h.x, z: h.z, r: 8 });
         this.colonyHouses.push({ x: h.x, z: h.z, label: h.label });
+        if (this.houseWalkSurfaces) {
+          const zSpanA = h.z + (-1.9 * Math.cos(h.rot));
+          const zSpanB = h.z + (2.7 * Math.cos(h.rot));
+          this.houseWalkSurfaces.push({ kind: "flat", xMin: h.x - 2.35, xMax: h.x + 2.35, zMin: Math.min(zSpanA, zSpanB), zMax: Math.max(zSpanA, zSpanB), y: hy + 0.42 });
+        }
 
         const cosR = Math.cos(h.rot), sinR = Math.sin(h.rot);
         const addHouseBox = (lx, lz, hx, hz, yMax = hy + 3.5) => {
@@ -5285,29 +5589,32 @@ window.__initSamoniosModules = function () {
         this.birds.push({ kind: bk, label: bl, cx, cz, r, ang, spd: (0.28 + rng() * 0.25) * (i % 2 ? 1 : -1), baseH, phase: rng() * 6.28, soundCd: 3 + rng() * 8, x: bm.position.x, y: baseH, z: bm.position.z, mesh: bm });
       }
 
-      // Starter Big HOUSE Interior Furniture (if new world)
+      // Starter Big HOUSE Interior Furniture (synced to 3-level Manor slabs)
       if (!this.savedBuildings && this.world.bigHouse) {
-        const bh = this.world.bigHouse, fy = this.world.getHeight(bh.x, bh.z) + 0.15;
-        // Floor 1 (Living & Kitchen + Stairs to Floor 2)
+        const bh = this.world.bigHouse;
+        const fy = bh.h + 0.42, fy2 = bh.h + 4.35, fy3 = bh.h + 8.25;
+        // Floor 1 (Grand Living Hall & Kitchen)
         this._placeBuildingInternal("rug", bh.x, fy, bh.z + 0.4, 0, false, 1, true);
-        this._placeBuildingInternal("radio", bh.x + 2.4, fy + 0.02, bh.z - 2.3, 0, false, 1, true);
+        this._placeBuildingInternal("radio", bh.x + 2.4, fy + 0.02, bh.z - 5.6, 0, false, 1, true);
         this._placeBuildingInternal("table", bh.x + 0.2, fy, bh.z + 0.4, 0, false, 1, true);
         this._placeBuildingInternal("chair", bh.x + 0.2, fy, bh.z - 0.85, 0, false, 1, true);
         this._placeBuildingInternal("chair", bh.x + 0.2, fy, bh.z + 1.65, Math.PI, false, 1, true);
-        this._placeBuildingInternal("sofa", bh.x + 4.1, fy, bh.z + 0.5, -Math.PI / 2, false, 1, true);
-        this._placeBuildingInternal("stove", bh.x - 4.3, fy, bh.z + 2.6, Math.PI / 2, false, 1, true);
-        this._placeBuildingInternal("stairs", bh.x - 4.6, fy, bh.z - 0.2, Math.PI, false, 1, true);
-        // Floor 2 (Storage Chest, Almirah/Cabinet, Bookshelf, Bed, Lamp + Stairs to Floor 3)
-        this._placeBuildingInternal("chest", bh.x - 2.1, fy + 4.45, bh.z - 3.3, 0, false, 1, true);
-        this._placeBuildingInternal("cabinet", bh.x + 2.4, fy + 4.45, bh.z - 3.3, 0, false, 1, true);
-        this._placeBuildingInternal("bookshelf", bh.x + 4.4, fy + 4.45, bh.z - 3.3, 0, false, 1, true);
-        this._placeBuildingInternal("bed", bh.x - 4.2, fy + 4.45, bh.z - 2.3, 0, false, 1, true);
-        this._placeBuildingInternal("table_lamp", bh.x - 2.8, fy + 4.45, bh.z - 2.3, 0, false, 1, true);
-        this._placeBuildingInternal("stairs", bh.x - 4.6, fy + 4.45, bh.z + 1.4, Math.PI, false, 1, true);
-        // Floor 3 (Penthouse Lounge)
-        this._placeBuildingInternal("sofa", bh.x + 1.5, fy + 8.65, bh.z - 2.2, 0, false, 1, true);
-        this._placeBuildingInternal("radio", bh.x - 1.5, fy + 8.65, bh.z - 2.2, 0, false, 1, true);
-        this._placeBuildingInternal("chair", bh.x + 3.4, fy + 8.65, bh.z + 0.8, 0, false, 1, true);
+        this._placeBuildingInternal("sofa", bh.x + 4.6, fy, bh.z + 0.4, -Math.PI / 2, false, 1, true);
+        this._placeBuildingInternal("stove", bh.x - 4.2, fy, bh.z + 5.6, Math.PI / 2, false, 1, true);
+        this._placeBuildingInternal("workbench", bh.x + 7.2, fy, bh.z - 5.8, 0, false, 1, true);
+        // Floor 2 (Master Suite: Bed, Almirah/Cabinet, Bookshelf, Storage Chest, Lamp)
+        this._placeBuildingInternal("rug", bh.x - 1.2, fy2, bh.z - 1.2, 0, false, 1, true);
+        this._placeBuildingInternal("chest", bh.x + 0.4, fy2, bh.z - 6.2, 0, false, 1, true);
+        this._placeBuildingInternal("cabinet", bh.x + 2.8, fy2, bh.z - 6.2, 0, false, 1, true);
+        this._placeBuildingInternal("bookshelf", bh.x + 4.8, fy2, bh.z - 6.2, 0, false, 1, true);
+        this._placeBuildingInternal("bed", bh.x - 3.2, fy2, bh.z - 5.6, 0, false, 1, true);
+        this._placeBuildingInternal("table_lamp", bh.x - 1.8, fy2, bh.z - 6.2, 0, false, 1, true);
+        // Floor 3 (Open-Air Rooftop Pergola Lounge)
+        this._placeBuildingInternal("rug", bh.x, fy3, bh.z + 3.6, 0, false, 1, true);
+        this._placeBuildingInternal("sofa", bh.x, fy3, bh.z + 2.2, 0, false, 1, true);
+        this._placeBuildingInternal("table", bh.x, fy3, bh.z + 3.8, 0, false, 1, true);
+        this._placeBuildingInternal("radio", bh.x - 2.6, fy3 + 0.02, bh.z + 2.4, 0, false, 1, true);
+        this._placeBuildingInternal("table_lamp", bh.x + 2.6, fy3, bh.z + 2.4, 0, false, 1, true);
       }
 
       // Enemies (Survival Mode)
@@ -5629,6 +5936,18 @@ window.__initSamoniosModules = function () {
 
     getWalkableHeight(x, z, curY) {
       let h = this.world.getHeight(x, z);
+      if (this.houseWalkSurfaces) {
+        for (const s of this.houseWalkSurfaces) {
+          if (x < s.xMin || x > s.xMax || z < s.zMin || z > s.zMax) continue;
+          let surfY = s.y;
+          if (s.kind === "rampZ") {
+            const span = (s.zMax - s.zMin) || 1;
+            const t = Math.max(0, Math.min(1, s.dir === 1 ? (z - s.zMin) / span : (s.zMax - z) / span));
+            surfY = s.y0 + t * (s.y1 - s.y0);
+          }
+          if (surfY <= curY + 1.45 && surfY > h) h = surfY;
+        }
+      }
       for (const b of this.buildings) {
         if (b.type !== "floor" && b.type !== "stairs") continue;
         const dx = x - b.x, dz = z - b.z, c = Math.cos(-b.rot), s = Math.sin(-b.rot);
@@ -5644,6 +5963,13 @@ window.__initSamoniosModules = function () {
 
     /* ---------- INPUT HANDLING ---------- */
     _initInput() {
+      const gtaPhoneEl = document.getElementById("gta-phone");
+      if (gtaPhoneEl && !gtaPhoneEl.__bnTouchBound) {
+        gtaPhoneEl.__bnTouchBound = true;
+        ["pointerdown", "pointermove", "pointerup", "touchstart", "touchmove", "wheel"].forEach(ev => {
+          gtaPhoneEl.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+        });
+      }
       const touchLayer = document.getElementById("touch-layer");
       const joyZone = document.getElementById("joystick-zone");
       const joyKnob = document.getElementById("joystick-knob");
@@ -6160,6 +6486,7 @@ window.__initSamoniosModules = function () {
               this._soloRadioAudio.volume = 0.85;
               this._soloRadioName = data.name || "Saved Song.mp3";
               if (autoPlay) {
+                if (window.BeatnestEngine && window.BeatnestEngine.pause) window.BeatnestEngine.pause(true);
                 this._soloRadioAudio.play().then(() => toast(`🎵 Playing: ${this._soloRadioName}`)).catch(() => toast("Tap again to play audio"));
               }
               resolve(true);
@@ -6184,6 +6511,7 @@ window.__initSamoniosModules = function () {
           this._soloRadioAudio.pause();
           toast("📻 Radio Paused");
         } else {
+          if (window.BeatnestEngine && window.BeatnestEngine.pause) window.BeatnestEngine.pause(true);
           this._soloRadioAudio.play().then(() => toast(`🎵 Resumed: ${this._soloRadioName || "Radio"}`)).catch(() => toast("Tap again to play audio"));
         }
         return;
@@ -6208,6 +6536,7 @@ window.__initSamoniosModules = function () {
         this._soloRadioAudio = new Audio(URL.createObjectURL(f));
         this._soloRadioAudio.loop = true;
         this._soloRadioAudio.volume = 0.85;
+        if (window.BeatnestEngine && window.BeatnestEngine.pause) window.BeatnestEngine.pause(true);
         this._soloRadioAudio.play().then(() => toast(`🎵 Playing: ${f.name}`)).catch(() => toast("Tap again to play audio"));
       };
       inp.click();
@@ -8419,7 +8748,12 @@ window.__initSamoniosModules = function () {
       this._syncPetBtn();
       game.saveNow(true, true);
     },
-    toggleMute() { M.sfx.setMuted(!M.sfx.muted); document.getElementById("btn-mute").textContent = M.sfx.muted ? "🔇" : "🔊"; toast(M.sfx.muted ? "Audio Muted" : "Audio Unmuted"); },
+    toggleMute() {
+      M.sfx.setMuted(!M.sfx.muted);
+      document.getElementById("btn-mute").textContent = M.sfx.muted ? "🔇" : "🔊";
+      if (window.BeatnestEngine && window.BeatnestEngine.syncMute) window.BeatnestEngine.syncMute();
+      toast(M.sfx.muted ? "Audio Muted" : "Audio Unmuted");
+    },
     cycleInGameGfx() {
       const ord = ["low", "medium", "high", "ultra"], next = ord[(ord.indexOf(game.graphics) + 1) % ord.length];
       this.selectGraphics(next); toast("Graphics: " + next.toUpperCase()); game.saveNow(true);
@@ -9298,13 +9632,51 @@ window.__initSamoniosModules = function () {
       if (uiState.phoneOpen) {
         if (!uiState.phoneApp) uiState.phoneApp = "home";
         if (!uiState.phoneCamFacing) uiState.phoneCamFacing = "back";
-        this._renderPhone();
+        this._renderPhone(true);
       }
     },
     openPhoneApp(app) {
+      const changed = uiState.phoneApp !== app;
       uiState.phoneApp = app;
       uiState.phoneViewIdx = null;
-      this._renderPhone();
+      this._renderPhone(changed);
+    },
+    openBeatnestFromHud() {
+      if (!uiState.phoneOpen) {
+        uiState.phoneOpen = true;
+        const el = document.getElementById("gta-phone");
+        if (el) el.style.display = "flex";
+      }
+      this.openPhoneApp("beatnest");
+    },
+    _bindPhoneScroll() {
+      const body = document.getElementById("ph-body");
+      if (!body || body.__dragScrollBound) return;
+      body.__dragScrollBound = true;
+      let dragging = false, startY = 0, startTop = 0, moved = 0;
+      body.addEventListener("pointerdown", e => {
+        if (e.pointerType !== "mouse" || e.button !== 0) return;
+        const tag = (e.target && e.target.tagName) || "";
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        dragging = true; startY = e.clientY; startTop = body.scrollTop; moved = 0;
+      });
+      window.addEventListener("pointermove", e => {
+        if (!dragging) return;
+        const dy = e.clientY - startY;
+        moved = Math.max(moved, Math.abs(dy));
+        if (moved > 5) body.scrollTop = startTop - dy;
+      });
+      window.addEventListener("pointerup", () => {
+        if (dragging && moved > 7) {
+          body.__suppressNextClick = Date.now() + 80;
+        }
+        dragging = false;
+      });
+      body.addEventListener("click", e => {
+        if (body.__suppressNextClick && Date.now() < body.__suppressNextClick) {
+          e.preventDefault(); e.stopPropagation();
+        }
+      }, true);
     },
     flipPhoneCamera() {
       uiState.phoneCamFacing = uiState.phoneCamFacing === "front" ? "back" : "front";
@@ -9387,9 +9759,11 @@ window.__initSamoniosModules = function () {
       game.saveNow(true);
       this._renderPhone();
     },
-    _renderPhone() {
+    _renderPhone(resetScroll = false) {
       const body = document.getElementById("ph-body");
       if (!body) return;
+      this._bindPhoneScroll();
+      const prevScroll = resetScroll ? 0 : body.scrollTop;
       const clk = document.getElementById("ph-clock");
       if (clk && game) {
         const mins = Math.round((game.timeOfDay || 0.34) * 24 * 60);
@@ -9397,37 +9771,59 @@ window.__initSamoniosModules = function () {
       }
       const app = uiState.phoneApp || "home";
       const photos = this._getPhonePhotos();
+      const bn = window.BeatnestEngine;
       if (app === "home") {
         const torchOn = !!(game && game.phoneTorchOn);
-        body.innerHTML = `<div style="text-align:center;margin-bottom:6px">
+        const curTr = bn && bn.getCurrent ? bn.getCurrent() : null;
+        const bnPlaying = bn && bn.isPlaying && bn.isPlaying();
+        const bnMini = curTr ? `<div class="bn-glass" style="display:flex;align-items:center;gap:7px;margin-bottom:6px;cursor:pointer" onclick="window.SamoniosUI.openPhoneApp('beatnest')">
+          <div class="bn-disc${bnPlaying ? "" : " paused"}" style="width:28px;height:28px;${curTr.img ? `background-image:url('${bn.esc(curTr.img)}')` : ""}"></div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:0.62rem;font-weight:800;color:#eef6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${bn.esc(curTr.title)}</div>
+            <div style="font-size:0.53rem;color:#93c5fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${bnPlaying ? "▶ Playing · Beatnest" : "⏸ Paused · Beatnest"}</div>
+          </div>
+          <button class="b-btn" style="padding:3px 7px;font-size:0.64rem" onclick="event.stopPropagation();window.BeatnestEngine&&window.BeatnestEngine.toggle()">${bnPlaying ? "⏸" : "▶"}</button>
+        </div>` : "";
+        body.innerHTML = `<div style="text-align:center;margin-bottom:5px">
           <div style="font-size:0.74rem;font-weight:800;color:#ffe488">AFTERFALL OS 6</div>
-          <div style="font-size:0.62rem;color:#9bb0cc">${photos.length} Photos • ${torchOn ? "🔦 Torch ON" : "Ready"}</div>
+          <div style="font-size:0.58rem;color:#9bb0cc">${photos.length} Photos · ${torchOn ? "🔦 Torch ON" : "↕ Swipe / Scroll Apps"}</div>
         </div>
+        ${bnMini}
         <div class="ph-apps">
+          <button class="ph-app bn-tile" id="ph-app-bn" onclick="window.SamoniosUI.openPhoneApp('beatnest')"><span>🎧</span><span>Beatnest</span></button>
           <button class="ph-app" id="ph-app-cam" onclick="window.SamoniosUI.openPhoneApp('camera')"><span>📷</span><span>Camera</span></button>
           <button class="ph-app" id="ph-app-gal" onclick="window.SamoniosUI.openPhoneApp('gallery')"><span>🖼</span><span>Album</span></button>
           <button class="ph-app" id="ph-app-msg" onclick="window.SamoniosUI.openPhoneApp('messages')"><span>💬</span><span>Messages</span></button>
           <button class="ph-app" id="ph-app-torch" onclick="window.SamoniosUI.togglePhoneTorch()"><span>🔦</span><span>${torchOn ? "Torch ON" : "Torch"}</span></button>
           <button class="ph-app" id="ph-app-rad" onclick="window.SamoniosUI.openPhoneApp('radio')"><span>📻</span><span>Radio</span></button>
           <button class="ph-app" id="ph-app-missions" onclick="window.SamoniosUI.openPhoneApp('missions')"><span>📩</span><span>Missions</span></button>
+          <button class="ph-app" id="ph-app-note" onclick="window.SamoniosUI.openPhoneApp('notepad')"><span>📝</span><span>Notepad</span></button>
           <button class="ph-app" id="ph-app-wx" onclick="window.SamoniosUI.openPhoneApp('weather')"><span>🌤</span><span>Weather</span></button>
           <button class="ph-app" id="ph-app-vip" onclick="window.SamoniosUI.openCraftModal('vip')"><span>👑</span><span>Membership</span></button>
           <button class="ph-app" id="ph-app-rul" onclick="window.SamoniosUI.openPhoneApp('rules')"><span>📖</span><span>Rules</span></button>
           <button class="ph-app" id="ph-app-bag" onclick="window.SamoniosUI.openCraftModal('all')"><span>🎒</span><span>Bag/Craft</span></button>
           <button class="ph-app" id="ph-app-bld" onclick="if(window.game)window.game.toggleBuildMode();window.SamoniosUI.togglePhone(false);"><span>🏗</span><span>Build</span></button>
           <button class="ph-app" onclick="window.SamoniosUI.openCraftModal('map')"><span>🗺</span><span>Map</span></button>
-          <button class="ph-app" onclick="window.SamoniosUI.openCraftModal('mis')"><span>📜</span><span>Missions</span></button>
+          <button class="ph-app" id="ph-app-quests" onclick="window.SamoniosUI.openCraftModal('mis')"><span>📜</span><span>Quests</span></button>
           <button class="ph-app" onclick="window.SamoniosUI.openCraftModal('shop')"><span>🏪</span><span>Shop</span></button>
         </div>`;
+      } else if (app === "beatnest") {
+        if (!bn) {
+          body.innerHTML = `<div style="padding:14px;text-align:center;color:#9bb0cc;font-size:0.68rem">Beatnest Music initializing...</div>`;
+        } else {
+          body.innerHTML = bn.renderView();
+          const inp = document.getElementById("bn-search-in");
+          if (inp && bn.state.focusSearch) { inp.focus(); bn.state.focusSearch = false; }
+        }
       } else if (app === "rules") {
-        body.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;padding:6px;font-size:0.64rem;color:#d6e6ff;overflow-y:auto;height:100%">
-          <div style="font-size:0.72rem;font-weight:800;color:#ffe488">📖 GAME RULES & GUIDE</div>
+        body.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;padding:4px;font-size:0.64rem;color:#d6e6ff">
+          <div style="font-size:0.72rem;font-weight:800;color:#ffe488">📖 GAME RULES &amp; GUIDE</div>
           <div style="background:rgba(255,255,255,0.06);padding:8px;border-radius:10px;line-height:1.5">
             1. <b>Survival:</b> Wood, Stone, Food collect karo aur Campfire pe meat pakao.<br/>
-            2. <b>4-PIN Door Lock:</b> Build me 🔐 Lock dabake apna 4-digit PIN set & confirm karo.<br/>
-            3. <b>Radio:</b> 📻 Radio se apne phone/PC ke songs play karo.<br/>
-            4. <b>Multiplayer:</b> Room code share karke dosto ke saath Voice & Text chat karo.<br/>
-            5. <b>Membership:</b> 👑 Membership app se VIP maps, skins & coins unlock karo!
+            2. <b>🎧 Beatnest Music:</b> Kisi bhi Hindi/Punjabi/Global song ko search karke real full songs play karo!<br/>
+            3. <b>4-PIN Door Lock:</b> Build me 🔐 Lock dabake apna 4-digit PIN set &amp; confirm karo.<br/>
+            4. <b>Multiplayer:</b> Room code share karke dosto ke saath Voice &amp; Text chat karo.<br/>
+            5. <b>Membership:</b> 👑 Membership app se VIP maps, skins &amp; coins unlock karo!
           </div>
         </div>`;
       } else if (app === "messages") {
@@ -9492,6 +9888,7 @@ window.__initSamoniosModules = function () {
             Now Playing: <b>Island Survival FM</b><br/>Status: ${muted ? "🔇 Muted" : "🔊 Playing"}
           </div>
           <button class="b-btn" onclick="if(window.game)window.game._useRoomRadio({x:0,z:0});">🎵 Play / Pick Song (Radio)</button>
+          <button class="b-btn" onclick="window.SamoniosUI.openPhoneApp('beatnest')">🎧 Open Beatnest Online Songs</button>
           <button class="b-btn" onclick="window.SamoniosUI.toggleMute();window.SamoniosUI._renderPhone();">${muted ? "🔊 Unmute Audio" : "🔇 Mute Audio"}</button>
           <button class="b-btn" onclick="window.SamoniosUI.openCraftModal('vip')">🎵 Open Full BGM List</button>
         </div>`;
@@ -9500,7 +9897,7 @@ window.__initSamoniosModules = function () {
         const b = game && game.getBiome ? game.getBiome(p.x, p.z) : "oak";
         const s = (game && game.season) ? game.season.toUpperCase() : "SUMMER";
         body.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;padding:6px;font-size:0.66rem;color:#d6e4f5">
-          <div style="font-size:0.72rem;font-weight:800;color:#ffe488">🌤 WEATHER & GPS</div>
+          <div style="font-size:0.72rem;font-weight:800;color:#ffe488">🌤 WEATHER &amp; GPS</div>
           <div style="background:rgba(255,255,255,0.06);padding:8px;border-radius:10px;line-height:1.55">
             <div>🌍 Biome: <b>${b.toUpperCase()}</b></div>
             <div>🌦 Season: <b>${s}</b></div>
@@ -9538,6 +9935,7 @@ window.__initSamoniosModules = function () {
             : `<div style="text-align:center;margin-top:40px;color:#9bb0cc;font-size:0.72rem">No photos yet!<br/>Open 📷 Camera to click Front/Back photos.</div>`;
         }
       }
+      body.scrollTop = prevScroll;
     },
     launchVipMap(mapId) {
       if (!this.isVip()) { toast("👑 Unlock VIP Pass to launch Premium Maps!"); return; }
@@ -9687,6 +10085,520 @@ window.__initSamoniosModules = function () {
       return this.getTestState();
     }
   };
+
+  window.BeatnestEngine = (() => {
+    const AUDIUS_BASE = "https://api.audius.co";
+    const PRESETS = {
+      hits: [
+        { title: "Kesariya", artist: "Arijit Singh · Brahmastra", q: "Kesariya Arijit Singh" },
+        { title: "Apna Bana Le", artist: "Arijit Singh · Bhediya", q: "Apna Bana Le Arijit Singh" },
+        { title: "Heeriye", artist: "Jasleen Royal & Arijit Singh", q: "Heeriye Arijit Singh" },
+        { title: "Chaleya", artist: "Arijit Singh · Jawan", q: "Chaleya Arijit Singh" },
+        { title: "Tum Hi Ho", artist: "Arijit Singh · Aashiqui 2", q: "Tum Hi Ho Arijit Singh" },
+        { title: "Arjan Vailly", artist: "Bhupinder Babbal · Animal", q: "Arjan Vailly Animal" },
+        { title: "Pasoori", artist: "Ali Sethi & Shae Gill", q: "Pasoori Ali Sethi" },
+        { title: "Tere Vaaste", artist: "Varun Jain & Sachin-Jigar", q: "Tere Vaaste Zara Hatke" },
+        { title: "Satranga", artist: "Arijit Singh · Animal", q: "Satranga Animal Arijit" },
+        { title: "Pehle Bhi Main", artist: "Vishal Mishra · Animal", q: "Pehle Bhi Main Vishal Mishra" }
+      ],
+      arijit: [
+        { title: "Channa Mereya", artist: "Arijit Singh · ADHM", q: "Channa Mereya Arijit Singh" },
+        { title: "Agar Tum Saath Ho", artist: "Alka Yagnik & Arijit Singh", q: "Agar Tum Saath Ho Tamasha" },
+        { title: "Phir Bhi Tumko Chahunga", artist: "Arijit Singh", q: "Phir Bhi Tumko Chahunga" },
+        { title: "Raabta", artist: "Arijit Singh", q: "Raabta Arijit Singh" },
+        { title: "Shayad", artist: "Arijit Singh · Love Aaj Kal", q: "Shayad Arijit Singh" },
+        { title: "Khairiyat", artist: "Arijit Singh · Chhichhore", q: "Khairiyat Arijit Singh" }
+      ],
+      drive: [
+        { title: "Softly", artist: "Karan Aujla", q: "Softly Karan Aujla" },
+        { title: "Brown Rang", artist: "Yo Yo Honey Singh", q: "Brown Rang Honey Singh" },
+        { title: "295", artist: "Sidhu Moose Wala", q: "295 Sidhu Moose Wala" },
+        { title: "Starboy", artist: "The Weeknd", q: "Starboy The Weeknd" },
+        { title: "Blinding Lights", artist: "The Weeknd", q: "Blinding Lights The Weeknd" },
+        { title: "Believer", artist: "Imagine Dragons", q: "Believer Imagine Dragons" }
+      ],
+      lofi: [
+        { title: "Pasoori (Slowed / Lofi)", artist: "Afterfall Chill", q: "Pasoori lofi" },
+        { title: "Kesariya Lofi", artist: "Arijit Chill Mix", q: "Kesariya lofi" },
+        { title: "Tum Hi Ho Acoustic", artist: "Chill Unplugged", q: "Tum Hi Ho acoustic" },
+        { title: "Night Changes", artist: "One Direction", q: "Night Changes One Direction" },
+        { title: "Dusk Till Dawn", artist: "ZAYN & Sia", q: "Dusk Till Dawn ZAYN" }
+      ]
+    };
+
+    const audio = new Audio();
+    audio.preload = "auto";
+    audio.volume = 0.85;
+
+    const state = {
+      preset: "hits",
+      query: "",
+      searching: false,
+      loading: false,
+      statusMsg: "Real Full MP3 · Audius + Archive + HearThis",
+      tracks: PRESETS.hits.map(x => ({ ...x })),
+      idx: -1,
+      loop: false,
+      vol: 0.85,
+      focusSearch: false
+    };
+
+    let playToken = 0;
+    let bootTimer = null;
+    const resolveCache = new Map();
+
+    const esc = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    const safeImg = u => /^https?:\/\//i.test(String(u || "")) ? esc(u) : "";
+    const fmt = sec => {
+      sec = Math.max(0, Math.floor(Number(sec) || 0));
+      const m = Math.floor(sec / 60), s = sec % 60;
+      return m + ":" + (s < 10 ? "0" : "") + s;
+    };
+    const norm = s => String(s || "").toLowerCase().replace(/\.[a-z0-9]{2,4}$/i, "").replace(/[\(\[\{][^\)\]\}]*[\)\]\}]/g, " ").replace(/[._-]+/g, " ").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+    const titleScore = (q, cand) => {
+      const a = norm(q).split(" ").filter(w => w.length >= 2);
+      const b = norm(cand).split(" ").filter(w => w.length >= 2);
+      if (!a.length || !b.length) return 0;
+      let hit = 0;
+      for (const w of a) if (b.some(x => x === w || x.includes(w) || w.includes(x))) hit++;
+      return hit / a.length;
+    };
+
+    async function fetchJSON(url, ms = 8000) {
+      const ctrl = new AbortController();
+      const tm = setTimeout(() => ctrl.abort(), ms);
+      try {
+        const r = await fetch(url, { signal: ctrl.signal });
+        if (!r.ok) return null;
+        return await r.json();
+      } catch (_) {
+        return null;
+      } finally {
+        clearTimeout(tm);
+      }
+    }
+
+    async function searchAudius(q, limit = 10) {
+      const j = await fetchJSON(`${AUDIUS_BASE}/v1/tracks/search?query=${encodeURIComponent(q)}&limit=${limit}&app_name=AFTERFALL`);
+      const arr = (j && Array.isArray(j.data)) ? j.data : [];
+      return arr.filter(t => t && t.id && Number(t.duration || 0) >= 60).map(t => ({
+        title: t.title || "Track",
+        artist: (t.user && (t.user.name || t.user.handle)) || "Artist",
+        dur: Number(t.duration || 0),
+        src: "Audius",
+        img: (t.artwork && (t.artwork["150x150"] || t.artwork["480x480"])) || "",
+        url: `${AUDIUS_BASE}/v1/tracks/${encodeURIComponent(t.id)}/stream?app_name=AFTERFALL`
+      }));
+    }
+
+    async function searchHearThis(q, limit = 10) {
+      const j = await fetchJSON(`https://api-v2.hearthis.at/search/?t=${encodeURIComponent(q)}&page=1&count=${limit}`);
+      const arr = Array.isArray(j) ? j : [];
+      return arr.filter(t => t && t.stream_url && Number(t.duration || 0) >= 60).map(t => ({
+        title: t.title || "Track",
+        artist: (t.user && t.user.username) || "Artist",
+        dur: Number(t.duration || 0),
+        src: "HearThis",
+        img: t.artwork_url || t.thumb || "",
+        url: t.stream_url
+      }));
+    }
+
+    async function searchArchive(q, limit = 6) {
+      const cleanQ = norm(q);
+      if (!cleanQ) return [];
+      const term = cleanQ.split(" ").slice(0, 5).map(w => `title:(${w})`).join(" AND ");
+      const aq = `(${term} OR (${cleanQ})) AND mediatype:audio`;
+      const j = await fetchJSON(`https://archive.org/advancedsearch.php?q=${encodeURIComponent(aq)}&fl[]=identifier,title,creator&rows=${limit}&output=json`, 8500);
+      const docs = (j && j.response && Array.isArray(j.response.docs)) ? j.response.docs : [];
+      if (!docs.length) return [];
+      docs.sort((a, b) => titleScore(cleanQ, b.title || "") - titleScore(cleanQ, a.title || ""));
+      const out = [];
+      await Promise.all(docs.slice(0, 4).map(async d => {
+        const meta = await fetchJSON(`https://archive.org/metadata/${encodeURIComponent(d.identifier)}/files`, 7000);
+        const files = (meta && Array.isArray(meta.result)) ? meta.result : [];
+        const mp3s = files.filter(f => /\.(mp3|m4a|ogg)$/i.test(f.name || "") && !/_sample|_64kb/i.test(f.name || "")).filter(f => {
+          const len = parseFloat(f.length || 0);
+          return !len || (len >= 60 && len <= 720);
+        });
+        if (!mp3s.length) return;
+        const f = mp3s[0];
+        const fTitle = f.title || norm(f.name) || d.title || "Track";
+        const creator = f.artist || f.creator || d.creator || "Archive Audio";
+        const score = Math.max(titleScore(cleanQ, fTitle), titleScore(cleanQ, (d.title || "") + " " + fTitle));
+        if (score >= 0.45) {
+          out.push({
+            title: String(d.title || fTitle).slice(0, 72),
+            artist: Array.isArray(creator) ? creator[0] : String(creator),
+            dur: Math.round(parseFloat(f.length || 0)) || 180,
+            src: "Archive",
+            img: `https://archive.org/services/img/${encodeURIComponent(d.identifier)}`,
+            url: `https://archive.org/download/${encodeURIComponent(d.identifier)}/${f.name.split("/").map(encodeURIComponent).join("/")}`,
+            _sc: score
+          });
+        }
+      }));
+      return out;
+    }
+
+    async function searchAllSources(q) {
+      const cleanQ = norm(q) || String(q || "").trim();
+      const [au, ht, ar] = await Promise.all([
+        searchAudius(q, 10),
+        searchHearThis(q, 10),
+        searchArchive(q, 6)
+      ]);
+      let all = [...au, ...ar, ...ht];
+      const strong = all.filter(x => titleScore(cleanQ, x.title + " " + x.artist) >= 0.5);
+      if (strong.length < 2) {
+        const core = cleanQ.split(" ").filter(w => w.length >= 3).slice(0, 2).join(" ");
+        if (core && core !== cleanQ) {
+          const [au2, ar2] = await Promise.all([searchAudius(core, 8), searchArchive(core, 5)]);
+          all = [...all, ...au2, ...ar2];
+        }
+      }
+      const seen = new Set();
+      all = all.filter(x => {
+        if (!x.url || seen.has(x.url)) return false;
+        seen.add(x.url); return true;
+      });
+      all.sort((a, b) => {
+        const sa = titleScore(cleanQ, a.title + " " + a.artist);
+        const sb = titleScore(cleanQ, b.title + " " + b.artist);
+        if (Math.abs(sb - sa) > 0.12) return sb - sa;
+        const rk = { Archive: 3, Audius: 2, HearThis: 1 };
+        return (rk[b.src] || 0) - (rk[a.src] || 0);
+      });
+      return all.slice(0, 18);
+    }
+
+    async function resolveCandidates(tr) {
+      if (!tr) return [];
+      if (tr.url) return [{ url: tr.url, src: tr.src || "Stream", img: tr.img || "" }];
+      const key = norm(tr.q || (tr.title + " " + tr.artist));
+      if (resolveCache.has(key)) return resolveCache.get(key);
+      const hits = await searchAllSources(tr.q || tr.title);
+      const cands = hits.map(x => ({ url: x.url, src: x.src, img: x.img, dur: x.dur }));
+      if (cands.length) resolveCache.set(key, cands);
+      return cands;
+    }
+
+    function syncMute() {
+      const m = !!(M && M.sfx && M.sfx.muted);
+      audio.muted = m;
+      audio.volume = state.vol;
+    }
+
+    function syncHudAndDom() {
+      const cur = state.tracks[state.idx] || null;
+      const playing = !!(cur && !audio.paused && !audio.ended);
+      const pill = document.getElementById("bn-hud-pill");
+      if (pill) {
+        if (cur) {
+          pill.style.display = "inline-flex";
+          const ico = document.getElementById("bn-hud-ico");
+          const txt = document.getElementById("bn-hud-txt");
+          if (ico) ico.textContent = state.loading ? "⏳" : playing ? "🎵" : "⏸";
+          if (txt) txt.textContent = cur.title || "Beatnest";
+        } else {
+          pill.style.display = "none";
+        }
+      }
+      const curEl = document.getElementById("bn-cur");
+      const durEl = document.getElementById("bn-dur");
+      const seekEl = document.getElementById("bn-seek");
+      const btnEl = document.getElementById("bn-play-btn");
+      const discEl = document.getElementById("bn-disc");
+      const stEl = document.getElementById("bn-status");
+      if (curEl) curEl.textContent = fmt(audio.currentTime);
+      const d = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : (cur && cur.dur) || 0;
+      if (durEl) durEl.textContent = fmt(d);
+      if (seekEl && d > 0 && !seekEl.__dragging) {
+        seekEl.value = String(Math.min(1000, Math.round((audio.currentTime / d) * 1000)));
+      }
+      if (btnEl) btnEl.textContent = state.loading ? "⏳" : playing ? "⏸" : "▶";
+      if (discEl) {
+        if (playing) discEl.classList.remove("paused");
+        else discEl.classList.add("paused");
+      }
+      if (stEl) stEl.textContent = state.statusMsg;
+    }
+
+    function refreshPhoneIfOpen() {
+      syncHudAndDom();
+      if (uiState.phoneOpen && (uiState.phoneApp === "beatnest" || uiState.phoneApp === "home")) {
+        window.SamoniosUI._renderPhone(false);
+      }
+    }
+
+    function preloadNext() {
+      if (!state.tracks.length || state.idx < 0) return;
+      const ni = (state.idx + 1) % state.tracks.length;
+      const nt = state.tracks[ni];
+      if (nt && !nt.url) resolveCandidates(nt).catch(() => {});
+    }
+
+    async function tryPlayUrls(tr, cands, myToken) {
+      for (const c of cands) {
+        if (playToken !== myToken) return false;
+        try {
+          if (c.img && !tr.img) tr.img = c.img;
+          if (c.dur && !tr.dur) tr.dur = c.dur;
+          tr.src = c.src || tr.src || "Stream";
+          state.statusMsg = `Loading (${tr.src})...`;
+          syncHudAndDom();
+          await new Promise((resolve, reject) => {
+            clearTimeout(bootTimer);
+            const onCan = () => { clean(); resolve(); };
+            const onErr = () => { clean(); reject(new Error("stream err")); };
+            const clean = () => {
+              clearTimeout(bootTimer);
+              audio.removeEventListener("canplay", onCan);
+              audio.removeEventListener("playing", onCan);
+              audio.removeEventListener("error", onErr);
+            };
+            audio.addEventListener("canplay", onCan);
+            audio.addEventListener("playing", onCan);
+            audio.addEventListener("error", onErr);
+            bootTimer = setTimeout(() => { clean(); reject(new Error("timeout")); }, 7500);
+            audio.src = c.url;
+            syncMute();
+            audio.play().catch(e => {
+              if (e && e.name === "NotAllowedError") { clean(); reject(e); }
+            });
+          });
+          if (playToken !== myToken) return false;
+          await audio.play().catch(() => {});
+          state.loading = false;
+          state.statusMsg = `Playing Full MP3 · ${tr.src}`;
+          refreshPhoneIfOpen();
+          setTimeout(() => { if (playToken === myToken) preloadNext(); }, 1500);
+          return true;
+        } catch (_) {
+          try { audio.pause(); audio.removeAttribute("src"); } catch (_) {}
+        }
+      }
+      return false;
+    }
+
+    async function playIndex(i) {
+      if (i < 0 || i >= state.tracks.length) return;
+      const myToken = ++playToken;
+      state.idx = i;
+      state.loading = true;
+      const tr = state.tracks[i];
+      state.statusMsg = `Finding real song: ${tr.title}...`;
+      if (game && game._soloRadioAudio && !game._soloRadioAudio.paused) {
+        game._soloRadioAudio.pause();
+      }
+      if (M && M.sfx && M.sfx.stopBGM) try { M.sfx.stopBGM(); } catch (_) {}
+      refreshPhoneIfOpen();
+
+      try {
+        const cands = await resolveCandidates(tr);
+        if (playToken !== myToken) return;
+        if (!cands.length) throw new Error("No full MP3 stream found");
+        const ok = await tryPlayUrls(tr, cands, myToken);
+        if (!ok && playToken === myToken) throw new Error("Stream unavailable");
+      } catch (e) {
+        if (playToken !== myToken) return;
+        state.loading = false;
+        state.statusMsg = navigator.onLine ? "Stream busy — try another song or Search" : "Offline — tap 📁 MP3 for local audio";
+        toast(`⚠ ${tr.title}: ${state.statusMsg}`);
+        refreshPhoneIfOpen();
+      }
+    }
+
+    function pause(quiet = false) {
+      playToken++;
+      clearTimeout(bootTimer);
+      try { audio.pause(); } catch (_) {}
+      state.loading = false;
+      if (state.idx >= 0) state.statusMsg = "Paused";
+      if (!quiet) refreshPhoneIfOpen();
+      else syncHudAndDom();
+    }
+
+    function toggle() {
+      if (state.idx < 0) {
+        if (state.tracks.length) playIndex(0);
+        return;
+      }
+      if (audio.paused || audio.ended) {
+        if (game && game._soloRadioAudio && !game._soloRadioAudio.paused) game._soloRadioAudio.pause();
+        const cur = state.tracks[state.idx];
+        if (!audio.src && cur) { playIndex(state.idx); return; }
+        syncMute();
+        audio.play().then(() => {
+          state.statusMsg = `Playing Full MP3 · ${(cur && cur.src) || "Stream"}`;
+          refreshPhoneIfOpen();
+        }).catch(() => playIndex(state.idx));
+      } else {
+        pause(false);
+      }
+    }
+
+    function next() {
+      if (!state.tracks.length) return;
+      const ni = state.idx < 0 ? 0 : (state.idx + 1) % state.tracks.length;
+      playIndex(ni);
+    }
+
+    function prev() {
+      if (!state.tracks.length) return;
+      if (audio.currentTime > 4) { audio.currentTime = 0; syncHudAndDom(); return; }
+      const pi = state.idx <= 0 ? state.tracks.length - 1 : state.idx - 1;
+      playIndex(pi);
+    }
+
+    function setPreset(key) {
+      if (!PRESETS[key]) return;
+      state.preset = key;
+      state.query = "";
+      state.tracks = PRESETS[key].map(x => ({ ...x }));
+      state.idx = -1;
+      state.statusMsg = "Tap any song to stream Real Full MP3";
+      refreshPhoneIfOpen();
+    }
+
+    async function search(qArg) {
+      const inp = document.getElementById("bn-search-in");
+      const q = String(qArg != null ? qArg : (inp ? inp.value : state.query)).trim();
+      if (!q) { setPreset(state.preset || "hits"); return; }
+      state.query = q;
+      state.searching = true;
+      state.statusMsg = `Searching "${q}"...`;
+      refreshPhoneIfOpen();
+      const hits = await searchAllSources(q);
+      state.searching = false;
+      if (hits.length) {
+        state.tracks = hits;
+        state.idx = -1;
+        state.statusMsg = `Found ${hits.length} real full songs`;
+      } else {
+        state.statusMsg = navigator.onLine ? `No full MP3 match for "${q}"` : "No internet — use 📁 MP3 for offline songs";
+        toast(state.statusMsg);
+      }
+      refreshPhoneIfOpen();
+    }
+
+    function pickLocal() {
+      const inp = document.createElement("input");
+      inp.type = "file"; inp.accept = "audio/*,.mp3,.m4a,.wav,.ogg"; inp.multiple = true; inp.style.display = "none";
+      document.body.appendChild(inp);
+      inp.onchange = () => {
+        const files = Array.from(inp.files || []);
+        if (inp.parentNode) inp.parentNode.removeChild(inp);
+        if (!files.length) return;
+        const added = files.map(f => ({
+          title: f.name.replace(/\.[^.]+$/, ""),
+          artist: "Phone/PC Storage",
+          dur: 0,
+          src: "Local MP3",
+          img: "",
+          url: URL.createObjectURL(f)
+        }));
+        state.tracks = [...added, ...state.tracks];
+        state.statusMsg = `Loaded ${added.length} local song(s)`;
+        playIndex(0);
+      };
+      inp.click();
+    }
+
+    function seekRatio(r) {
+      const cur = state.tracks[state.idx];
+      const d = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : (cur && cur.dur) || 0;
+      if (d > 0) audio.currentTime = Math.max(0, Math.min(d, (Number(r) / 1000) * d));
+      syncHudAndDom();
+    }
+
+    function setVol(v) {
+      state.vol = Math.max(0, Math.min(1, Number(v) / 100));
+      syncMute();
+    }
+
+    function toggleLoop() {
+      state.loop = !state.loop;
+      refreshPhoneIfOpen();
+    }
+
+    audio.addEventListener("timeupdate", syncHudAndDom);
+    audio.addEventListener("ended", () => {
+      if (state.loop) {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+      } else {
+        next();
+      }
+    });
+
+    function renderView() {
+      const cur = state.tracks[state.idx] || null;
+      const playing = !!(cur && !audio.paused && !audio.ended);
+      const d = cur ? (Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : (cur.dur || 0)) : 0;
+      const pct = d > 0 ? Math.min(1000, Math.round((audio.currentTime / d) * 1000)) : 0;
+      const chip = (id, lbl) => `<button class="bn-chip${!state.query && state.preset === id ? " active" : ""}" onclick="window.BeatnestEngine.setPreset('${id}')">${lbl}</button>`;
+      const listHtml = state.searching
+        ? `<div style="text-align:center;padding:18px 6px;color:#8ad2ff;font-size:0.65rem">🔍 Searching Audius, Archive &amp; HearThis...</div>`
+        : state.tracks.map((tr, i) => {
+            const act = i === state.idx;
+            const artBg = safeImg(tr.img);
+            return `<button class="bn-row${act ? " active" : ""}" onclick="window.BeatnestEngine.playIndex(${i})">
+              <div style="width:28px;height:28px;border-radius:7px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.74rem;font-weight:800;color:#fff;background:${artBg ? `url('${artBg}') center/cover` : "linear-gradient(135deg,#0a84ff,#6d44ff)"}">${artBg ? "" : (act && playing ? "▮▮" : "♪")}</div>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:0.63rem;font-weight:700;color:#f1f6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(tr.title)}</div>
+                <div style="font-size:0.53rem;color:#99b3d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(tr.artist)}${tr.dur ? " · " + fmt(tr.dur) : ""}</div>
+              </div>
+              <span class="bn-badge">${esc(tr.src || "MP3")}</span>
+            </button>`;
+          }).join("");
+
+      return `<div style="display:flex;flex-direction:column;gap:7px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:0.74rem;font-weight:900;background:linear-gradient(90deg,#64d2ff,#b993ff);-webkit-background-clip:text;color:transparent">🎧 BEATNEST MUSIC</div>
+          <span class="bn-badge">AD-FREE MP3</span>
+        </div>
+        <div style="display:flex;gap:4px">
+          <input id="bn-search-in" type="text" value="${esc(state.query)}" placeholder="Search real song or artist..." style="flex:1;min-width:0;padding:5px 8px;border-radius:10px;border:1px solid rgba(118,194,255,0.34);background:rgba(0,0,0,0.46);color:#fff;font-size:0.64rem" onkeydown="if(event.key==='Enter'){event.preventDefault();window.BeatnestEngine.search(this.value);}" />
+          <button class="b-btn" style="padding:4px 8px;border-radius:10px;background:#0a84ff;color:#fff" onclick="window.BeatnestEngine.search()">🔍</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px">
+          ${chip("hits", "🔥 Hits")}${chip("arijit", "❤️ Arijit")}${chip("drive", "🚗 Drive")}${chip("lofi", "🌧 Lo-Fi")}
+          <button class="bn-chip" onclick="window.BeatnestEngine.pickLocal()">📁 MP3</button>
+        </div>
+        <div class="bn-glass">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div id="bn-disc" class="bn-disc${playing ? "" : " paused"}" style="${cur && safeImg(cur.img) ? `background-image:url('${safeImg(cur.img)}')` : ""}"></div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:0.66rem;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${cur ? esc(cur.title) : "Tap a song below"}</div>
+              <div style="font-size:0.55rem;color:#9cc2f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${cur ? esc(cur.artist) : "Hindi · Punjabi · Global"}</div>
+              <div id="bn-status" style="font-size:0.5rem;color:#6fd4ff;margin-top:1px">${esc(state.statusMsg)}</div>
+            </div>
+          </div>
+          <input id="bn-seek" type="range" min="0" max="1000" value="${pct}" style="width:100%;height:4px;margin:7px 0 3px;accent-color:#0a84ff" onpointerdown="this.__dragging=true" onpointerup="this.__dragging=false;window.BeatnestEngine.seekRatio(this.value)" onchange="this.__dragging=false;window.BeatnestEngine.seekRatio(this.value)" />
+          <div style="display:flex;justify-content:space-between;font-size:0.52rem;color:#8ea9ce;margin-bottom:5px">
+            <span id="bn-cur">${fmt(audio.currentTime)}</span><span id="bn-dur">${fmt(d)}</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:4px">
+            <button class="b-btn" style="padding:4px 7px" onclick="window.BeatnestEngine.prev()">⏮</button>
+            <button id="bn-play-btn" class="b-btn" style="padding:5px 14px;background:linear-gradient(135deg,#0a84ff,#6d44ff);color:#fff;font-weight:800" onclick="window.BeatnestEngine.toggle()">${state.loading ? "⏳" : playing ? "⏸" : "▶"}</button>
+            <button class="b-btn" style="padding:4px 7px" onclick="window.BeatnestEngine.next()">⏭</button>
+            <button class="b-btn" style="padding:4px 6px;${state.loop ? "border-color:#6fd4ff;color:#6fd4ff" : "opacity:0.65"}" onclick="window.BeatnestEngine.toggleLoop()">🔁</button>
+            <input type="range" min="0" max="100" value="${Math.round(state.vol * 100)}" title="Volume" style="width:44px;accent-color:#6fd4ff" oninput="window.BeatnestEngine.setVol(this.value)" />
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;padding-bottom:6px">${listHtml}</div>
+      </div>`;
+    }
+
+    return {
+      state, esc, playIndex, toggle, pause, next, prev,
+      setPreset, search, pickLocal, seekRatio, setVol, toggleLoop,
+      syncMute, renderView,
+      getCurrent: () => state.tracks[state.idx] || null,
+      isPlaying: () => !!(state.tracks[state.idx] && !audio.paused && !audio.ended)
+    };
+  })();
 
   function generateHeroPortraits() {
     if (M.HERO_PORTRAITS && M.CHARACTERS.every(c => M.HERO_PORTRAITS[c.id])) return;
