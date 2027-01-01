@@ -4347,8 +4347,80 @@ window.__initSamoniosModules = function () {
       this.scene.add(this.ghostGroup);
       this._refreshGhostMesh();
 
+      this._buildExtraLandmarks();
       this._onResize();
       window.addEventListener("resize", this._resizeHandler = () => this._onResize());
+    }
+
+    _buildExtraLandmarks() {
+      if (!this.scene || !this.world || this._extraLandmarksBuilt) return;
+      this._extraLandmarksBuilt = true;
+      const T = this.T || window.THREE;
+      if (!T) return;
+      if (!this.world.pois) this.world.pois = [];
+      const hAt = (x, z) => (this.world.getHeight ? this.world.getHeight(x, z) : 1);
+
+      // 1. Coastal Lighthouse with rotating beacon
+      const lhX = -185, lhZ = -210, lhY = Math.max(0.5, hAt(lhX, lhZ));
+      const lh = new T.Group(); lh.position.set(lhX, lhY, lhZ);
+      const baseM = new T.Mesh(new T.CylinderGeometry(3.2, 4.4, 22, 10), new T.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.7 }));
+      baseM.position.y = 11; lh.add(baseM);
+      const stripe = new T.Mesh(new T.CylinderGeometry(3.55, 3.85, 5.2, 10), new T.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.6 }));
+      stripe.position.y = 14; lh.add(stripe);
+      const lamp = new T.Mesh(new T.CylinderGeometry(2.1, 2.1, 2.6, 8), new T.MeshBasicMaterial({ color: 0xffe488 }));
+      lamp.position.y = 23.2; lh.add(lamp);
+      const cap = new T.Mesh(new T.ConeGeometry(2.8, 3.2, 8), new T.MeshStandardMaterial({ color: 0x1e293b }));
+      cap.position.y = 26; lh.add(cap);
+      const beacon = new T.Group(); beacon.position.y = 23.2;
+      const beamG = new T.ConeGeometry(5.5, 42, 8, 1, true); beamG.rotateX(Math.PI / 2); beamG.translate(0, 0, 21);
+      const beamMat = new T.MeshBasicMaterial({ color: 0xfff3b0, transparent: true, opacity: 0.16, side: T.DoubleSide, depthWrite: false });
+      beacon.add(new T.Mesh(beamG, beamMat));
+      lh.add(beacon);
+      this.scene.add(lh);
+      this._lighthouseBeacon = beacon;
+      this.world.pois.push({ n: "Coastal Lighthouse", x: lhX, z: lhZ });
+
+      // 2. Hidden Cave with glowing crystals
+      const cvX = 225, cvZ = -170, cvY = Math.max(0.5, hAt(cvX, cvZ));
+      const cave = new T.Group(); cave.position.set(cvX, cvY, cvZ);
+      const arch = new T.Mesh(new T.DodecahedronGeometry(8.5, 0), new T.MeshStandardMaterial({ color: 0x334155, roughness: 0.95 }));
+      arch.scale.set(1.25, 0.9, 1.0); arch.position.y = 3.2; cave.add(arch);
+      const mouth = new T.Mesh(new T.BoxGeometry(5.4, 4.6, 2.4), new T.MeshBasicMaterial({ color: 0x0b1220 }));
+      mouth.position.set(0, 2.2, 6.2); cave.add(mouth);
+      const cryMat = new T.MeshBasicMaterial({ color: 0x22d3ee });
+      for (let i = -1; i <= 1; i++) {
+        const cr = new T.Mesh(new T.OctahedronGeometry(0.95, 0), cryMat);
+        cr.position.set(i * 1.8, 1.1 + Math.abs(i) * 0.4, 7.6);
+        cave.add(cr);
+      }
+      this.scene.add(cave);
+      this.world.pois.push({ n: "Hidden Cave", x: cvX, z: cvZ });
+
+      // 3. Campfire Rest Spots
+      this._campSpots = [
+        { x: -75, z: 110, n: "West Campfire" },
+        { x: 130, z: 85, n: "East Campfire" },
+        { x: -145, z: -45, n: "Ridge Campfire" }
+      ];
+      const stoneMat = new T.MeshStandardMaterial({ color: 0x64748b, roughness: 0.95 });
+      const logMat = new T.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+      this._campFlames = [];
+      for (const cs of this._campSpots) {
+        const cy = Math.max(0.4, hAt(cs.x, cs.z));
+        const grp = new T.Group(); grp.position.set(cs.x, cy, cs.z);
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2;
+          const st = new T.Mesh(new T.BoxGeometry(0.55, 0.35, 0.55), stoneMat);
+          st.position.set(Math.cos(a) * 1.05, 0.16, Math.sin(a) * 1.05); grp.add(st);
+        }
+        const lg = new T.Mesh(new T.CylinderGeometry(0.14, 0.14, 1.8, 5), logMat);
+        lg.rotation.z = Math.PI / 2; lg.position.y = 0.25; grp.add(lg);
+        const flame = new T.Mesh(new T.ConeGeometry(0.48, 1.3, 6), new T.MeshBasicMaterial({ color: 0xff922b }));
+        flame.position.y = 0.85; grp.add(flame);
+        this.scene.add(grp);
+        this._campFlames.push(flame);
+        this.world.pois.push({ n: cs.n, x: cs.x, z: cs.z });
+      }
     }
 
     _onResize() {
@@ -4356,8 +4428,8 @@ window.__initSamoniosModules = function () {
       const w = window.innerWidth, h = window.innerHeight;
       this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
       const dpr = window.devicePixelRatio || 1;
-      const prMap = { low: 0.9, medium: 1.05, high: Math.min(dpr, 1.35), ultra: Math.min(dpr, 1.75) };
-      const maxPr = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 1.15 : 1.5;
+      const prMap = { low: 0.85, medium: 1.0, high: Math.min(dpr, 1.25), ultra: Math.min(dpr, 1.6) };
+      const maxPr = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 1.1 : 1.45;
       this.renderer.setPixelRatio(this.isPreview ? 1 : Math.min(maxPr, prMap[this.graphics] || 1.0));
       this.renderer.setSize(w, h);
     }
@@ -7444,6 +7516,27 @@ window.__initSamoniosModules = function () {
 
       const isRain = !this.isPreview && (this.season === "rain" || this.weather === 2) && biome !== "iceland";
       const isSnow = !this.isPreview && (this.season === "winter" || biome === "iceland");
+      if (this._lighthouseBeacon) this._lighthouseBeacon.rotation.y += dt * 0.9;
+      if (this._campFlames && this._campFlames.length) {
+        const nwF = performance.now() * 0.008;
+        for (let i = 0; i < this._campFlames.length; i++) {
+          this._campFlames[i].scale.y = 0.85 + Math.sin(nwF + i * 2.1) * 0.22;
+        }
+        if (this._campSpots && this.player) {
+          for (const cs of this._campSpots) {
+            if (Math.hypot(this.player.x - cs.x, this.player.z - cs.z) < 6.5) { this.nearFire = true; break; }
+          }
+        }
+      }
+      if ((isRain || (this.timeOfDay > 0.72 && this.timeOfDay < 0.82 && this.weather === 1)) && !this.isPreview) {
+        if (this._lightningFlash > 0) {
+          this._lightningFlash = Math.max(0, this._lightningFlash - dt * 4.5);
+          this.ambLight.intensity += this._lightningFlash * 1.4;
+          this.scene.fog.color.lerp(ac.day, Math.min(0.6, this._lightningFlash * 0.5));
+        } else if (Math.random() < dt * 0.09) {
+          this._lightningFlash = 0.9;
+        }
+      }
       if (this.rainLines) {
         this.rainLines.visible = isRain && this.graphics !== "low";
         if (this.rainLines.visible) this.rainLines.position.set(this.player.x, this.player.y + 8 - ((performance.now() * 0.02) % 14), this.player.z);
