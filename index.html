@@ -4379,34 +4379,54 @@ window.__initSamoniosModules = function () {
         this.scene.add(gSign);
       }
 
-      // 0b. WAREHOUSE Building near Colony (with solid wall collisions)
+      // 0b. WAREHOUSE Building near Colony (hollow interior + real 4-PIN lockable door!)
       const whX = 42, whZ = -8, whY = Math.max(0.5, hAt(whX, whZ));
       const wh = new T.Group(); wh.position.set(whX, whY, whZ);
-      const whBody = new T.Mesh(new T.BoxGeometry(16, 7.5, 11), new T.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 }));
-      whBody.position.y = 3.75; wh.add(whBody);
-      const whRoof = new T.Mesh(new T.BoxGeometry(17.2, 0.9, 12.2), new T.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 }));
-      whRoof.position.y = 7.9; wh.add(whRoof);
-      const whDoor = new T.Mesh(new T.BoxGeometry(6.2, 5.2, 0.4), new T.MeshStandardMaterial({ color: 0x334155, metalness: 0.35 }));
-      whDoor.position.set(0, 2.6, 5.55); wh.add(whDoor);
-      const whSign = makeSign("WAREHOUSE", "#1e293b", "#f59e0b", "#fef08a", 7.2, 1.6);
-      whSign.position.set(0, 9.6, 5.4); wh.add(whSign);
+      const whWallMat = new T.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 });
+      const whBack = new T.Mesh(new T.BoxGeometry(16, 7.5, 0.5), whWallMat); whBack.position.set(0, 3.75, -5.25); wh.add(whBack);
+      const whLeft = new T.Mesh(new T.BoxGeometry(0.5, 7.5, 11), whWallMat); whLeft.position.set(-7.75, 3.75, 0); wh.add(whLeft);
+      const whRight = new T.Mesh(new T.BoxGeometry(0.5, 7.5, 11), whWallMat); whRight.position.set(7.75, 3.75, 0); wh.add(whRight);
+      const whFL = new T.Mesh(new T.BoxGeometry(6.2, 7.5, 0.5), whWallMat); whFL.position.set(-4.9, 3.75, 5.25); wh.add(whFL);
+      const whFR = new T.Mesh(new T.BoxGeometry(6.2, 7.5, 0.5), whWallMat); whFR.position.set(4.9, 3.75, 5.25); wh.add(whFR);
+      const whFT = new T.Mesh(new T.BoxGeometry(3.6, 2.3, 0.5), whWallMat); whFT.position.set(0, 6.35, 5.25); wh.add(whFT);
+      const whFloor = new T.Mesh(new T.BoxGeometry(16, 0.25, 11), new T.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 })); whFloor.position.y = 0.12; wh.add(whFloor);
+      const whRoof = new T.Mesh(new T.BoxGeometry(17.2, 0.9, 12.2), new T.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 })); whRoof.position.y = 7.9; wh.add(whRoof);
+      const whSign = makeSign("WAREHOUSE", "#1e293b", "#f59e0b", "#fef08a", 7.2, 1.6); whSign.position.set(0, 9.6, 5.4); wh.add(whSign);
       this.scene.add(wh);
+
+      // Real 4-PIN Lockable Warehouse Door (works with lockNearestDoor!)
+      const whDoorGroup = new T.Group();
+      whDoorGroup.position.set(whX, whY, whZ + 5.25);
+      const whPivot = new T.Group(); whPivot.position.set(-1.5, 0, 0);
+      const whDoorPanel = new T.Mesh(new T.BoxGeometry(3.0, 4.9, 0.26), new T.MeshStandardMaterial({ color: 0x92400e, metalness: 0.25, roughness: 0.6 }));
+      whDoorPanel.position.set(1.5, 2.45, 0);
+      whPivot.add(whDoorPanel);
+      whDoorGroup.add(whPivot);
+      whDoorGroup.userData = { doorPivot: whPivot };
+      this.scene.add(whDoorGroup);
+      if (!this.buildings) this.buildings = [];
+      this.buildings.push({ type: "door", x: whX, y: whY, z: whZ + 5.25, rot: 0, open: false, locked: false, pin: "", mesh: whDoorGroup });
+
       if (!this.houseWallCols) this.houseWallCols = [];
-      this.houseWallCols.push({ xMin: whX - 8.1, xMax: whX + 8.1, zMin: whZ - 5.6, zMax: whZ + 5.6, yMin: whY - 0.5, yMax: whY + 8.5 });
+      this.houseWallCols.push({ xMin: whX - 8.1, xMax: whX + 8.1, zMin: whZ - 5.6, zMax: whZ - 5.0, yMin: whY - 0.5, yMax: whY + 8.5 });
+      this.houseWallCols.push({ xMin: whX - 8.1, xMax: whX - 7.4, zMin: whZ - 5.6, zMax: whZ + 5.6, yMin: whY - 0.5, yMax: whY + 8.5 });
+      this.houseWallCols.push({ xMin: whX + 7.4, xMax: whX + 8.1, zMin: whZ - 5.6, zMax: whZ + 5.6, yMin: whY - 0.5, yMax: whY + 8.5 });
+      this.houseWallCols.push({ xMin: whX - 8.1, xMax: whX - 1.75, zMin: whZ + 4.95, zMax: whZ + 5.55, yMin: whY - 0.5, yMax: whY + 8.5 });
+      this.houseWallCols.push({ xMin: whX + 1.75, xMax: whX + 8.1, zMin: whZ + 4.95, zMax: whZ + 5.55, yMin: whY - 0.5, yMax: whY + 8.5 });
       this.world.pois.push({ n: "Warehouse", x: whX, z: whZ });
 
-      // 1. Coastal Lighthouse with rotating beacon, solid core & walkable STAIRS to the top!
+      // 1. Coastal Lighthouse with rotating beacon, smooth ROUND collider & walkable spiral STAIRS!
       const lhX = -78, lhZ = -68, lhY = Math.max(0.5, hAt(lhX, lhZ));
       const lh = new T.Group(); lh.position.set(lhX, lhY, lhZ);
-      const baseM = new T.Mesh(new T.CylinderGeometry(3.2, 4.4, 22, 10), new T.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.7 }));
+      const baseM = new T.Mesh(new T.CylinderGeometry(3.2, 4.4, 22, 12), new T.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.7 }));
       baseM.position.y = 11; lh.add(baseM);
-      const stripe = new T.Mesh(new T.CylinderGeometry(3.55, 3.85, 5.2, 10), new T.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.6 }));
+      const stripe = new T.Mesh(new T.CylinderGeometry(3.55, 3.85, 5.2, 12), new T.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.6 }));
       stripe.position.y = 14; lh.add(stripe);
-      const deckM = new T.Mesh(new T.CylinderGeometry(4.4, 4.4, 0.45, 12), new T.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 }));
+      const deckM = new T.Mesh(new T.CylinderGeometry(4.6, 4.6, 0.45, 14), new T.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 }));
       deckM.position.y = 21.8; lh.add(deckM);
-      const lamp = new T.Mesh(new T.CylinderGeometry(2.1, 2.1, 2.6, 8), new T.MeshBasicMaterial({ color: 0xffe488 }));
+      const lamp = new T.Mesh(new T.CylinderGeometry(2.1, 2.1, 2.6, 10), new T.MeshBasicMaterial({ color: 0xffe488 }));
       lamp.position.y = 23.2; lh.add(lamp);
-      const cap = new T.Mesh(new T.ConeGeometry(2.8, 3.2, 8), new T.MeshStandardMaterial({ color: 0x1e293b }));
+      const cap = new T.Mesh(new T.ConeGeometry(2.8, 3.2, 10), new T.MeshStandardMaterial({ color: 0x1e293b }));
       cap.position.y = 26; lh.add(cap);
       const beacon = new T.Group(); beacon.position.y = 23.2;
       const beamG = new T.ConeGeometry(5.5, 42, 8, 1, true); beamG.rotateX(Math.PI / 2); beamG.translate(0, 0, 21);
@@ -4423,35 +4443,33 @@ window.__initSamoniosModules = function () {
       for (let i = 0; i <= stepsCnt; i++) {
         const t = i / stepsCnt;
         const ang = t * Math.PI * 2 * turns;
-        const rMid = 4.65 - t * 0.65;
+        const rMid = 4.75 - t * 0.55;
         const sx = Math.cos(ang) * rMid;
         const sz = Math.sin(ang) * rMid;
         const sy = t * 21.8;
-        const step = new T.Mesh(new T.BoxGeometry(2.1, 0.36, 1.75), stairMat);
+        const step = new T.Mesh(new T.BoxGeometry(2.4, 0.36, 1.95), stairMat);
         step.position.set(sx, sy, sz);
         step.rotation.y = -ang;
         lh.add(step);
-        // Outer handrail post every 3rd step
         if (i % 3 === 0) {
           const post = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 1.25, 5), railMat);
-          post.position.set(Math.cos(ang) * (rMid + 0.9), sy + 0.72, Math.sin(ang) * (rMid + 0.9));
+          post.position.set(Math.cos(ang) * (rMid + 1.05), sy + 0.72, Math.sin(ang) * (rMid + 1.05));
           lh.add(post);
         }
-        // Walkable surface for this step (slightly overlapping for glitch-free climbing)
         this.houseWalkSurfaces.push({
-          xMin: lhX + sx - 1.35,
-          xMax: lhX + sx + 1.35,
-          zMin: lhZ + sz - 1.35,
-          zMax: lhZ + sz + 1.35,
+          xMin: lhX + sx - 1.45,
+          xMax: lhX + sx + 1.45,
+          zMin: lhZ + sz - 1.45,
+          zMax: lhZ + sz + 1.45,
           y: lhY + sy + 0.18
         });
       }
 
       this.scene.add(lh);
-      // Walkable top observation deck around the beacon
-      this.houseWalkSurfaces.push({ xMin: lhX - 4.5, xMax: lhX + 4.5, zMin: lhZ - 4.5, zMax: lhZ + 4.5, y: lhY + 21.95 });
-      // Solid Lighthouse core collision (sized strictly inside stairs so no clipping glitch)
-      this.houseWallCols.push({ xMin: lhX - 3.3, xMax: lhX + 3.3, zMin: lhZ - 3.3, zMax: lhZ + 3.3, yMin: lhY - 0.5, yMax: lhY + 21.5 });
+      this.houseWalkSurfaces.push({ xMin: lhX - 4.7, xMax: lhX + 4.7, zMin: lhZ - 4.7, zMax: lhZ + 4.7, y: lhY + 21.95 });
+      // True ROUND circular collision inside worldColliders (no square corner glitches!)
+      if (!this.worldColliders) this.worldColliders = [];
+      this.worldColliders.push({ type: "circle", x: lhX, z: lhZ, r: 3.1, yMin: lhY - 0.5, yMax: lhY + 21.5 });
 
       this._lighthouseBeacon = beacon;
       this.world.pois.push({ n: "Coastal Lighthouse", x: lhX, z: lhZ });
