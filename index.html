@@ -1563,12 +1563,23 @@
 <!-- ==================== IN-GAME HUD ==================== -->
 <div id="hud">
   <button id="btn-hud-radio" class="b-btn" style="position:fixed;right:14px;top:116px;z-index:26;pointer-events:auto;background:rgba(16,24,38,0.85);border:1px solid #4be3ff;color:#ffe488;padding:7px 11px;border-radius:12px;font-weight:700" onclick="if(window.game)window.game._useRoomRadio({x:0,z:0});">📻 Radio</button>
-  <div id="mp-hud" style="display:none;position:fixed;left:12px;top:115px;z-index:26;width:230px;background:rgba(10,16,26,0.72);backdrop-filter:blur(8px);border:1px solid rgba(112,216,255,0.35);border-radius:12px;padding:8px;color:#eaf2ff;font-size:0.72rem;pointer-events:auto">
-    <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
-      <button id="btn-mp-mic" class="b-btn" style="flex:1;justify-content:center" onclick="window.SamoniosUI.toggleMpMic()">🎙 Mic OFF</button>
-      <button id="btn-mp-spk" class="b-btn" onclick="window.SamoniosUI.toggleMpSpeaker()">🔊</button>
+  <div id="mp-hud" style="display:none;position:fixed;left:12px;top:115px;z-index:26;width:236px;background:rgba(10,16,26,0.78);backdrop-filter:blur(10px);border:1px solid rgba(56,189,248,0.45);border-radius:12px;padding:8px;color:#eaf2ff;font-size:0.72rem;pointer-events:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.62rem;color:#7dd3fc;font-weight:700;margin-bottom:5px">
+      <span id="mp-hud-status">🟢 1 Friend Online</span>
+      <button class="b-btn" style="padding:2px 7px;font-size:0.6rem;background:rgba(14,165,233,0.28);border-color:#38bdf8" onclick="window.SamoniosUI.tpToFriend()">📍 TP Friend</button>
     </div>
-    <div id="mp-chat-log" style="max-height:76px;overflow-y:auto;font-size:0.68rem;line-height:1.35;margin-bottom:6px;color:#cfe2ff"></div>
+    <div style="display:flex;gap:5px;align-items:center;margin-bottom:5px">
+      <button id="btn-mp-mic" class="b-btn" style="flex:1;justify-content:center;padding:4px 6px;font-size:0.66rem" onclick="window.SamoniosUI.toggleMpMic()">🎙 Mic OFF</button>
+      <button id="btn-mp-spk" class="b-btn" style="padding:4px 8px;font-size:0.66rem" onclick="window.SamoniosUI.toggleMpSpeaker()">🔊</button>
+    </div>
+    <div style="display:flex;gap:3px;justify-content:space-between;margin-bottom:5px">
+      <button class="b-btn" style="flex:1;padding:2px 0;font-size:0.76rem;justify-content:center" title="Wave" onclick="window.SamoniosUI.sendMpEmote('👋')">👋</button>
+      <button class="b-btn" style="flex:1;padding:2px 0;font-size:0.76rem;justify-content:center" title="Laugh" onclick="window.SamoniosUI.sendMpEmote('😂')">😂</button>
+      <button class="b-btn" style="flex:1;padding:2px 0;font-size:0.76rem;justify-content:center" title="Party" onclick="window.SamoniosUI.sendMpEmote('🎉')">🎉</button>
+      <button class="b-btn" style="flex:1;padding:2px 0;font-size:0.76rem;justify-content:center" title="Heart" onclick="window.SamoniosUI.sendMpEmote('❤️')">❤️</button>
+      <button class="b-btn" style="flex:1;padding:2px 0;font-size:0.76rem;justify-content:center" title="Fire" onclick="window.SamoniosUI.sendMpEmote('🔥')">🔥</button>
+    </div>
+    <div id="mp-chat-log" style="max-height:76px;overflow-y:auto;font-size:0.68rem;line-height:1.35;margin-bottom:5px;color:#cfe2ff"></div>
     <div style="display:flex;gap:4px">
       <input id="mp-chat-input" type="text" placeholder="Chat with friends..." style="flex:1;min-width:0;padding:4px 7px;border-radius:7px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.45);color:#fff;font-size:0.7rem" onkeydown="if(event.key==='Enter')window.SamoniosUI.sendMpChat()" />
       <button class="b-btn" style="padding:4px 8px" onclick="window.SamoniosUI.sendMpChat()">➤</button>
@@ -8563,6 +8574,13 @@ window.__initSamoniosModules = function () {
       for (const v of this.vehicles) { const [vx, vy] = mp(v.x, v.z); ctx.fillStyle = v.kind === "boat" ? "#4ff0ff" : "#66ccff"; ctx.fillRect(vx - 1.5, vy - 1.5, 3, 3); }
       for (const b of this.buildings) { const [bx, by] = mp(b.x, b.z); ctx.fillStyle = b.type === "bed" ? "#ffeb8a" : "#a4f5c2"; ctx.fillRect(bx - 1.5, by - 1.5, 3, 3); }
       if (this.pet && !this.pet.dead) { const [px2, py2] = mp(this.pet.x, this.pet.z); ctx.fillStyle = "#ffb84d"; ctx.beginPath(); ctx.arc(px2, py2, 2.5, 0, 6.28); ctx.fill(); }
+      if (this.remotePlayers) {
+        for (const rp of Object.values(this.remotePlayers)) {
+          const [fx, fy] = mp(rp.x, rp.z);
+          ctx.fillStyle = "#22d3ee"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(fx, fy, 3.6, 0, 6.28); ctx.fill(); ctx.stroke();
+        }
+      }
       ctx.save(); ctx.translate(s / 2, s / 2); ctx.rotate(-this.player.yaw + Math.PI);
       ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#111"; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(0, -5.5); ctx.lineTo(4.2, 4.5); ctx.lineTo(-4.2, 4.5); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
@@ -8800,20 +8818,96 @@ window.__initSamoniosModules = function () {
         uiState.mpRoom = null;
       }
     },
+    _mpPeerConfig() {
+      return {
+        debug: 1,
+        config: {
+          iceServers: [
+            { urls: "stun:stun.l.google.com:19302" },
+            { urls: "stun:stun1.l.google.com:19302" },
+            { urls: "stun:global.stun.twilio.com:3478" },
+            { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+            { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
+            { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }
+          ]
+        }
+      };
+    },
     _ensurePeerJS(cb) {
       if (window.Peer) { cb(true); return; }
       if (!navigator.onLine) { cb(false); return; }
-      const s = document.createElement("script");
-      s.src = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
-      s.onload = () => cb(!!window.Peer);
-      s.onerror = () => cb(false);
-      document.head.appendChild(s);
+      const cdns = [
+        "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+        "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"
+      ];
+      let idx = 0;
+      const tryNext = () => {
+        if (window.Peer) { cb(true); return; }
+        if (idx >= cdns.length) { cb(false); return; }
+        const s = document.createElement("script");
+        s.src = cdns[idx++];
+        s.onload = () => cb(!!window.Peer);
+        s.onerror = () => tryNext();
+        document.head.appendChild(s);
+      };
+      tryNext();
+    },
+    _updateMpHudStatus() {
+      const openCnt = (uiState.mpConns || []).filter(c => c && c.open).length;
+      const el = document.getElementById("mp-hud-status");
+      if (el) el.textContent = openCnt > 0 ? `🟢 ${openCnt} Friend${openCnt > 1 ? "s" : ""} Online` : `🟡 Waiting (${uiState.mpRoom || "MP"})`;
+      const mph = document.getElementById("mp-hud");
+      if (mph && openCnt > 0) mph.style.display = "block";
+    },
+    _startMpSyncLoop() {
+      if (uiState._mpSyncTimer) return;
+      uiState._mpSyncTimer = setInterval(() => {
+        const conns = (uiState.mpConns || []).filter(c => c && c.open);
+        if (!conns.length || !game || game.isPreview || !game.player) return;
+        const p = game.player;
+        const payload = {
+          type: "pos",
+          name: uiState.mpName || "Player",
+          charId: game.charId || uiState.charId || "druid",
+          armor: p.armor || null,
+          x: Math.round(p.x * 100) / 100,
+          y: Math.round(p.y * 100) / 100,
+          z: Math.round(p.z * 100) / 100,
+          yaw: Math.round((p.yaw || 0) * 100) / 100
+        };
+        conns.forEach(c => { try { c.send(payload); } catch (_) {} });
+      }, 100);
+    },
+    sendMpEmote(emoji) {
+      const em = String(emoji || "👋");
+      const name = uiState.mpName || "Player";
+      if (game && game.player && game._spawnFloatText) {
+        game._spawnFloatText(game.player.x, game.player.y + 2.5, game.player.z, `${em} ${name}`, "#7dd3fc");
+      }
+      this._appendMpChat(name, `${em}`);
+      (uiState.mpConns || []).forEach(c => {
+        try { if (c.open) c.send({ type: "emote", name, emoji: em }); } catch (_) {}
+      });
+    },
+    tpToFriend() {
+      if (!game || !game.player) return;
+      const list = Object.values(game.remotePlayers || {});
+      if (!list.length) { toast("👥 Abhi koi friend online position nahi bhej raha!"); return; }
+      const rp = list[0];
+      const [sx, sz] = game._resolveAllCollisions(rp.x + 1.8, rp.y, rp.z + 1.8, 0.46);
+      game.player.veh = null;
+      game.player.x = sx; game.player.z = sz;
+      game.player.y = Math.max(game.world.getHeight(sx, sz), rp.y) + 0.15;
+      toast(`📍 Teleported to ${rp.name || "Friend"}!`);
+      game.refreshUI();
     },
     _setupMpConn(conn) {
       if (!uiState.mpConns) uiState.mpConns = [];
-      uiState.mpConns.push(conn);
+      if (!uiState.mpConns.includes(conn)) uiState.mpConns.push(conn);
       const mph = document.getElementById("mp-hud");
       if (mph) mph.style.display = "block";
+      this._updateMpHudStatus();
+      this._startMpSyncLoop();
       if (uiState.mpPeer && !uiState.mpPeer._voiceHooked) {
         uiState.mpPeer._voiceHooked = true;
         uiState.mpPeer.on("call", (call) => {
@@ -8829,6 +8923,14 @@ window.__initSamoniosModules = function () {
         if (!d || !game || game.isPreview) return;
         if (d.type === "chat") {
           this._appendMpChat(d.name || "Friend", d.text || "");
+          return;
+        }
+        if (d.type === "emote") {
+          const rp = game.remotePlayers && game.remotePlayers[conn.peer];
+          if (rp && game._spawnFloatText) {
+            game._spawnFloatText(rp.x, rp.y + 2.5, rp.z, `${d.emoji || "👋"} ${d.name || rp.name}`, "#ffe488");
+          }
+          this._appendMpChat(d.name || "Friend", `${d.emoji || "👋"}`);
           return;
         }
         if (d.type === "radio") {
@@ -8847,7 +8949,9 @@ window.__initSamoniosModules = function () {
             rp = { id: conn.peer, name: d.name || "Friend", x: d.x, y: d.y, z: d.z, yaw: d.yaw || 0, charId: d.charId, armor: d.armor, mesh };
             game.remotePlayers[conn.peer] = rp;
             toast(`👥 ${rp.name} joined the world!`);
+            this._updateMpHudStatus();
           }
+          rp.name = d.name || rp.name;
           rp.x = d.x; rp.y = d.y; rp.z = d.z; rp.yaw = d.yaw || 0;
           if (rp.mesh) { rp.mesh.position.set(rp.x, rp.y, rp.z); rp.mesh.rotation.y = rp.yaw; }
         }
@@ -9028,17 +9132,22 @@ window.__initSamoniosModules = function () {
       uiState.mpRoom = code;
       const inp = document.getElementById("mp-room-input"); if (inp) inp.value = code;
       const st = document.getElementById("mp-status");
-      if (st) st.textContent = `🟢 Room ${code} created! Share code with friends & tap Start.`;
+      if (st) st.textContent = `🟡 Creating Room ${code}...`;
       this._ensurePeerJS((ok) => {
-        if (!ok) { toast(`📡 Offline — Room ${code} ready when online`); return; }
+        if (!ok) { if (st) st.textContent = `❌ PeerJS failed to load — check internet`; toast(`📡 Internet needed to host ${code}`); return; }
         try {
           if (uiState.mpPeer) uiState.mpPeer.destroy();
-          const peer = new window.Peer("afterfall-" + code.toLowerCase());
+          const peer = new window.Peer("afterfall-" + code.toLowerCase(), this._mpPeerConfig());
           uiState.mpPeer = peer; uiState.mpConns = [];
-          peer.on("open", () => { if (st) st.textContent = `🟢 Room ${code} LIVE! Friends can Join now.`; toast(`🏠 Room ${code} LIVE!`); });
-          peer.on("connection", (c) => this._setupMpConn(c));
-          peer.on("error", () => { if (st) st.textContent = `🟡 Room ${code} local ready.`; });
-        } catch (_) {}
+          peer.on("open", () => { if (st) st.textContent = `🟢 Room ${code} LIVE! Share code & tap Start.`; toast(`🏠 Room ${code} LIVE!`); this._updateMpHudStatus(); });
+          peer.on("connection", (c) => {
+            c.on("open", () => { this._setupMpConn(c); toast(`👥 Friend connected to ${code}!`); });
+            c.on("error", () => this._updateMpHudStatus());
+            c.on("close", () => this._updateMpHudStatus());
+          });
+          peer.on("disconnected", () => { try { peer.reconnect(); } catch (_) {} });
+          peer.on("error", (err) => { if (st) st.textContent = `⚠️ ${code}: ${err && err.type ? err.type : "network issue"}`; });
+        } catch (e) { if (st) st.textContent = `❌ Host error`; }
       });
     },
     joinMultiplayerRoom() {
@@ -9047,23 +9156,26 @@ window.__initSamoniosModules = function () {
       if (!code) { toast("Enter friend's Room Code first!"); return; }
       uiState.mpRoom = code;
       const st = document.getElementById("mp-status");
-      if (st) st.textContent = `🔗 Connecting to ${code}...`;
+      if (st) st.textContent = `🔗 Connecting to ${code} (Global Relay)...`;
       this._ensurePeerJS((ok) => {
-        if (!ok) { toast("📡 Internet needed to join friend's room!"); return; }
+        if (!ok) { if (st) st.textContent = `❌ PeerJS failed to load — check internet`; toast("📡 Internet needed to join friend's room!"); return; }
         try {
           if (uiState.mpPeer) uiState.mpPeer.destroy();
-          const peer = new window.Peer();
+          const peer = new window.Peer(undefined, this._mpPeerConfig());
           uiState.mpPeer = peer; uiState.mpConns = [];
           peer.on("open", () => {
-            const conn = peer.connect("afterfall-" + code.toLowerCase());
+            const conn = peer.connect("afterfall-" + code.toLowerCase(), { reliable: true });
             conn.on("open", () => {
               this._setupMpConn(conn);
               if (st) st.textContent = `🟢 Connected to ${code}! Tap Start to play together!`;
               toast(`👥 Connected to ${code}!`);
             });
+            conn.on("error", (err) => { if (st) st.textContent = `❌ Connection error (${err && err.type ? err.type : "retry"})`; });
+            conn.on("close", () => this._updateMpHudStatus());
           });
-          peer.on("error", () => { if (st) st.textContent = `❌ Could not reach ${code}`; });
-        } catch (_) {}
+          peer.on("disconnected", () => { try { peer.reconnect(); } catch (_) {} });
+          peer.on("error", (err) => { if (st) st.textContent = `❌ Could not reach ${code} (${err && err.type ? err.type : "offline"})`; });
+        } catch (e) { if (st) st.textContent = `❌ Join error`; }
       });
     },
     selectGraphics(g) {
@@ -9488,6 +9600,15 @@ window.__initSamoniosModules = function () {
         for (const v of game.vehicles) { const [x, y] = mp(v.x, v.z); ctx.fillStyle = v.kind === "boat" ? "#4ff0ff" : "#66ccff"; ctx.fillRect(x - 2, y - 2, 4, 4); }
         for (const b of game.buildings) { const [x, y] = mp(b.x, b.z); ctx.fillStyle = b.type === "bed" ? "#ffeb44" : "#a4f5c2"; ctx.fillRect(x - 2, y - 2, 4, 4); }
         if (game.pet && !game.pet.dead) { const [dx, dy] = mp(game.pet.x, game.pet.z); ctx.fillStyle = "#ffb84d"; ctx.beginPath(); ctx.arc(dx, dy, 3, 0, 6.28); ctx.fill(); }
+        if (game.remotePlayers) {
+          for (const rp of Object.values(game.remotePlayers)) {
+            const [fx, fy] = mp(rp.x, rp.z);
+            ctx.fillStyle = "#22d3ee"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(fx, fy, 4.5, 0, 6.28); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#a5f3fc"; ctx.font = "bold 8px sans-serif"; ctx.textAlign = "center";
+            ctx.fillText(rp.name || "Friend", fx, fy - 7);
+          }
+        }
         for (const sh of game.world.shrines) { const [x, y] = mp(sh.x, sh.z); ctx.fillStyle = "#" + sh.color.toString(16).padStart(6, "0"); ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 6.28); ctx.fill(); }
         const [px, py] = mp(game.player.x, game.player.z);
         ctx.save(); ctx.translate(px, py); ctx.rotate(-game.player.yaw + Math.PI);
