@@ -4712,7 +4712,7 @@ window.__initSamoniosModules = function () {
       this.lavaMesh.position.set(sSun.x, 4.35, sSun.z); this.scene.add(this.lavaMesh);
       this.lightSources.push({ x: sSun.x, y: 6.5, z: sSun.z, color: 0xff4c12, intensity: 1.6, dist: 24 });
 
-      this.worldColliders = [];
+      if (!this.worldColliders) this.worldColliders = [];
 
       const ag = new T.Group(); ag.position.set(sanc.x, sanc.y, sanc.z);
       const dais = new T.Mesh(new T.CylinderGeometry(2.3, 2.7, 0.45, 10), M.getMat("alt_s", 0x6a6e6a)); dais.position.y = 0.22; ag.add(dais);
@@ -4798,7 +4798,7 @@ window.__initSamoniosModules = function () {
     _buildBigHouse() {
       const bh = this.world.bigHouse;
       if (!bh) return;
-      this.houseWalkSurfaces = [];
+      if (!this.houseWalkSurfaces) this.houseWalkSurfaces = [];
       const by = bh.h, g = new T.Group();
       g.position.set(bh.x, by, bh.z);
       const texPlk = M.getTex ? M.getTex("plank") : null;
