@@ -1583,28 +1583,15 @@
 <!-- ==================== IN-GAME HUD ==================== -->
 <div id="hud">
   <button id="btn-hud-radio" class="b-btn" style="position:fixed;right:14px;top:116px;z-index:26;pointer-events:auto;background:rgba(16,24,38,0.85);border:1px solid #4be3ff;color:#ffe488;padding:7px 11px;border-radius:12px;font-weight:700" onclick="if(window.game)window.game._useRoomRadio({x:0,z:0});">📻 Radio</button>
-  <div id="mp-hud" style="display:none;position:fixed;left:12px;top:115px;z-index:26;width:244px;background:rgba(10,16,26,0.82);backdrop-filter:blur(10px);border:1px solid rgba(56,189,248,0.45);border-radius:12px;padding:8px;color:#eaf2ff;font-size:0.72rem;pointer-events:auto">
-    <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.62rem;color:#7dd3fc;font-weight:700;margin-bottom:4px">
-      <span id="mp-hud-status">🟢 1 Friend Online</span>
-      <button class="b-btn" style="padding:2px 7px;font-size:0.6rem;background:rgba(14,165,233,0.28);border-color:#38bdf8" onclick="window.SamoniosUI.tpToFriend()">📍 TP Friend</button>
+  <div id="mp-hud" style="display:none;position:fixed;left:12px;top:115px;z-index:26;width:232px;background:rgba(10,16,26,0.86);backdrop-filter:blur(12px);border:1px solid rgba(56,189,248,0.42);border-radius:12px;padding:8px 10px;color:#eaf2ff;font-size:0.7rem;pointer-events:auto;box-shadow:0 8px 24px rgba(0,0,0,0.45)">
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.64rem;color:#7dd3fc;font-weight:700;margin-bottom:5px">
+      <span id="mp-hud-status">🟡 Waiting for player</span>
+      <button class="b-btn" style="padding:2px 7px;font-size:0.58rem;background:rgba(14,165,233,0.22);border-color:#38bdf8" onclick="window.SamoniosUI.tpToFriend()">📍 Teleport</button>
     </div>
-    <div id="mp-player-list" style="max-height:46px;overflow-y:auto;font-size:0.6rem;color:#a5f3fc;background:rgba(0,0,0,0.3);border-radius:6px;padding:3px 6px;margin-bottom:4px;line-height:1.35"></div>
-    <div id="mp-voice-status" style="font-size:0.58rem;color:#cbd5e1;margin-bottom:4px">🎙 Voice: Tap Mic to talk</div>
-    <div style="display:flex;gap:5px;align-items:center;margin-bottom:5px">
-      <button id="btn-mp-mic" class="b-btn" style="flex:1;justify-content:center;padding:4px 6px;font-size:0.66rem" onclick="window.SamoniosUI.toggleMpMic()">🎙 Mic OFF</button>
-      <button id="btn-mp-spk" class="b-btn" style="padding:4px 8px;font-size:0.66rem" onclick="window.SamoniosUI.toggleMpSpeaker()">🔊</button>
-    </div>
-    <div style="display:flex;gap:3px;justify-content:space-between;margin-bottom:5px">
-      <button class="b-btn" style="flex:1;padding:2px 0;font-size:0.76rem;justify-content:center" title="Wave" onclick="window.SamoniosUI.sendMpEmote('👋')">👋</button>
-      <button class="b-btn" style="flex:1;padding:2px 0;font-size:0.76rem;justify-content:center" title="Laugh" onclick="window.SamoniosUI.sendMpEmote('😂')">😂</button>
-      <button class="b-btn" style="flex:1;padding:2px 0;font-size:0.76rem;justify-content:center" title="Party" onclick="window.SamoniosUI.sendMpEmote('🎉')">🎉</button>
-      <button class="b-btn" style="flex:1;padding:2px 0;font-size:0.76rem;justify-content:center" title="Heart" onclick="window.SamoniosUI.sendMpEmote('❤️')">❤️</button>
-      <button class="b-btn" style="flex:1;padding:2px 0;font-size:0.76rem;justify-content:center" title="Fire" onclick="window.SamoniosUI.sendMpEmote('🔥')">🔥</button>
-    </div>
-    <div id="mp-chat-log" style="max-height:76px;overflow-y:auto;font-size:0.68rem;line-height:1.35;margin-bottom:5px;color:#cfe2ff"></div>
-    <div style="display:flex;gap:4px">
-      <input id="mp-chat-input" type="text" placeholder="Chat with friends..." style="flex:1;min-width:0;padding:4px 7px;border-radius:7px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.45);color:#fff;font-size:0.7rem" onkeydown="if(event.key==='Enter')window.SamoniosUI.sendMpChat()" />
-      <button class="b-btn" style="padding:4px 8px" onclick="window.SamoniosUI.sendMpChat()">➤</button>
+    <div id="mp-player-list" style="max-height:44px;overflow-y:auto;font-size:0.6rem;color:#cbd5e1;background:rgba(0,0,0,0.28);border-radius:7px;padding:4px 7px;margin-bottom:6px;line-height:1.4"></div>
+    <div style="display:flex;gap:5px">
+      <button class="b-btn" style="flex:1;justify-content:center;padding:5px 6px;font-size:0.62rem;background:rgba(34,197,94,0.16);border-color:rgba(74,222,128,0.5)" onclick="window.SamoniosUI.togglePhone(true);window.SamoniosUI.openPhoneApp('phonecall')">🎙 Voice Chat</button>
+      <button class="b-btn" style="flex:1;justify-content:center;padding:5px 6px;font-size:0.62rem;background:rgba(56,189,248,0.16);border-color:rgba(56,189,248,0.5)" onclick="window.SamoniosUI.togglePhone(true);window.SamoniosUI.openPhoneApp('messages')">💬 Messages</button>
     </div>
   </div>
   <div id="top-left-hud">
@@ -4532,8 +4519,8 @@ window.__initSamoniosModules = function () {
       for (let i = 0; i < 28; i++) { wq.fillStyle = "rgba(120,170,210,0.5)"; wq.fillRect(Math.random() * 56, Math.random() * 60, 8 + Math.random() * 10, 2); }
       this.waterTex = new T.CanvasTexture(wc); this.waterTex.wrapS = this.waterTex.wrapT = T.RepeatWrapping; this.waterTex.repeat.set(105, 105);
 
-      // Expanded 136x136 Vertex-Colored Island Terrain (880x880 Giant Open World!)
-      const seg = 136, size = 880;
+      // Expanded 144x144 Vertex-Colored Island Terrain (960x960 Giant Open World!)
+      const seg = 144, size = 960;
       const geo = new T.PlaneGeometry(size, size, seg, seg); geo.rotateX(-Math.PI / 2);
       const pos = geo.attributes.position, cols = new Float32Array(pos.count * 3);
       for (let i = 0; i < pos.count; i++) {
@@ -8981,7 +8968,7 @@ window.__initSamoniosModules = function () {
     _updateMpHudStatus() {
       const openCnt = (uiState.mpConns || []).filter(c => c && c.open).length;
       const el = document.getElementById("mp-hud-status");
-      if (el) el.textContent = openCnt > 0 ? `🟢 ${openCnt} Friend${openCnt > 1 ? "s" : ""} Online` : `🟡 Waiting (${uiState.mpRoom || "MP"})`;
+      if (el) el.textContent = openCnt > 0 ? "🟢 Your friend is connected" : "🟡 Waiting for player";
       const mph = document.getElementById("mp-hud");
       if (mph && openCnt > 0) mph.style.display = "block";
       const plist = document.getElementById("mp-player-list");
@@ -10727,7 +10714,7 @@ window.__initSamoniosModules = function () {
         ${bnMini}
         <div class="ph-apps">
           <button class="ph-app bn-tile" id="ph-app-bn" onclick="window.SamoniosUI.openPhoneApp('beatnest')"><span>🎧</span><span>Beatnest</span></button>
-          <button class="ph-app" id="ph-app-call" onclick="window.SamoniosUI.openPhoneApp('phonecall')"><span>📞</span><span>Phone</span></button>
+          <button class="ph-app" id="ph-app-call" onclick="window.SamoniosUI.openPhoneApp('phonecall')"><span>🎙</span><span>Voice Chat</span></button>
           <button class="ph-app" id="ph-app-msg" onclick="window.SamoniosUI.openPhoneApp('messages')">${unread ? `<span class="ph-badge">${unread}</span>` : ""}<span>💬</span><span>Messages</span></button>
           <button class="ph-app" id="ph-app-missions" onclick="window.SamoniosUI.openPhoneApp('missions')">${readyList.length ? `<span class="ph-badge ok">${readyList.length}</span>` : ""}<span>📩</span><span>Missions</span></button>
           <button class="ph-app" id="ph-app-cam" onclick="window.SamoniosUI.openPhoneApp('camera')"><span>📷</span><span>Camera</span></button>
@@ -10786,24 +10773,26 @@ window.__initSamoniosModules = function () {
             </div>
             <div style="font-size:0.61rem;color:#eaf2ff;word-break:break-word">${this._phEsc(m.text)}</div>
           </div>`;
-        }).join("") : `<div style="color:#8ea6c8;text-align:center;margin-top:20px;font-size:0.62rem">Abhi koi message nahi.<br/>Neeche chip ya type karke hi bolo!</div>`;
+        }).join("") : `<div style="color:#8ea6c8;text-align:center;margin-top:20px;font-size:0.62rem">No messages yet.<br/>Send a message or emoji below.</div>`;
         body.innerHTML = `<div style="display:flex;flex-direction:column;height:100%;gap:5px">
           <div style="font-size:0.68rem;font-weight:800;color:#ffe488;display:flex;justify-content:space-between;align-items:center">
             <span>💬 MESSAGES</span>
-            <span style="color:#8ce8a8;font-size:0.56rem">${online ? `${online} P2P` : "Colony Chat"}</span>
+            <span style="color:#8ce8a8;font-size:0.56rem">${online ? "🟢 Your friend is connected" : "Offline Chat"}</span>
           </div>
           <div class="ph-chips">${contactBar}</div>
           <div id="ph-msg-list" style="flex:1;min-height:95px;overflow-y:auto;background:rgba(0,0,0,0.32);border-radius:10px;padding:6px">
             ${msgHtml}
           </div>
-          <div class="ph-chips">
-            <button class="ph-chip" onclick="window.SamoniosUI.sendPhoneMessage('Namaste!')">🙏 Namaste</button>
-            <button class="ph-chip" onclick="window.SamoniosUI.sendPhoneMessage('Saman la raha hu!')">📦 La raha</button>
-            <button class="ph-chip" onclick="window.SamoniosUI.sendPhoneMessage('Kya chahiye?')">❓ Chahiye</button>
-            <button class="ph-chip" onclick="window.SamoniosUI.sendPhoneMessage('Joke sunao!')">😂 Joke</button>
+          <div style="display:flex;gap:3px;justify-content:space-between">
+            <button class="b-btn" style="flex:1;padding:3px 0;font-size:0.78rem;justify-content:center" title="Wave" onclick="window.SamoniosUI.sendMpEmote('👋')">👋</button>
+            <button class="b-btn" style="flex:1;padding:3px 0;font-size:0.78rem;justify-content:center" title="Laugh" onclick="window.SamoniosUI.sendMpEmote('😂')">😂</button>
+            <button class="b-btn" style="flex:1;padding:3px 0;font-size:0.78rem;justify-content:center" title="Party" onclick="window.SamoniosUI.sendMpEmote('🎉')">🎉</button>
+            <button class="b-btn" style="flex:1;padding:3px 0;font-size:0.78rem;justify-content:center" title="Heart" onclick="window.SamoniosUI.sendMpEmote('❤️')">❤️</button>
+            <button class="b-btn" style="flex:1;padding:3px 0;font-size:0.78rem;justify-content:center" title="Fire" onclick="window.SamoniosUI.sendMpEmote('🔥')">🔥</button>
+            <button class="b-btn" style="flex:1;padding:3px 0;font-size:0.78rem;justify-content:center" title="Thumbs Up" onclick="window.SamoniosUI.sendMpEmote('👍')">👍</button>
           </div>
           <div style="display:flex;gap:4px">
-            <input id="ph-msg-input" type="text" placeholder="Msg ${this._phEsc(activeT === "All" ? "Neighbours" : activeT)}..." style="flex:1;min-width:0;padding:5px 7px;border-radius:8px;border:1px solid rgba(255,255,255,0.22);background:rgba(0,0,0,0.5);color:#fff;font-size:0.64rem" onkeydown="if(event.key==='Enter')window.SamoniosUI.sendPhoneMessage()" />
+            <input id="ph-msg-input" type="text" placeholder="Message ${this._phEsc(activeT === "All" ? "Friends" : activeT)}..." style="flex:1;min-width:0;padding:5px 7px;border-radius:8px;border:1px solid rgba(255,255,255,0.22);background:rgba(0,0,0,0.5);color:#fff;font-size:0.64rem" onkeydown="if(event.key==='Enter')window.SamoniosUI.sendPhoneMessage()" />
             <button class="b-btn" style="padding:4px 9px" onclick="window.SamoniosUI.sendPhoneMessage()">➤</button>
           </div>
         </div>`;
@@ -10866,18 +10855,36 @@ window.__initSamoniosModules = function () {
           </div>
         </div>`;
       } else if (app === "phonecall") {
-        const contacts = ["Sharma Ji", "Meera Aunty", "Raju Bhai", "Babloo", "Kisan Kaka", "Monty"];
-        const logs = uiState.phoneCallLog || [];
-        body.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;padding:3px">
-          <div style="font-size:0.7rem;font-weight:800;color:#ffe488">📞 SPEED DIAL &amp; SERVICES</div>
-          <button class="b-btn" style="justify-content:center;background:rgba(14,165,233,0.22);border-color:#38bdf8" onclick="window.SamoniosUI.callPhoneContact('dispatch_car')">🚗 Call Garage Valet (Bring Nearest Car)</button>
-          <button class="b-btn" style="justify-content:center" onclick="window.SamoniosUI.callPhoneContact('patrol_tip')">🆘 Call Colony Scout (Intel &amp; Safety)</button>
-          <div style="font-size:0.6rem;font-weight:700;color:#93c5fd;margin-top:2px">Colony Neighbours</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
-            ${contacts.map(c => `<button class="b-btn" style="padding:5px 6px;font-size:0.57rem;justify-content:space-between" onclick="window.SamoniosUI.callPhoneContact('${this._phEsc(c)}')"><span>📞 ${this._phEsc(c.split(" ")[0])}</span><span style="color:#4ade80">●</span></button>`).join("")}
+        const openCnt = (uiState.mpConns || []).filter(c => c && c.open).length;
+        const micOn = !!uiState.mpMicOn;
+        const spkOn = !uiState.mpSpkMuted;
+        const friends = Object.values((game && game.remotePlayers) || {});
+        const friendRows = friends.length ? friends.map(rp => {
+          const dist = (game && game.player) ? Math.round(Math.hypot(rp.x - game.player.x, rp.z - game.player.z)) : 0;
+          return `<div class="ph-card" style="display:flex;justify-content:space-between;align-items:center;font-size:0.6rem">
+            <span>🟢 <b>${this._phEsc(rp.name || "Friend")}</b></span>
+            <span style="color:#7dd3fc">${dist}m</span>
+          </div>`;
+        }).join("") : `<div style="font-size:0.58rem;color:#94a3b8;text-align:center;padding:8px">No friends connected yet.</div>`;
+        body.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;padding:4px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:0.72rem;font-weight:800;color:#ffe488">🎙 VOICE CHAT</span>
+            <span style="font-size:0.56rem;color:${openCnt > 0 ? "#4ade80" : "#94a3b8"}">${openCnt > 0 ? "Your friend is connected" : "Not connected"}</span>
           </div>
-          <div style="font-size:0.58rem;font-weight:700;color:#cbd5e1;margin-top:2px">Recent Calls</div>
-          ${logs.length ? logs.map(l => `<div class="ph-card" style="font-size:0.55rem;color:#dce8f8"><b style="color:#ffe488">${this._phEsc(l.who)}</b> <span style="color:#94a3b8">${this._phEsc(l.tm)}</span><br/>${this._phEsc(l.msg)}</div>`).join("") : `<div style="font-size:0.58rem;color:#94a3b8;text-align:center;padding:6px">Tap any contact above to call!</div>`}
+          <div class="ph-card" style="text-align:center;padding:12px 8px;background:rgba(15,23,42,0.7);border-color:${micOn ? "rgba(74,222,128,0.55)" : "rgba(148,163,184,0.3)"}">
+            <div style="font-size:1.8rem;margin-bottom:4px">${micOn ? "🎙" : "🔇"}</div>
+            <div id="mp-voice-status" style="font-size:0.62rem;font-weight:700;color:${micOn ? "#4ade80" : "#cbd5e1"}">${micOn ? "Microphone Active" : "Tap Mic to start speaking"}</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+            <button id="btn-mp-mic" class="b-btn" style="justify-content:center;padding:9px 6px;font-size:0.66rem;font-weight:700;${micOn ? "background:#16a34a;color:#fff;border-color:#4ade80" : ""}" onclick="window.SamoniosUI.toggleMpMic();window.SamoniosUI._renderPhone(false);">${micOn ? "🎙 Mic ON" : "🔇 Mic OFF"}</button>
+            <button id="btn-mp-spk" class="b-btn" style="justify-content:center;padding:9px 6px;font-size:0.66rem;font-weight:700;${spkOn ? "background:rgba(14,165,233,0.28);border-color:#38bdf8" : "opacity:0.65"}" onclick="window.SamoniosUI.toggleMpSpeaker();window.SamoniosUI._renderPhone(false);">${spkOn ? "🔊 Speaker ON" : "🔈 Speaker OFF"}</button>
+          </div>
+          <div style="font-size:0.6rem;font-weight:700;color:#93c5fd">Connected Players</div>
+          ${friendRows}
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:2px">
+            <button class="b-btn" style="justify-content:center;font-size:0.56rem;padding:5px" onclick="window.SamoniosUI.callPhoneContact('dispatch_car')">🚗 Call Vehicle</button>
+            <button class="b-btn" style="justify-content:center;font-size:0.56rem;padding:5px" onclick="window.SamoniosUI.callPhoneContact('patrol_tip')">🆘 Scout Intel</button>
+          </div>
         </div>`;
       } else if (app === "wallet") {
         const coins = Math.round((game && game.cash) || 0);
