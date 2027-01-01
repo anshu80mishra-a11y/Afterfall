@@ -4522,8 +4522,8 @@ window.__initSamoniosModules = function () {
       const w = window.innerWidth, h = window.innerHeight;
       this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
       const dpr = window.devicePixelRatio || 1;
-      const prMap = { low: 0.85, medium: 1.0, high: Math.min(dpr, 1.25), ultra: Math.min(dpr, 1.6) };
-      const maxPr = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 1.1 : 1.45;
+      const prMap = { low: 0.85, medium: 1.0, high: Math.min(dpr, 1.3), ultra: Math.min(dpr, 1.85) };
+      const maxPr = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? (this.graphics === "ultra" ? 1.35 : 1.1) : 1.85;
       this.renderer.setPixelRatio(this.isPreview ? 1 : Math.min(maxPr, prMap[this.graphics] || 1.0));
       this.renderer.setSize(w, h);
     }
@@ -7620,7 +7620,7 @@ window.__initSamoniosModules = function () {
       this.skyU.top.value.copy(ac.topNight).lerp(ac.topDay, dayF);
       this.skyU.bot.value.copy(ac.sky);
 
-      const baseFog = { low: 0.009, medium: 0.0066, high: 0.0052, ultra: 0.004 }[this.graphics] || 0.0058;
+      const baseFog = { low: 0.009, medium: 0.0066, high: 0.0052, ultra: 0.0028 }[this.graphics] || 0.0058;
       const wFog = this.season === "rain" || this.weather === 2 ? 0.0024 : this.season === "winter" || biome === "iceland" ? 0.002 : this.weather === 3 ? 0.0036 : 0;
       this.scene.fog.density = this.isPreview ? 0.0065 : baseFog + (biome === "moors" ? 0.0035 : 0) + wFog;
 
@@ -12184,6 +12184,15 @@ window.__initSamoniosModules = function () {
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
+  };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => window.__bootThreeAndGame());
+  else window.__bootThreeAndGame();
+})();
+</script>
+</body>
+</html>
+estAnimationFrame(frame);
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => window.__bootThreeAndGame());
