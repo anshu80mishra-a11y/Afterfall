@@ -4414,49 +4414,44 @@ window.__initSamoniosModules = function () {
       beacon.add(new T.Mesh(beamG, beamMat));
       lh.add(beacon);
 
-      // Exterior Walkable Staircase up to Lighthouse Top Deck (22m tall)
-      const stW = 2.6, stLen = 30.0, stX = 5.4;
+      // Exterior Rounded Spiral Staircase hugging the Lighthouse (22m tall, 1.5 turns)
       const stairMat = new T.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 });
-      const stepsCnt = 24;
+      const railMat = new T.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.35 });
+      if (!this.houseWalkSurfaces) this.houseWalkSurfaces = [];
+      const stepsCnt = 36;
+      const turns = 1.5;
       for (let i = 0; i <= stepsCnt; i++) {
         const t = i / stepsCnt;
-        const step = new T.Mesh(new T.BoxGeometry(stW, 0.35, 1.35), stairMat);
-        step.position.set(stX, t * 21.8, (stLen * 0.5) - t * stLen);
+        const ang = t * Math.PI * 2 * turns;
+        const rMid = 4.65 - t * 0.65;
+        const sx = Math.cos(ang) * rMid;
+        const sz = Math.sin(ang) * rMid;
+        const sy = t * 21.8;
+        const step = new T.Mesh(new T.BoxGeometry(2.1, 0.36, 1.75), stairMat);
+        step.position.set(sx, sy, sz);
+        step.rotation.y = -ang;
         lh.add(step);
-      }
-      // Bridge platform from top of stairs onto Lighthouse deck
-      const bridge = new T.Mesh(new T.BoxGeometry(4.2, 0.4, 3.0), stairMat);
-      bridge.position.set(3.4, 21.8, -stLen * 0.5);
-      lh.add(bridge);
-      // Handrails along stairs
-      const railMat = new T.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.3 });
-      const railLen = Math.hypot(stLen, 21.8);
-      const railPitch = Math.atan2(21.8, stLen);
-      for (const side of [-1.2, 1.2]) {
-        const rail = new T.Mesh(new T.BoxGeometry(0.16, 0.16, railLen), railMat);
-        rail.position.set(stX + side, 11.8, 0);
-        rail.rotation.x = railPitch;
-        lh.add(rail);
+        // Outer handrail post every 3rd step
+        if (i % 3 === 0) {
+          const post = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 1.25, 5), railMat);
+          post.position.set(Math.cos(ang) * (rMid + 0.9), sy + 0.72, Math.sin(ang) * (rMid + 0.9));
+          lh.add(post);
+        }
+        // Walkable surface for this step (slightly overlapping for glitch-free climbing)
+        this.houseWalkSurfaces.push({
+          xMin: lhX + sx - 1.35,
+          xMax: lhX + sx + 1.35,
+          zMin: lhZ + sz - 1.35,
+          zMax: lhZ + sz + 1.35,
+          y: lhY + sy + 0.18
+        });
       }
 
       this.scene.add(lh);
-      if (!this.houseWalkSurfaces) this.houseWalkSurfaces = [];
-      // Walkable ramp along stairs (ascending toward -Z)
-      this.houseWalkSurfaces.push({
-        kind: "rampZ",
-        xMin: lhX + stX - stW * 0.55,
-        xMax: lhX + stX + stW * 0.55,
-        zMin: lhZ - stLen * 0.5 - 1.0,
-        zMax: lhZ + stLen * 0.5 + 1.0,
-        y0: lhY,
-        y1: lhY + 21.8,
-        dir: -1
-      });
-      // Walkable bridge + top observation deck
-      this.houseWalkSurfaces.push({ xMin: lhX + 1.0, xMax: lhX + stX + 1.4, zMin: lhZ - stLen * 0.5 - 2.0, zMax: lhZ - stLen * 0.5 + 2.0, y: lhY + 21.8 });
-      this.houseWalkSurfaces.push({ xMin: lhX - 4.3, xMax: lhX + 4.3, zMin: lhZ - 4.3, zMax: lhZ + 4.3, y: lhY + 21.8 });
-      // Solid Lighthouse tower collision (prevents clipping inside)
-      this.houseWallCols.push({ xMin: lhX - 3.6, xMax: lhX + 3.6, zMin: lhZ - 3.6, zMax: lhZ + 3.6, yMin: lhY - 0.5, yMax: lhY + 21.6 });
+      // Walkable top observation deck around the beacon
+      this.houseWalkSurfaces.push({ xMin: lhX - 4.5, xMax: lhX + 4.5, zMin: lhZ - 4.5, zMax: lhZ + 4.5, y: lhY + 21.95 });
+      // Solid Lighthouse core collision (sized strictly inside stairs so no clipping glitch)
+      this.houseWallCols.push({ xMin: lhX - 3.3, xMax: lhX + 3.3, zMin: lhZ - 3.3, zMax: lhZ + 3.3, yMin: lhY - 0.5, yMax: lhY + 21.5 });
 
       this._lighthouseBeacon = beacon;
       this.world.pois.push({ n: "Coastal Lighthouse", x: lhX, z: lhZ });
