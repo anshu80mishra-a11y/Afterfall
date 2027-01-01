@@ -9179,7 +9179,10 @@ window.__initSamoniosModules = function () {
           uiState.mpPeer = peer; uiState.mpConns = [];
           peer.on("open", () => { if (st) st.textContent = `🟢 Room ${code} LIVE as ${uiState.mpName}! Share code & tap Start.`; toast(`🏠 Room ${code} LIVE!`); this._updateMpHudStatus(); });
           peer.on("connection", (c) => {
-            c.on("open", () => { this._setupMpConn(c); toast(`👥 Friend connected to ${code}!`); });
+            this._setupMpConn(c);
+            const notify = () => { this._updateMpHudStatus(); toast(`👥 Friend connected to ${code}!`); };
+            if (c.open) notify();
+            else c.on("open", notify);
             c.on("error", () => this._updateMpHudStatus());
             c.on("close", () => this._updateMpHudStatus());
           });
@@ -9204,11 +9207,14 @@ window.__initSamoniosModules = function () {
           uiState.mpPeer = peer; uiState.mpConns = [];
           peer.on("open", () => {
             const conn = peer.connect("afterfall-" + code.toLowerCase(), { reliable: true });
-            conn.on("open", () => {
-              this._setupMpConn(conn);
+            this._setupMpConn(conn);
+            const onConnOpen = () => {
+              this._updateMpHudStatus();
               if (st) st.textContent = `🟢 Connected to ${code}! Tap Start to play together!`;
               toast(`👥 Connected to ${code}!`);
-            });
+            };
+            if (conn.open) onConnOpen();
+            else conn.on("open", onConnOpen);
             conn.on("error", (err) => { if (st) st.textContent = `❌ Connection error (${err && err.type ? err.type : "retry"})`; });
             conn.on("close", () => this._updateMpHudStatus());
           });
